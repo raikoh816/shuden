@@ -417,6 +417,15 @@
     font-size:16.5px;font-weight:900;white-space:nowrap;word-break:keep-all}
   .cd-line-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
     color:var(--on-accent)}
+  /* 最寄り駅: 方向選択とカウントダウンは選択した駅カードの中で展開する */
+  .cd-nearby-expanded{margin-top:14px;padding-top:2px;
+    border-top:1px solid var(--border)}
+  .cd-nearby-expanded .cd-step{margin-top:14px}
+  .cd-nearby-expanded .cd-dir-btn{background:var(--surface)}
+  .cd-nearby-expanded [data-nearby-countdown]{margin-top:16px;
+    padding-top:2px;border-top:1px solid var(--border-soft)}
+  #cdNearbyDirStep{scroll-margin-top:96px}
+  .cd-nearby-expanded [data-nearby-countdown]{scroll-margin-top:96px}
   .cd-dir-row{display:flex;flex-direction:column;gap:8px}
   #cdDirStep{scroll-margin-top:96px}
   .cd-dir-btn{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;
@@ -6660,6 +6669,19 @@ function cdSpecialKeyForReg(reg, now){
     notices.map(function(n){ return n.state+":"+(n.record.id||n.text); })
       .join(",");
 }
+/* 終電DB一致なのにチャンク未着／entry未解決の対象（読み込み中表示の元） */
+function cdDbPendingRegs(){
+  return cdDbTargetRegs().filter(function(reg){
+    var e=cdDbEntryForReg(reg);
+    return !!(e&&e.pending);
+  });
+}
+function cdDbLoadingText(){
+  return cdState.db.failed
+    ? "終電データの読み込みに失敗しました。再試行しています…"+
+      "（「更新」でも再試行できます）"
+    : "終電データを読み込んでいます…";
+}
 function loadCdDb(force){
   if(cdState.db.loading&&!force) return cdState.db.loading;
   if(cdState.db.manifest&&!force){
@@ -6671,6 +6693,7 @@ function loadCdDb(force){
   }
   var bust=force?"?t="+Date.now():"";
   cdState.db.failed=false;
+  cdState.db.lastAttemptAt=Date.now();
   var promise=fetchWithTimeout("data:application/json;base64,ewogInNjaGVtYVZlcnNpb24iOiAxLAogImNoZWNrZWRBdCI6ICIyMDI2LTEyLTIwIiwKICJ2ZXJzaW9uIjogIjIwMjYtMDMtMTQiLAogInJldmlzaW9uTm90ZSI6ICIyMDI25bm0M+aciDE05pel44OA44Kk44Ok5pS55q2j54mI44CC57WC6Zu777yI44Kx44OE77yJ44Go5aeL55m644Gg44GR44KS5L+d5oyB44GZ44KL6Lu96YePRELvvIjlhajnmbrou4rmmYLliLvjga/mjIHjgZ/jgarjgYTvvInjgILpp4XmjqLjga7lkITpp4XmmYLliLvooajvvIgyMDI25bm0M+aciDE05pel54++5Zyo6KGo56S677yJ44GL44KJMjAyNi0xMi0yMOOBq+WPluW+l+OBl+OAgVlhaG9vIei3r+e3muaDheWgseaZguWIu+ihqO+8iDIwMjblubQxMuaciOePvuWcqO+8ieOBqOixiua0suODu+a4i+iwt+aKvOS4iuaWuemdouOBruWFqOS7tuS4gOiHtOOCkueiuuiqjeOAguWcn+abnOOBqOS8keaXpeOBr+WFqDjmlrnlkJHjgaflkIzkuIDjgaDjgaPjgZ/jgZ/jgoHlnJ/kvJHml6XjgajjgZfjgaYx5pys5YyW44CCIiwKICJob3dUb1VwZGF0ZSI6ICLljYrmnIjjgasx5Zue44CB5ZCEZW50cnnjga5zb3VyY2VVcmzvvIjpp4XmjqLvvInjgahvZmZpY2lhbFVybO+8iOadseS6rOODoeODiOODreWFrOW8j+mnheaZguWIu+ihqO+8ieOCkumWi+OBjeOAgeODgOOCpOODpOaUueato+ihqOekuu+8iOS+izog4peL5bm04peL5pyI4peL5pel54++5Zyo77yJ44Go5aeL55m644O757WC6Zu744O75pys5pWw44KS5q+U44G544KL44CC5aSJ44KP44Gj44Gm44GE44Gf44KJ44CB44Gd44GuZW50cnnjga5maXJzdC9sYXN0L2RlcGFydHVyZUNvdW5044Gg44GR44KS5beu44GX5pu/44GI44CBY2hlY2tlZEF044GodmVyc2lvbuOCkuabtOaWsOOBmeOCi+OAguaWsOOBl+OBhOi3r+e3muODu+WcsOWfn+ODu+mnheOBryBhc3NldHMvdGltZXRhYmxlcy88bGluZUlkPi5qc29uIOOCkjHjg5XjgqHjgqTjg6vov73liqDvvIjml6LlrZjot6/nt5rjgarjgollbnRyeei/veWKoO+8ieOBl+OAgeOBk+OBrm1hbmlmZXN044GubGluZXPjgavlj43mmKDjgZnjgovjgILjg5rjg7zjgrjlgbTjga/nmbvpjLLjgavlv4XopoHjgarjg4Hjg6Pjg7Pjgq/jgaDjgZHjgpLpgYXlu7boqq3jgb/ovrzjgb/jgZnjgovjga7jgafjgIHlhajlm73liIbjgavlopfjgYjjgabjgoLliJ3mnJ/ooajnpLrjga/ph43jgY/jgarjgonjgarjgYTmg7PlrprjgIIg54m55Yil5pyf6ZaTOiDljYrmnIjjg4Hjgqfjg4Pjgq/jga7jgZ/jgbPjgavjgIHlubTmnKvlubTlp4vjg7tHV+ODu+OBiuebhuODu+OCpOODmeODs+ODiOe1guWknOmBi+i7ouOBruWFrOW8j+eZuuihqOOCgueiuuiqjeOBmeOCi+OAgueZuuihqOOBjOWHuuOBpuOBhOOBn+OCiXNwZWNpYWxQZXJpb2Rz44GrMeS7tui/veWKoOOBmeOCi++8iG9wZXJhdG9yL2xpbmVJZHPjgIFwZXJpb2RTdGFydC9wZXJpb2RFbmTjgIFsYWJlbOOAgWVmZmVjdHt0eXBlLGRheVR5cGUsYWxsTmlnaHRTZXJ2aWNlLHN1bW1hcnksb3ZlcnJpZGVzfeOAgXNvdXJjZVVybD3lhazlvI/nmbrooahVUkzjgIFjaGVja2VkQXTvvInjgILntYLpm7vjg7vlp4vnmbrjgYzpgJrluLjjgajpgZXjgYbloLTlkIjjga9lZmZlY3Qub3ZlcnJpZGVz44Gr6aeF44O76Lev57ea77yIbGluZUlk77yJ44O75pa55ZCR77yIZGlyZWN0aW9uS2V577yJ44GU44Go44GuZmlyc3QvbGFzdOS4iuabuOOBjeaZguWIu+OCkuWFpeOCjOOCi+OAguacn+mWk+OBjOmBjuOBjuOBn+ODrOOCs+ODvOODieOBr+iHquWLleOBp+eEoeWKueOBq+OBquOCi+OBruOBp+aui+OBl+OBpuOCiOOBhOOBjOOAgee/jOW5tOWIhuOCkui/veWKoOOBmeOCi+OBqOOBjeOBq+WPpOOBhOOCguOBruOBr+aVtOeQhuOBmeOCi+OAgiIsCiAibGluZXMiOiBbCiAgewogICAibGluZUlkIjogInRva3lvLW1ldHJvLXl1cmFrdWNobyIsCiAgICJsaW5lTmFtZSI6ICLmnbHkuqzjg6Hjg4jjg63mnInmpb3nlLrnt5oiLAogICAiZmlsZSI6ICJ0b2t5by1tZXRyby15dXJha3VjaG8uanNvbiIsCiAgICJ2ZXJzaW9uIjogIjIwMjYtMDMtMTQiLAogICAiY2hlY2tlZEF0IjogIjIwMjYtMTItMjAiLAogICAic3RhdGlvbnMiOiBbCiAgICAi5rC455Sw55S6IiwKICAgICLosYrmtLIiCiAgIF0sCiAgICJzb3VyY2VVcmxzIjogWwogICAgImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjcxLTE1L2QxIiwKICAgICJodHRwczovL2VraXRhbi5jb20vdGltZXRhYmxlL3JhaWx3YXkvbGluZS1zdGF0aW9uLzI3MS0xNS9kMiIsCiAgICAiaHR0cHM6Ly9la2l0YW4uY29tL3RpbWV0YWJsZS9yYWlsd2F5L2xpbmUtc3RhdGlvbi8yNzEtMjEvZDEiLAogICAgImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjcxLTIxL2QyIgogICBdLAogICAiZW50cmllcyI6IFsKICAgIHsKICAgICAic3RhdGlvbk5hbWUiOiAi6LGK5rSyIiwKICAgICAic3RhdGlvbkNvZGUiOiAiWTIyIiwKICAgICAibGluZU5hbWUiOiAi5p2x5Lqs44Oh44OI44Ot5pyJ5qW955S657eaIiwKICAgICAiZGlyZWN0aW9uTGFiZWwiOiAi5ZKM5YWJ5biC5pa56Z2iIiwKICAgICAiZGlyZWN0aW9uS2V5IjogIndha29zaGkiLAogICAgICJtYXRjaFJlZnMiOiBbCiAgICAgICLlkozlhYnluIIiLAogICAgICAi5bed6LaK5biCIiwKICAgICAgIuWwj+aJi+aMhyIsCiAgICAgICLmsaDooosiLAogICAgICAi5qOu5p6X5YWs5ZySIiwKICAgICAgIuS/neiwtyIsCiAgICAgICLnn7PnpZ7kupXlhazlnJIiLAogICAgICAi5riF54CsIiwKICAgICAgIuW/l+acqCIsCiAgICAgICLmiYDmsqIiLAogICAgICAi6aOv6IO9IiwKICAgICAgIuWwj+erueWQkeWOnyIsCiAgICAgICLnt7TppqwiCiAgICAgXSwKICAgICAib2ZmaWNpYWxVcmwiOiAiaHR0cHM6Ly93d3cudG9reW9tZXRyby5qcC9zdGF0aW9uL3RveW9zdS9pbmRleC5odG1sIiwKICAgICAic291cmNlVXJsIjogImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjcxLTIxL2QxIiwKICAgICAiY2hlY2tlZEF0IjogIjIwMjYtMTItMjAiCiAgICB9LAogICAgewogICAgICJzdGF0aW9uTmFtZSI6ICLosYrmtLIiLAogICAgICJzdGF0aW9uQ29kZSI6ICJZMjIiLAogICAgICJsaW5lTmFtZSI6ICLmnbHkuqzjg6Hjg4jjg63mnInmpb3nlLrnt5oiLAogICAgICJkaXJlY3Rpb25MYWJlbCI6ICLmlrDmnKjloLTmlrnpnaIiLAogICAgICJkaXJlY3Rpb25LZXkiOiAic2hpbmtpYmEiLAogICAgICJtYXRjaFJlZnMiOiBbCiAgICAgICLmlrDmnKjloLQiLAogICAgICAi6L6w5bezIgogICAgIF0sCiAgICAgIm9mZmljaWFsVXJsIjogImh0dHBzOi8vd3d3LnRva3lvbWV0cm8uanAvc3RhdGlvbi90b3lvc3UvaW5kZXguaHRtbCIsCiAgICAgInNvdXJjZVVybCI6ICJodHRwczovL2VraXRhbi5jb20vdGltZXRhYmxlL3JhaWx3YXkvbGluZS1zdGF0aW9uLzI3MS0yMS9kMiIsCiAgICAgImNoZWNrZWRBdCI6ICIyMDI2LTEyLTIwIgogICAgfSwKICAgIHsKICAgICAic3RhdGlvbk5hbWUiOiAi5rC455Sw55S6IiwKICAgICAic3RhdGlvbkNvZGUiOiAiWTE2IiwKICAgICAibGluZU5hbWUiOiAi5p2x5Lqs44Oh44OI44Ot5pyJ5qW955S657eaIiwKICAgICAiZGlyZWN0aW9uTGFiZWwiOiAi5ZKM5YWJ5biC5pa56Z2iIiwKICAgICAiZGlyZWN0aW9uS2V5IjogIndha29zaGkiLAogICAgICJtYXRjaFJlZnMiOiBbCiAgICAgICLlkozlhYnluIIiLAogICAgICAi5bed6LaK5biCIiwKICAgICAgIuWwj+aJi+aMhyIsCiAgICAgICLmsaDooosiLAogICAgICAi5qOu5p6X5YWs5ZySIiwKICAgICAgIuS/neiwtyIsCiAgICAgICLnn7PnpZ7kupXlhazlnJIiLAogICAgICAi5riF54CsIiwKICAgICAgIuW/l+acqCIsCiAgICAgICLmiYDmsqIiLAogICAgICAi6aOv6IO9IiwKICAgICAgIuWwj+erueWQkeWOnyIsCiAgICAgICLnt7TppqwiLAogICAgICAi6bq555S6IiwKICAgICAgIuW4guOCseiwtyIsCiAgICAgICLpo6/nlLDmqYsiLAogICAgICAi5rGf5oi45bed5qmLIiwKICAgICAgIuitt+WbveWvuiIsCiAgICAgICLmnbHmsaDooosiLAogICAgICAi6KaB55S6IiwKICAgICAgIuWNg+W3nSIKICAgICBdLAogICAgICJvZmZpY2lhbFVybCI6ICJodHRwczovL3d3dy50b2t5b21ldHJvLmpwL3N0YXRpb24vbmFnYXRhY2hvL3RpbWV0YWJsZS9pbmRleC5odG1sIiwKICAgICAic291cmNlVXJsIjogImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjcxLTE1L2QxIiwKICAgICAiY2hlY2tlZEF0IjogIjIwMjYtMTItMjAiCiAgICB9LAogICAgewogICAgICJzdGF0aW9uTmFtZSI6ICLmsLjnlLDnlLoiLAogICAgICJzdGF0aW9uQ29kZSI6ICJZMTYiLAogICAgICJsaW5lTmFtZSI6ICLmnbHkuqzjg6Hjg4jjg63mnInmpb3nlLrnt5oiLAogICAgICJkaXJlY3Rpb25MYWJlbCI6ICLmlrDmnKjloLTmlrnpnaIiLAogICAgICJkaXJlY3Rpb25LZXkiOiAic2hpbmtpYmEiLAogICAgICJtYXRjaFJlZnMiOiBbCiAgICAgICLmlrDmnKjloLQiLAogICAgICAi6LGK5rSyIiwKICAgICAgIui+sOW3syIsCiAgICAgICLmnIjls7YiLAogICAgICAi6YqA5bqn5LiA5LiB55uuIiwKICAgICAgIuaciealveeUuiIsCiAgICAgICLmoZznlLDploAiCiAgICAgXSwKICAgICAib2ZmaWNpYWxVcmwiOiAiaHR0cHM6Ly93d3cudG9reW9tZXRyby5qcC9zdGF0aW9uL25hZ2F0YWNoby90aW1ldGFibGUvaW5kZXguaHRtbCIsCiAgICAgInNvdXJjZVVybCI6ICJodHRwczovL2VraXRhbi5jb20vdGltZXRhYmxlL3JhaWx3YXkvbGluZS1zdGF0aW9uLzI3MS0xNS9kMiIsCiAgICAgImNoZWNrZWRBdCI6ICIyMDI2LTEyLTIwIgogICAgfQogICBdCiAgfSwKICB7CiAgICJsaW5lSWQiOiAidG9reW8tbWV0cm8taGFuem9tb24iLAogICAibGluZU5hbWUiOiAi5p2x5Lqs44Oh44OI44Ot5Y2K6JS16ZaA57eaIiwKICAgImZpbGUiOiAidG9reW8tbWV0cm8taGFuem9tb24uanNvbiIsCiAgICJ2ZXJzaW9uIjogIjIwMjYtMDMtMTQiLAogICAiY2hlY2tlZEF0IjogIjIwMjYtMTItMjAiLAogICAic3RhdGlvbnMiOiBbCiAgICAi5rC455Sw55S6IiwKICAgICLmuIvosLciCiAgIF0sCiAgICJzb3VyY2VVcmxzIjogWwogICAgImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjIwLTAvZDEiLAogICAgImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjcyLTAvZDEiLAogICAgImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjcyLTMvZDEiLAogICAgImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjcyLTMvZDIiCiAgIF0sCiAgICJlbnRyaWVzIjogWwogICAgewogICAgICJzdGF0aW9uTmFtZSI6ICLmuIvosLciLAogICAgICJzdGF0aW9uQ29kZSI6ICJaMDEiLAogICAgICJsaW5lTmFtZSI6ICLmnbHkuqzjg6Hjg4jjg63ljYrolLXploDnt5oiLAogICAgICJkaXJlY3Rpb25MYWJlbCI6ICLmirzkuIrmlrnpnaIiLAogICAgICJkaXJlY3Rpb25LZXkiOiAib3NoaWFnZSIsCiAgICAgIm1hdGNoUmVmcyI6IFsKICAgICAgIuaKvOS4iiIsCiAgICAgICLljZfmoJfmqYsiLAogICAgICAi5LmF5ZacIiwKICAgICAgIuadseatpuWLleeJqeWFrOWckiIsCiAgICAgICLljJfotorosLciLAogICAgICAi5riF5r6E55m95rKzIiwKICAgICAgIuWNiuiUtemWgCIsCiAgICAgICLkuZ3mrrXkuIsiLAogICAgICAi56We5L+d55S6IiwKICAgICAgIuWkp+aJi+eUuiIsCiAgICAgICLkuInotorliY0iLAogICAgICAi5rC05aSp5a6u5YmNIiwKICAgICAgIuS9j+WQiSIsCiAgICAgICLpjKbns7jnlLoiLAogICAgICAi5pil5pel6YOoIiwKICAgICAgIuihqOWPgumBkyIsCiAgICAgICLpnZLlsbHkuIDkuIHnm64iLAogICAgICAi5rC455Sw55S6IgogICAgIF0sCiAgICAgIm9mZmljaWFsVXJsIjogImh0dHBzOi8vd3d3LnRva3lvbWV0cm8uanAvc3RhdGlvbi9zaGlidXlhL3RpbWV0YWJsZS9pbmRleC5odG1sIiwKICAgICAic291cmNlVXJsIjogImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjcyLTAvZDEiLAogICAgICJjaGVja2VkQXQiOiAiMjAyNi0xMi0yMCIKICAgIH0sCiAgICB7CiAgICAgInN0YXRpb25OYW1lIjogIua4i+iwtyIsCiAgICAgInN0YXRpb25Db2RlIjogIlowMSIsCiAgICAgImxpbmVOYW1lIjogIuadseS6rOODoeODiOODreWNiuiUtemWgOe3miIsCiAgICAgImRpcmVjdGlvbkxhYmVsIjogIuS4reWkruael+mWk+aWuemdoiIsCiAgICAgImRpcmVjdGlvbktleSI6ICJjaHVvLXJpbmthbiIsCiAgICAgIm1hdGNoUmVmcyI6IFsKICAgICAgIuS4reWkruael+mWkyIsCiAgICAgICLplbfmtKXnlLAiLAogICAgICAi6be65rK8IiwKICAgICAgIuS6jOWtkOeOieW3nSIsCiAgICAgICLmup3jga7lj6MiLAogICAgICAi5LiJ6LuS6Iy25bGLIiwKICAgICAgIuaxoOWwu+Wkp+apiyIsCiAgICAgICLjgYLjgZbjgb/ph44iLAogICAgICAi6Z2S6JGJ5Y+wIiwKICAgICAgIuWNl+eUuueUsOOCsOODqeODs+ODmeODquODvOODkeODvOOCryIsCiAgICAgICLjgaTjgY3jgb/ph44iLAogICAgICAi44GZ44Ga44GL44GR5Y+wIgogICAgIF0sCiAgICAgIm9mZmljaWFsVXJsIjogImh0dHBzOi8vd3d3LnRva3lvbWV0cm8uanAvc3RhdGlvbi9zaGlidXlhL3RpbWV0YWJsZS9pbmRleC5odG1sIiwKICAgICAic291cmNlVXJsIjogImh0dHBzOi8vZWtpdGFuLmNvbS90aW1ldGFibGUvcmFpbHdheS9saW5lLXN0YXRpb24vMjIwLTAvZDEiLAogICAgICJjaGVja2VkQXQiOiAiMjAyNi0xMi0yMCIKICAgIH0sCiAgICB7CiAgICAgInN0YXRpb25OYW1lIjogIuawuOeUsOeUuiIsCiAgICAgInN0YXRpb25Db2RlIjogIlowNCIsCiAgICAgImxpbmVOYW1lIjogIuadseS6rOODoeODiOODreWNiuiUtemWgOe3miIsCiAgICAgImRpcmVjdGlvbkxhYmVsIjogIuaKvOS4iuaWuemdoiIsCiAgICAgImRpcmVjdGlvbktleSI6ICJvc2hpYWdlIiwKICAgICAibWF0Y2hSZWZzIjogWwogICAgICAi5oq85LiKIiwKICAgICAgIuWNl+agl+apiyIsCiAgICAgICLkuYXllpwiLAogICAgICAi5p2x5q2m5YuV54mp5YWs5ZySIiwKICAgICAgIuWMl+i2iuiwtyIsCiAgICAgICLmuIXmvoTnmb3msrMiLAogICAgICAi5Y2K6JS16ZaAIiwKICAgICAgIuS5neauteS4iyIsCiAgICAgICLnpZ7kv53nlLoiLAogICAgICAi5aSn5omL55S6IiwKICAgICAgIuS4iei2iuWJjSIsCiAgICAgICLmsLTlpKnlrq7liY0iLAogICAgICAi5L2P5ZCJIiwKICAgICAgIumMpuezuOeUuiIsCiAgICAgICLmmKXml6Xpg6giCiAgICAgXSwKICAgICAib2ZmaWNpYWxVcmwiOiAiaHR0cHM6Ly93d3cudG9reW9tZXRyby5qcC9zdGF0aW9uL25hZ2F0YWNoby90aW1ldGFibGUvaW5kZXguaHRtbCIsCiAgICAgInNvdXJjZVVybCI6ICJodHRwczovL2VraXRhbi5jb20vdGltZXRhYmxlL3JhaWx3YXkvbGluZS1zdGF0aW9uLzI3Mi0zL2QyIiwKICAgICAiY2hlY2tlZEF0IjogIjIwMjYtMTItMjAiCiAgICB9LAogICAgewogICAgICJzdGF0aW9uTmFtZSI6ICLmsLjnlLDnlLoiLAogICAgICJzdGF0aW9uQ29kZSI6ICJaMDQiLAogICAgICJsaW5lTmFtZSI6ICLmnbHkuqzjg6Hjg4jjg63ljYrolLXploDnt5oiLAogICAgICJkaXJlY3Rpb25MYWJlbCI6ICLmuIvosLfjg7vkuK3lpK7mnpfplpPmlrnpnaIiLAogICAgICJkaXJlY3Rpb25LZXkiOiAic2hpYnV5YSIsCiAgICAgIm1hdGNoUmVmcyI6IFsKICAgICAgIuS4reWkruael+mWkyIsCiAgICAgICLplbfmtKXnlLAiLAogICAgICAi6be65rK8IiwKICAgICAgIuS6jOWtkOeOieW3nSIsCiAgICAgICLmup3jga7lj6MiLAogICAgICAi5LiJ6LuS6Iy25bGLIiwKICAgICAgIuaxoOWwu+Wkp+apiyIsCiAgICAgICLjgYLjgZbjgb/ph44iLAogICAgICAi6Z2S6JGJ5Y+wIiwKICAgICAgIuWNl+eUuueUsOOCsOODqeODs+ODmeODquODvOODkeODvOOCryIsCiAgICAgICLjgaTjgY3jgb/ph44iLAogICAgICAi44GZ44Ga44GL44GR5Y+wIiwKICAgICAgIua4i+iwtyIsCiAgICAgICLooajlj4LpgZMiLAogICAgICAi6Z2S5bGx5LiA5LiB55uuIgogICAgIF0sCiAgICAgIm9mZmljaWFsVXJsIjogImh0dHBzOi8vd3d3LnRva3lvbWV0cm8uanAvc3RhdGlvbi9uYWdhdGFjaG8vdGltZXRhYmxlL2luZGV4Lmh0bWwiLAogICAgICJzb3VyY2VVcmwiOiAiaHR0cHM6Ly9la2l0YW4uY29tL3RpbWV0YWJsZS9yYWlsd2F5L2xpbmUtc3RhdGlvbi8yNzItMy9kMSIsCiAgICAgImNoZWNrZWRBdCI6ICIyMDI2LTEyLTIwIgogICAgfQogICBdCiAgfQogXSwKICJyZWNvcmRUeXBlIjogImxhc3QtdHJhaW4tb25seSIsCiAic3BlY2lhbFBlcmlvZHMiOiBbCiAgewogICAiaWQiOiAidG9reW8tbWV0cm8tMjAyNi0yMDI3LXllYXItZW5kIiwKICAgIm9wZXJhdG9yIjogIuadseS6rOODoeODiOODrSIsCiAgICJsaW5lSWRzIjogWwogICAgInRva3lvLW1ldHJvLXl1cmFrdWNobyIsCiAgICAidG9reW8tbWV0cm8taGFuem9tb24iCiAgIF0sCiAgICJwZXJpb2RTdGFydCI6ICIyMDI2LTEyLTMwIiwKICAgInBlcmlvZEVuZCI6ICIyMDI3LTAxLTAzIiwKICAgImxhYmVsIjogIuW5tOacq+W5tOWniyIsCiAgICJlZmZlY3QiOiB7CiAgICAidHlwZSI6ICJob2xpZGF5IiwKICAgICJkYXlUeXBlIjogImhvbGlkYXkiLAogICAgImFsbE5pZ2h0U2VydmljZSI6IGZhbHNlLAogICAgImxhc3RUcmFpbkV4dGVuc2lvbiI6IGZhbHNlLAogICAgImZpcnN0VHJhaW5BZHZhbmNlIjogZmFsc2UsCiAgICAic3VtbWFyeSI6ICLlnJ/kvJHml6Xjg4DjgqTjg6Tjg7vntYLlpJzpgYvou6LjgarjgZciLAogICAgIm92ZXJyaWRlcyI6IFtdCiAgIH0sCiAgICJzb3VyY2VVcmwiOiAiaHR0cHM6Ly93d3cudG9reW9tZXRyby5qcC9pbmZvLzIyNTcwMS5odG1sIiwKICAgImNoZWNrZWRBdCI6ICIyMDI2LTEyLTIwIiwKICAgIm5vdGUiOiAi5p2x5Lqs44Oh44OI44Ot5YWs5byP55m66KGo77yIMjAyNi0xMi0yMOeiuuiqje+8iTogMjAyNi0xMi0zMOOAnDIwMjctMDEtMDPjga/lhajnt5rlnJ/mm5zjg7vkvJHml6Xjg4DjgqTjg6TjgILlpKfmmabml6Xjga7ntYLlpJzpgYvou6Ljg7vntYLpm7vnubDjgorkuIvjgZLjg7vlp4vnmbrnubDjgorkuIrjgZLjgarjgZfjgILmnJ/plpPjga/llrbmpa3ml6XjgafliKTlrprjgZnjgovjgIJHV+ODu+OBiuebhuODu+OCpOODmeODs+ODiOe1guWknOmBi+i7ouOCguWQjOOBmOW9ouW8j+OBp+i/veWKoOOBl+OAgee1gumbu+OBjOmAmuW4uOOBqOmBleOBhuWgtOWQiOOBr2VmZmVjdC5vdmVycmlkZXPjgavpp4Xjg7vot6/nt5rjg7vmlrnlkJHjgZTjgajjga5maXJzdC9sYXN044KS5YWl44KM44KL44CCIgogIH0KIF0KfQo="+bust,15000)
   .then(function(manifest){
     cdState.db.manifest=manifest;
@@ -6689,6 +6712,18 @@ function loadCdDb(force){
     return null;
   }).then(function(manifest){
     cdState.db.loading=null;
+    if(manifest&&!cdState.db.failed){
+      /* 読み込み中に最寄り駅などの対象が増えたら、不足チャンクを
+         続けて取る。これをしないと、その対象がpendingのまま
+         「終電データを読み込んでいます…」で止まってしまう */
+      var missingChunk=cdDbTargetRegs().some(function(reg){
+        var f=cdDbIndexForReg(reg);
+        return f&&!cdState.db.chunks[f.lineId]; });
+      if(missingChunk) return loadCdDb(false);
+      /* チャンクはあるのにentryが無い（古いキャッシュとの不整合等）も
+         失敗扱いにし、秒刻みの再試行（キャッシュ回避）で直す */
+      if(cdDbPendingRegs().length) cdState.db.failed=true;
+    }
     if(cdState.view==="list"){ renderCdList(); renderNearbyCard(); }
     if(cdState.view==="detail") renderCdDetail(false);
     if(cdState.view==="routeDetail") renderCdRouteDetail(false);
@@ -6702,6 +6737,17 @@ function loadCdDb(force){
   });
   cdState.db.loading=promise;
   return promise;
+}
+/* 終電DBが未着・失敗・pendingのままなら、秒刻みから間隔を空けて
+   キャッシュ回避で取り直す（公開直後の伝播待ちや通信の一時失敗で
+   「読み込んでいます…」のまま止まらないため） */
+function cdMaybeRetryDb(now){
+  if(cdState.db.loading) return;
+  var needs=!cdState.db.manifest||cdState.db.failed||
+    cdDbPendingRegs().length>0;
+  if(!needs) return;
+  if(now.getTime()-(cdState.db.lastAttemptAt||0)<12000) return;
+  loadCdDb(true);
 }
 
 /* ---------------- 取得（UI層） ---------------- */
@@ -6821,10 +6867,11 @@ function cdStatusInfo(reg, now){
         esc(formatRemainJa(m.first.date.getTime()-now.getTime()))+"）"};
   }
   if(dbEntry&&dbEntry.pending){
-    return {kind:"loading",db:true,text:"終電データを読み込んでいます…"};
+    return {kind:cdState.db.failed?"error":"loading",db:true,
+      text:cdDbLoadingText()};
   }
   if(!cdState.db.manifest&&!cdState.db.failed){
-    return {kind:"loading",text:"終電データを読み込んでいます…"};
+    return {kind:"loading",text:cdDbLoadingText()};
   }
   var e=cdState.data[reg.id];
   if(!GOOGLE_MAPS_API_KEY){
@@ -7126,7 +7173,7 @@ function transferStatusHtml(route,model,now){
   var firstLeg=route.legs[0];
   var single=route.legs.length===1;
   if(model.status==="pending"){
-    return {kind:"loading",html:"終電データを読み込んでいます…"};
+    return {kind:"loading",html:esc(cdDbLoadingText())};
   }
   if(model.status==="missing"){
     var missing=model.legs.filter(function(x){ return !x.ownLastDate; })
@@ -7354,7 +7401,7 @@ function transferLegDetailHtml(route,model){
     var leg=x.leg, info=x.info;
     var lastLine;
     if(info.pending){
-      lastLine="終電データを読み込んでいます…";
+      lastLine=esc(cdDbLoadingText());
     }else if(!x.ownLastDate){
       lastLine="<b>終電データ未登録</b>。"+
         (GOOGLE_MAPS_API_KEY?"Google照会でも見つかりませんでした。"
@@ -8509,7 +8556,8 @@ function cdNearbyCountdownHtml(now){
   if(target.date){
     html+='<p class="cd-count-label"><span class="cd-tag '+
       (target.label==="始発"?"first":"last")+'">'+esc(target.label)+
-      "</span>"+esc(target.label)+"まで</p>"+
+      "</span>"+(target.label==="始発"
+        ? "終電終了／始発まで" : esc(target.label)+"まで")+"</p>"+
       '<p class="cd-nearby-count led" data-nearby-count>'+
       esc(formatHMS(target.date.getTime()-now.getTime()))+"</p>"+
       '<p class="cd-dep-line">'+target.depHtml+"</p>";
@@ -8524,7 +8572,7 @@ function cdNearbyCountdownHtml(now){
     '<button type="button" class="cd-register-btn" '+
     'id="cdNearbyRegisterBtn" style="flex:1;min-width:160px"'+
     (already?" disabled":"")+">"+
-    (already?"登録済みです":"この駅を登録")+"</button>"+
+    (already?"登録ルート一覧に登録済み":"この駅を登録")+"</button>"+
     (officialUrl
       ? '<a class="cd-mini-btn" target="_blank" rel="noopener" href="'+
         esc(officialUrl)+'">公式時刻表</a>' : "")+
@@ -8566,6 +8614,29 @@ function renderNearbyCard(){
       nb.candidates.map(function(g,gi){
         var stationSelected=!!(nb.station&&nb.station.name===g.name&&
           Math.abs(nb.station.lat-g.lat)<0.01);
+        /* 方向選択とカウントダウンは、選択した駅カードの真下
+           （カード内）に展開する。他の駅カードはその下に続く */
+        var expanded="";
+        if(stationSelected&&nb.line){
+          expanded='<div class="cd-nearby-expanded">'+
+            '<div id="cdNearbyDirStep">'+
+            '<p class="cd-step">方向（方面）を選ぶ（'+
+            esc(nb.station.name)+"駅・"+esc(shortLineName(nb.line))+"）</p>"+
+            '<div class="cd-dir-row">'+
+            (nb.ends.length?nb.ends.map(function(end,i){
+              return '<button type="button" class="cd-dir-btn" '+
+                'data-nearby-end="'+i+'" aria-pressed="'+
+                String(!!(nb.ref&&nb.ref.name===end.name))+'"><span>'+
+                esc(end.name)+'方面</span>'+
+                '<span class="cd-dir-sub">路線の端付近の駅が目安</span></button>';
+            }).join("")
+              :'<p class="cd-note" style="margin:0">方向の候補を自動で'+
+                "出せませんでした。別の路線を選ぶか、Googleマップで"+
+                "確認してください。</p>")+
+            "</div></div>"+
+            cdNearbyCountdownHtml(now)+
+            "</div>";
+        }
         return '<div class="cd-result-card'+
           (stationSelected?" selected":"")+'">'+
           '<p class="cd-result-name">'+esc(g.name)+"駅</p>"+
@@ -8579,26 +8650,8 @@ function renderNearbyCard(){
               '" aria-label="'+esc(g.name)+"駅 "+
               esc(shortLineName(line))+'を選ぶ">'+
               esc(shortLineName(line))+"</button>";
-          }).join("")+"</div></div>";
+          }).join("")+"</div>"+expanded+"</div>";
       }).join("")+"</div>";
-    if(nb.station&&nb.line){
-      html+='<div id="cdNearbyDirStep">'+
-        '<p class="cd-step">方向（方面）を選ぶ（'+
-        esc(nb.station.name)+"駅・"+esc(shortLineName(nb.line))+"）</p>"+
-        '<div class="cd-dir-row">'+
-        (nb.ends.length?nb.ends.map(function(end,i){
-          return '<button type="button" class="cd-dir-btn" '+
-            'data-nearby-end="'+i+'" aria-pressed="'+
-            String(!!(nb.ref&&nb.ref.name===end.name))+'"><span>'+
-            esc(end.name)+'方面</span>'+
-            '<span class="cd-dir-sub">路線の端付近の駅が目安</span></button>';
-        }).join("")
-          :'<p class="cd-note" style="margin:0">方向の候補を自動で'+
-            "出せませんでした。別の路線を選ぶか、Googleマップで"+
-            "確認してください。</p>")+
-        "</div></div>";
-    }
-    html+=cdNearbyCountdownHtml(now);
     html+='<div class="cd-card-actions">'+
       '<button type="button" class="cd-mini-btn" id="cdNearbyGpsBtn">'+
       "現在地を更新</button></div>";
@@ -8645,6 +8698,12 @@ function cdNearbyPickRef(end){
     line:nb.line,refName:end.name,refLat:end.lat,refLon:end.lon};
   nb.notice="";
   renderNearbyCard();
+  var countdown=document.querySelector("[data-nearby-countdown]");
+  if(countdown&&countdown.scrollIntoView){
+    setTimeout(function(){
+      countdown.scrollIntoView({behavior:"smooth",block:"nearest"});
+    },60);
+  }
   cdNearbyFetch();
 }
 function cdNearbyFetch(){
@@ -8843,10 +8902,10 @@ function renderCdDetail(scroll){
       (dbEntry.note?"<br>"+esc(dbEntry.note):"")+"</p>";
   }else if(dbEntry&&dbEntry.pending){
     body='<div class="loading" style="margin-top:18px"><div class="spinner" aria-hidden="true"></div>'+
-      "<div>終電データを読み込んでいます…</div></div>";
+      "<div>"+esc(cdDbLoadingText())+"</div></div>";
   }else if(!cdState.db.manifest&&!cdState.db.failed){
     body='<div class="loading" style="margin-top:18px"><div class="spinner" aria-hidden="true"></div>'+
-      "<div>終電データを読み込んでいます…</div></div>";
+      "<div>"+esc(cdDbLoadingText())+"</div></div>";
   }else if(!GOOGLE_MAPS_API_KEY){
     body='<div class="cd-keyless-box"><p>終電データ未登録の駅です。Google接続後に発車時刻・カウントダウンが表示されます。</p>'+
       '<a class="maps-btn" target="_blank" rel="noopener" href="'+
@@ -8980,6 +9039,7 @@ function cdUpdateDetailUrgent(reg,now){
 function cdTick(){
   if($("tabCountdown").hidden) return;
   var now=new Date();
+  cdMaybeRetryDb(now);
   $("cdNowClock").textContent=
     String(now.getHours()).padStart(2,"0")+":"+
     String(now.getMinutes()).padStart(2,"0")+":"+
