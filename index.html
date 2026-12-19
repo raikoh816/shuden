@@ -312,6 +312,28 @@
   .cd-refresh-btn{min-height:58px;border-radius:16px;padding:0 20px;font-size:16px;font-weight:900;
     background:var(--surface3);border:1px solid var(--border)}
   .cd-fetched{margin:-4px 2px 14px;font-size:13px;color:var(--dim2);font-weight:600}
+  /* 現在地の最寄り駅カード（登録なしでその場でカウントダウン） */
+  .cd-nearby-card{margin-bottom:16px;padding:18px;border-radius:var(--radius);
+    border:1px solid #245d6b;
+    background:linear-gradient(165deg,rgba(63,212,242,.10),var(--surface) 62%)}
+  .cd-nearby-card h3{margin:0;font-size:19px;font-weight:900;line-height:1.4}
+  .cd-nearby-card .cd-nearby-lead{margin:6px 0 0;font-size:14px;
+    line-height:1.75;color:var(--dim)}
+  .cd-nearby-card .cd-nearby-lead b{color:var(--text)}
+  .cd-nearby-gps-btn{width:100%;min-height:58px;margin-top:14px;
+    border-radius:16px;font-size:18px;font-weight:900;
+    background:var(--cyan);color:#04222b}
+  .cd-nearby-gps-btn:disabled{opacity:.55}
+  .cd-nearby-error{margin:12px 0 0;padding:12px 14px;border-radius:12px;
+    background:rgba(255,133,119,.10);border:1px solid #7a2e26;
+    font-size:14.5px;font-weight:800;line-height:1.7;color:var(--warn);
+    overflow-wrap:anywhere}
+  .cd-nearby-meta{margin:8px 0 0;font-size:13.5px;font-weight:800;
+    line-height:1.65;color:var(--cyan);overflow-wrap:anywhere}
+  .cd-nearby-count{margin:2px 0 0;font-size:clamp(44px,14vw,68px);
+    font-weight:700;line-height:1.1;color:var(--accent);white-space:nowrap}
+  .cd-nearby-card.done .cd-nearby-count{color:var(--green)}
+  .cd-nearby-card.urgent .cd-nearby-count{color:var(--warn)}
   /* 特別ダイヤ（年末年始・終夜運転など）の小さなお知らせ */
   .cd-special-note{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;
     margin:0 0 12px;padding:6px 8px 6px 12px;border-radius:12px;
@@ -543,7 +565,6 @@
     background:var(--bg2);padding:0 14px;font-size:19px;font-weight:800;outline:none}
   .tr-num-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(63,212,242,.18)}
   .tr-picked{margin:8px 0 0;font-size:14px;font-weight:800;color:var(--cyan);line-height:1.65;overflow-wrap:anywhere}
-  #cdRouteAddBtn{flex:1 1 100%}
   .cd-big-count.tr-unavailable{font-size:clamp(34px,10vw,48px);font-family:inherit}
   /* 自動作成（出発駅・到着駅だけ） */
   .tr-auto-swap-row{display:flex;justify-content:center;margin-top:10px}
@@ -857,61 +878,29 @@
       <h2>駅カウントダウン</h2>
       <p class="cd-now">現在 <span class="led" id="cdNowClock">--:--:--</span></p>
     </div>
-    <p class="cd-note">よく使う<b>駅・路線・方向</b>の<b>終電（ケツ）までのカウントダウン</b>です。乗り継ぎがある帰り方は<b>乗り継ぎルート</b>に登録すると、乗り継ぎ先の終電から逆算した<b>実質終電</b>（起点駅を遅くとも何時に出れば帰れるか）で数えます。終電DBに登録済みの駅は照会なしで即表示し、終電を過ぎたら始発までのカウントダウンに切り替わります。</p>
+    <p class="cd-note"><b>終電（ケツ）までのカウントダウン</b>です。登録は<b>「＋ ルートを登録」1つ</b>で、出発駅→到着駅を選ぶだけ。<b>1区間なら駅カウントダウン</b>、乗り換えがあれば乗り継ぎ先の終電から逆算した<b>実質終電</b>（起点駅を遅くとも何時に出れば帰れるか）で、同じ一覧に並びます。今いる場所の終電は、下の<b>現在地の最寄り駅</b>から登録なしでその場で見られます。終電DBに登録済みの駅は照会なしで即表示し、終電を過ぎたら始発までのカウントダウンに切り替わります。</p>
 
     <div id="cdListView">
+      <div id="cdNearbyCard"></div>
       <div class="cd-toolbar">
-        <button type="button" class="cd-add-btn" id="cdRouteAddBtn">＋ 乗り継ぎルートを登録</button>
-        <button type="button" class="cd-add-btn" id="cdAddBtn">＋ 駅を登録する</button>
+        <button type="button" class="cd-add-btn" id="cdRouteAddBtn">＋ ルートを登録</button>
         <button type="button" class="cd-refresh-btn" id="cdRefreshBtn">更新</button>
       </div>
       <p class="cd-fetched" id="cdFetchedLine" hidden></p>
       <div id="cdSpecialNote"></div>
+      <h3 class="tr-section-head">登録ルート</h3>
+      <p class="tr-section-note">1区間のルートは駅カウントダウン（その駅の終電）、乗り換えのあるルートは実質終電（乗り継ぎ先の終電から逆算した、起点駅の「これより遅く乗ると乗り継げない時刻」）で数えます。以前に登録した駅・乗り継ぎルートもそのままこの一覧に引き継いでいます。</p>
       <div id="cdRouteList"></div>
       <div id="cdList"></div>
       <div class="cd-toolbar">
         <button type="button" class="cd-refresh-btn" id="cdNotifyBtn" style="flex:1">終電アラームの通知を許可する</button>
       </div>
-      <p class="privacy">各登録の「終電アラーム」で、終電（乗り継ぎルートは実質終電）の30分前／15分前／5分前に知らせる設定ができます（この端末内だけに保存）。<b>アラームが鳴るのはこのページを開いている間だけです。</b>ページを閉じている間の通知（プッシュ）はWeb版では保証できません。通知を許可すると、開いている間にブラウザ通知も出します。</p>
-      <p class="privacy">登録した駅・乗り継ぎルートはこの端末の中だけに保存され、こちらでは取得・保存しません。ブラウザのキャッシュやサイトデータを消すと登録も消えるため、その際は再度登録をお願いします。終電DB登録済みの駅は外部照会なしで表示します。乗り継ぎルートの自動作成のときと、未登録区間の発車時刻を調べるときだけ、駅名・位置をGoogleへ送ります。</p>
+      <p class="privacy">各登録の「終電アラーム」で、終電（乗り換えのあるルートは実質終電）の30分前／15分前／5分前に知らせる設定ができます（この端末内だけに保存）。<b>アラームが鳴るのはこのページを開いている間だけです。</b>ページを閉じている間の通知（プッシュ）はWeb版では保証できません。通知を許可すると、開いている間にブラウザ通知も出します。</p>
+      <p class="privacy">登録したルート・駅はこの端末の中だけに保存され、こちらでは取得・保存しません。ブラウザのキャッシュやサイトデータを消すと登録も消えるため、その際は再度登録をお願いします。終電DB登録済みの駅は外部照会なしで表示します。ルートの自動作成のときと、未登録区間の発車時刻を調べるときだけ、駅名・位置をGoogleへ送ります。</p>
     </div>
 
     <div id="cdRouteFormView" hidden></div>
     <div id="cdRouteDetailView" hidden></div>
-
-    <div id="cdFormView" hidden>
-      <section class="cd-form" aria-label="駅を登録">
-        <h3>駅を登録する</h3>
-        <p class="cd-step">1. 駅名で探して、路線をタップ</p>
-        <input id="cdStationInput" class="text-input" type="text" maxlength="50"
-               placeholder="駅名（例: 豊洲）" autocomplete="off" enterkeyhint="search"
-               aria-label="登録する駅名" />
-        <p class="sub-note" id="cdStationNote" hidden></p>
-        <div class="cd-results" id="cdStationResults"></div>
-
-        <div id="cdLineStep" hidden>
-          <p class="cd-step">2. 路線（タップで変更できます）</p>
-          <div class="chips" id="cdLineChips" role="group" aria-label="路線"></div>
-        </div>
-
-        <div id="cdDirStep" hidden>
-          <p class="cd-step">3. 方向（方面）を選ぶ</p>
-          <div class="cd-dir-row" id="cdDirEnds"></div>
-          <p class="cd-step">または、同じ路線の駅を検索して方向を指定</p>
-          <input id="cdRefInput" class="text-input" type="text" maxlength="50"
-                 placeholder="方向側の駅名（例: 新木場）" autocomplete="off"
-                 aria-label="方向側の駅名" />
-          <div class="cd-results" id="cdRefResults"></div>
-        </div>
-
-        <p class="cd-selected" id="cdSelectedLine" hidden></p>
-        <p class="form-error" id="cdFormError" role="alert" hidden></p>
-        <div class="cd-form-actions">
-          <button type="button" class="cd-register-btn" id="cdRegisterBtn" disabled>この駅・方向を登録</button>
-          <button type="button" class="cd-cancel-btn" id="cdCancelBtn">やめる</button>
-        </div>
-      </section>
-    </div>
 
     <div id="cdDetailView" hidden></div>
 
@@ -926,11 +915,11 @@
           <li>深夜0時〜朝4時前は<b>前夜の営業日</b>として扱います。終電を過ぎたら「終電終了」と始発までのカウントダウンに切り替わります。</li>
           <li><b>終電データ未登録の駅</b>は、Google接続後に経路検索を応用して次の電車と終電を推定します（照会は発車時刻の取得時だけ、詳細表示中でも最大5分に1回）。月10,000回まで無料枠の目安で、1日の上限クォータもかける想定です。Googleには駅の発車標データがないため推定であり、最終確認は駅の発車標や運行情報でお願いします。</li>
           <li>DBは路線ごとの小さなファイルに分けてあり、登録した駅に必要な分だけ読み込みます。出張先や友人の駅も、終電だけなら全国分でも軽く追加できる設計です。</li>
-          <li>駅名を正確に入力すると、その駅の下に歩ける範囲の<b>近隣候補</b>もランクを下げて出します（例: 豊洲なら月島・越中島など）。近隣駅の方が終電が遅い／別路線で帰れる場合があるためです。</li>
+          <li><b>現在地の最寄り駅</b>：GPSで近い順に駅候補（直線距離・徒歩目安付き）を出し、路線→方向を選ぶだけで登録なしにその場でカウントダウンします。終電DB一致なら照会なしで即表示、未登録ならGoogle照会で補い、どちらも無ければ時刻を作らず未登録と表示します。「この駅を登録」で一覧に追加もできます。現在地の座標は端末内だけで使い、駅候補の判定も端末内の駅データで行います（未登録区間の照会時だけ駅名・位置をGoogleへ送ります）。</li>
           <li>登録した駅はこの端末内だけに保存されます。キャッシュやサイトデータを消すと消えるので、その際は再度登録をお願いします。最初から入っている8件も削除でき、削除後に勝手に戻ることはありません。</li>
           <li><b>終電アラーム</b>：登録ごとに終電の30分前／15分前／5分前を設定できます。ページを開いている間に全画面表示＋音＋バイブ（対応端末）で知らせ、通知を許可していればブラウザ通知も出します。ページを閉じている間の通知はWeb版では保証できません。</li>
           <li><b>終電を過ぎたら</b>：詳細画面に、その駅から保存した帰る場所までのタクシー概算と、駅近くのシェアモビリティ（HELLO CYCLING／ドコモ／シクロシティの空き台数、LUUP等の近くのポート）を出します。</li>
-          <li><b>乗り継ぎルート</b>：出発駅と到着駅を選ぶと、Google経路検索（作成時に1回だけ照会）で区間・路線・方向・乗り換え駅・乗車時間・乗り換え徒歩を自動で拾い、候補が複数あればチェックしてまとめて登録できます。区間の内容は「詳細を手動で編集」から直すこともできます。登録すると、最終区間の終電から逆向きに「乗り換え徒歩＋前区間の乗車時間」を引いて、起点駅の<b>実質終電</b>を出します。どの区間の終電がボトルネックかも表示します。自動作成は経路の構造を取るため昼間（12時）の時刻で照会するので、深夜でも作成できます。ただし深夜だけ運行パターンが違う場合は区間構成がずれることがあります。乗車時間・乗り換え徒歩は目安で、実際の所要時間や遅延でずれることがあるため、余裕を持ってください。終電データ未登録の区間はGoogle照会で補い、どちらも無ければ時刻を作らず未登録と表示します。初期ルート（渋谷→永田町→豊洲）は初回だけ入り、削除後に勝手に戻ることはありません。</li>
+          <li><b>ルート登録</b>：登録ボタンは「＋ ルートを登録」1つです。出発駅と到着駅を選ぶと、Google経路検索（作成時に1回だけ照会）で区間・路線・方向・乗り換え駅・乗車時間・乗り換え徒歩を自動で拾い、候補が複数あればチェックしてまとめて登録できます。<b>1区間の候補は駅カウントダウン</b>として、複数区間は乗り継ぎ実質終電として同じ一覧に並びます。区間の内容は「詳細を手動で編集」から直すこともできます。複数区間では、最終区間の終電から逆向きに「乗り換え徒歩＋前区間の乗車時間」を引いて、起点駅の<b>実質終電</b>を出します。どの区間の終電がボトルネックかも表示します。自動作成は経路の構造を取るため昼間（12時）の時刻で照会するので、深夜でも作成できます。ただし深夜だけ運行パターンが違う場合は区間構成がずれることがあります。乗車時間・乗り換え徒歩は目安で、実際の所要時間や遅延でずれることがあるため、余裕を持ってください。終電データ未登録の区間はGoogle照会で補い、どちらも無ければ時刻を作らず未登録と表示します。初期ルート（渋谷→永田町→豊洲）は初回だけ入り、削除後に勝手に戻ることはありません。</li>
           <li><b>行先注意</b>：区間の終電の行先が乗り換え駅／到着駅まで届かない場合（例: 土休日の渋谷発半蔵門線終電は青山一丁目行きで永田町に届きません）は、その終電ではルートが成立しないと警告し、実質終電は出しません。終電DBには終電（ケツ）しか入っていないため、「乗り換え駅まで行く最終列車」の時刻は作りません。行先が届くか判定できない区間は「要確認」と表示します。</li>
         </ul>
       </div>
@@ -4777,6 +4766,38 @@ function directionEnds(stations, station, line){
   });
   return ends;
 }
+/* 現在地から近い順の駅候補。同名で近い駅は路線をまとめる。
+   徒歩目安は直線距離×1.25÷80m/分（walkMinutesEstimateと同じ換算）。 */
+function nearbyStationCandidates(stations, lat, lon, cap){
+  cap=cap||5;
+  var groups=[];
+  (stations||[]).forEach(function(st){
+    if(typeof st.lat!=="number"||typeof st.lon!=="number") return;
+    var km=cdDistKm(lat,lon,st.lat,st.lon);
+    var found=null;
+    for(var i=0;i<groups.length;i++){
+      if(groups[i].name===st.name&&
+         cdDistKm(groups[i].lat,groups[i].lon,st.lat,st.lon)<1.5){
+        found=groups[i]; break;
+      }
+    }
+    if(found){
+      cdStationLines(st).forEach(function(l){
+        if(found.lines.indexOf(l)<0) found.lines.push(l); });
+      if(km<found.km){ found.lat=st.lat; found.lon=st.lon; found.km=km; }
+    }else{
+      groups.push({name:st.name,lat:st.lat,lon:st.lon,
+        lines:cdStationLines(st),km:km});
+    }
+  });
+  groups.sort(function(a,b){
+    return a.km-b.km||a.name.localeCompare(b.name,"ja"); });
+  return groups.slice(0,cap).map(function(g){
+    g.lines=sortDisplayLines(g.lines);
+    g.walkMinutes=Math.max(1,Math.ceil(g.km*1.25*1000/80));
+    return g;
+  });
+}
 /* 1登録分の取得。queryFn(origin,destination,opts)->Promise<route[]>。
    entry は前回キャッシュ（営業日が違えば作り直す）。照会回数を返す。 */
 function fetchRegData(reg, now, queryFn, entry, opts){
@@ -5653,7 +5674,10 @@ var CD_SEED_REGS=[
 var cdState={
   regs:[], data:{}, view:"list", detailId:null, detailIndex:0,
   loading:{}, attemptAt:{}, confirmDeleteId:null, confirmTimer:null,
-  stations:null, form:{station:null,line:null,ref:null},
+  stations:null,
+  /* 現在地の最寄り駅カード（登録なしのその場カウントダウン） */
+  nearby:{status:"idle",error:"",pos:null,candidates:[],
+    station:null,line:null,ref:null,ends:[],reg:null,notice:""},
   tickTimer:null, openedOnce:false,
   db:{manifest:null,chunks:{},loading:null,failed:false},
   /* 乗り継ぎルート */
@@ -5728,6 +5752,16 @@ function cdAllLegRegs(){
       out.push(cdRouteLegReg(route,leg,i)); });
   });
   return out;
+}
+function cdNearbyReg(){
+  return cdState.nearby?cdState.nearby.reg:null;
+}
+/* 終電DBのチャンク読み込み・特別期間判定の対象（登録＋ルート区間＋最寄り駅） */
+function cdDbTargetRegs(){
+  var list=cdState.regs.concat(cdAllLegRegs());
+  var nearby=cdNearbyReg();
+  if(nearby) list.push(nearby);
+  return list;
 }
 function cdRouteToCache(r){
   if(!r) return null;
@@ -5860,7 +5894,7 @@ function renderCdSpecialNote(now){
   if(!box) return;
   var notices=cdState.db.manifest
     ? specialNoticesFor(cdState.db.manifest,
-        cdState.regs.concat(cdAllLegRegs()).map(cdRegLineRef),
+        cdDbTargetRegs().map(cdRegLineRef),
         now||new Date())
     : [];
   var html=cdSpecialNoticeHtml(notices);
@@ -5883,8 +5917,8 @@ function cdSpecialKeyForReg(reg, now){
 function loadCdDb(force){
   if(cdState.db.loading&&!force) return cdState.db.loading;
   if(cdState.db.manifest&&!force){
-    /* 登録が増えていたら不足チャンクだけ足す（駅登録＋ルート区間） */
-    var missing=cdState.regs.concat(cdAllLegRegs()).some(function(reg){
+    /* 登録が増えていたら不足チャンクだけ足す（登録＋ルート区間＋最寄り駅） */
+    var missing=cdDbTargetRegs().some(function(reg){
       var f=cdDbIndexForReg(reg);
       return f&&!cdState.db.chunks[f.lineId]; });
     if(!missing) return Promise.resolve(cdState.db.manifest);
@@ -5895,7 +5929,7 @@ function loadCdDb(force){
   .then(function(manifest){
     cdState.db.manifest=manifest;
     var needed={};
-    cdState.regs.concat(cdAllLegRegs()).forEach(function(reg){
+    cdDbTargetRegs().forEach(function(reg){
       var f=findDbIndexEntry(manifest,reg);
       if(f) needed[f.lineId]=f.file;
     });
@@ -5909,9 +5943,8 @@ function loadCdDb(force){
     return null;
   }).then(function(manifest){
     cdState.db.loading=null;
-    if(cdState.view==="list") renderCdList();
+    if(cdState.view==="list"){ renderCdList(); renderNearbyCard(); }
     if(cdState.view==="detail") renderCdDetail(false);
-    if(cdState.view==="form") cdUpdateFormSelection();
     if(cdState.view==="routeDetail") renderCdRouteDetail(false);
     if(cdState.view==="routeForm"&&
        !(document.activeElement&&
@@ -5946,7 +5979,11 @@ function cdFetchReg(reg, opts){
     return e;
   }).then(function(entry){
     delete cdState.loading[reg.id];
-    if(cdState.view==="list") renderCdList();
+    if(cdState.view==="list"){
+      renderCdList();
+      var nearby=cdNearbyReg();
+      if(nearby&&nearby.id===reg.id) renderNearbyCard();
+    }
     if(cdState.view==="detail"&&cdState.detailId===reg.id) renderCdDetail(false);
     updateCdFetchedLine();
     return entry;
@@ -5962,8 +5999,14 @@ function cdFetchAllLasts(force){
       if(cdIsDbReg(reg)) return;
       cdFetchReg(reg,{needLast:true,needFirstIfAfterLast:true,force:!!force});
     });
-    /* 乗り継ぎルートのDB未登録区間もGoogle照会で補う */
+    /* ルートのDB未登録区間もGoogle照会で補う */
     cdFetchRouteGoogle(!!force);
+    /* 最寄り駅カードで選択中の未登録駅も同じ扱い */
+    var nearby=cdNearbyReg();
+    if(nearby&&!cdIsDbReg(nearby)){
+      cdFetchReg(nearby,{needLast:true,needFirstIfAfterLast:true,
+        force:!!force});
+    }
   });
 }
 function updateCdFetchedLine(){
@@ -5975,7 +6018,7 @@ function updateCdFetchedLine(){
     var dbCount=cdState.regs.filter(function(r){ return cdIsDbReg(r); }).length;
     parts.push("終電DB データ更新日 "+manifest.checkedAt+
       "（"+manifest.version+"ダイヤ改正版・DB登録 "+dbCount+"件"+
-      (cdState.routes.length?"・乗り継ぎルート "+cdState.routes.length+"件":"")+
+      (cdState.routes.length?"・ルート "+cdState.routes.length+"件":"")+
       "）");
   }else if(cdState.db.failed){
     parts.push("終電DBの読み込みに失敗しました。「更新」で再試行できます");
@@ -6131,15 +6174,16 @@ function renderCdList(){
   if(!box) return;
   $("cdRefreshBtn").hidden=!cdState.regs.length&&!cdState.routes.length;
   renderTransferRoutes();
-  if(!cdState.regs.length){
+  if(!cdState.regs.length&&!cdState.routes.length){
     box.innerHTML='<div class="cd-empty"><h3>まだ登録がありません</h3>'+
-      "<p>普段使う駅の終電を、開くだけで見られるように登録できます。</p>"+
-      "<ol><li><b>駅名で探す</b>（例: 豊洲）</li>"+
-      "<li><b>路線を選ぶ</b>（例: 有楽町線）</li>"+
-      "<li><b>方向を選ぶ</b>（例: 新木場方面）</li></ol>"+
-      '<p class="cd-example">例: 豊洲駅 → 有楽町線 → 新木場方面'+
-      "<br>登録すると、この一覧に今夜の終電時刻が並び、タップで終電までの"+
-      "カウントダウンが大きく出ます。</p></div>";
+      "<p>よく使う帰り方を、開くだけで終電が見られるように登録できます。"+
+      "登録は「＋ ルートを登録」1つです。</p>"+
+      "<ol><li><b>出発駅を選ぶ</b>（例: 渋谷）</li>"+
+      "<li><b>到着駅を選ぶ</b>（例: 豊洲）</li>"+
+      "<li><b>候補にチェックして登録</b></li></ol>"+
+      '<p class="cd-example">1区間なら駅カウントダウン、乗り換えがあれば'+
+      "実質終電として、この一覧に並びます。今いる場所の終電だけ見たいときは、"+
+      "上の「現在地の最寄り駅」から登録なしで見られます。</p></div>";
     renderCdSpecialNote(new Date());
     updateCdFetchedLine();
     return;
@@ -6334,6 +6378,7 @@ function transferWarningsHtml(model){
 }
 function transferStatusHtml(route,model,now){
   var firstLeg=route.legs[0];
+  var single=route.legs.length===1;
   if(model.status==="pending"){
     return {kind:"loading",html:"終電データを読み込んでいます…"};
   }
@@ -6343,21 +6388,23 @@ function transferStatusHtml(route,model,now){
         return transferLegLabel(x.leg)+"（"+shortLineName(x.leg.line)+" "+
           x.leg.refName+"方面）"; });
     return {kind:"missing",html:"<b>終電データ未登録</b>の区間（"+
-      esc(missing.join("、"))+"）があるため、実質終電を出せません。"+
+      esc(missing.join("、"))+"）があるため、"+
+      (single?"終電":"実質終電")+"を出せません。"+
       (GOOGLE_MAPS_API_KEY
         ?"Google照会でもその夜の電車が見つかりませんでした。"
         :"Google接続後は照会で補います。")+
       "時刻は作らないので、Googleマップで確認してください。"};
   }
   if(model.status==="short"){
-    return {kind:"short",html:"この終電では<b>ルートが成立しません</b>。"+
-      "下の行先注意を確認してください。"};
+    return {kind:"short",html:single
+      ? "この終電では<b>到着駅まで届きません</b>。下の行先注意を確認してください。"
+      : "この終電では<b>ルートが成立しません</b>。下の行先注意を確認してください。"};
   }
   var eff=fmtLateTime(model.effectiveDate);
   var remainMs=model.effectiveDate.getTime()-now.getTime();
   if(model.status==="ok"){
     return {kind:remainMs<=30*60000?"urgent":"ok",
-      html:"実質終電まで <span class=\"remain\">"+
+      html:(single?"終電まで ":"実質終電まで ")+"<span class=\"remain\">"+
         esc(formatRemainJa(remainMs))+"</span>"+
         (remainMs<=30*60000?" — そろそろ出発を":"")+
         "（"+esc(model.dayLabel||"")+"）"};
@@ -6371,10 +6418,14 @@ function transferStatusHtml(route,model,now){
       "発には間に合っても、"+esc(transferAt)+
       "で乗り継げません。<b>乗り継ぎ終電終了</b>です。"};
   }
-  return {kind:"done",html:"<b>乗り継ぎ終電終了</b>（実質終電 "+esc(eff)+
-    "発）。"+transferFirstGuideText(model,now)};
+  return {kind:"done",html:single
+    ? "<b>終電終了</b>（終電 "+esc(eff)+"発）。"+
+      transferFirstGuideText(model,now)
+    : "<b>乗り継ぎ終電終了</b>（実質終電 "+esc(eff)+"発）。"+
+      transferFirstGuideText(model,now)};
 }
 function transferRouteCardHtml(route,index,now){
+  var single=route.legs.length===1;
   var model=transferRouteModel(route,now);
   var status=transferStatusHtml(route,model,now);
   var confirming=cdState.confirmDeleteRouteId===route.id;
@@ -6384,19 +6435,24 @@ function transferRouteCardHtml(route,index,now){
   }).join(" ／ ");
   var lastRow="";
   if(model.effectiveDate){
-    lastRow='<div class="cd-last-row"><span class="cd-last-label">実質終電</span>'+
+    lastRow='<div class="cd-last-row"><span class="cd-last-label">'+
+      (single?"終電":"実質終電")+'</span>'+
       '<span class="cd-last-time led">'+esc(fmtLateTime(model.effectiveDate))+
       '</span><span class="cd-last-dest">'+
-      esc(route.legs[0].stationName)+"駅発（これより遅く乗ると乗り継げません）"+
+      esc(route.legs[0].stationName)+"駅発"+
+      (single?" → "+esc(route.legs[0].toStationName)+"駅"
+        :"（これより遅く乗ると乗り継げません）")+
       "</span></div>";
   }else if(model.status==="short"||model.status==="missing"){
-    lastRow='<div class="cd-last-row"><span class="cd-last-label">実質終電</span>'+
+    lastRow='<div class="cd-last-row"><span class="cd-last-label">'+
+      (single?"終電":"実質終電")+'</span>'+
       '<span class="cd-last-time led">判定不可</span>'+
       '<span class="cd-last-dest">'+
-      (model.status==="short"?"行先が乗り換え駅まで届きません"
+      (model.status==="short"
+        ?(single?"行先が到着駅まで届きません":"行先が乗り換え駅まで届きません")
         :"終電データ未登録の区間があります")+"</span></div>";
   }
-  var bottleneck=model.effectiveDate
+  var bottleneck=(model.effectiveDate&&!single)
     ? '<p class="tr-bottleneck" data-tr-bottleneck>'+
       transferBottleneckText(route,model)+"</p>" : "";
   var mapsUrl=mapsDirUrl(route.legs[0].stationName+"駅",
@@ -6407,9 +6463,10 @@ function transferRouteCardHtml(route,index,now){
        ?" out":"")+
     '" data-tr-card="'+esc(route.id)+'">'+
     '<button type="button" class="cd-card-main" data-tr-open="'+esc(route.id)+
-    '" aria-label="乗り継ぎルート '+esc(transferRouteName(route))+
-    'の実質終電を開く">'+
-    '<p class="cd-line">乗り継ぎルート'+
+    '" aria-label="'+(single?"駅カウントダウン ":"乗り継ぎルート ")+
+    esc(transferRouteName(route))+
+    (single?'の終電を開く">':'の実質終電を開く">')+
+    '<p class="cd-line">'+(single?"駅カウントダウン":"乗り継ぎルート")+
     (model.dayLabel?'<span class="cd-db-badge">'+esc(model.dayLabel)+
       "</span>":"")+"</p>"+
     '<h3 class="tr-route-name">'+
@@ -6438,30 +6495,17 @@ function transferRouteCardHtml(route,index,now){
     '<button type="button" class="cd-mini-btn danger'+
     (confirming?" confirm":"")+'" data-tr-delete="'+esc(route.id)+'">'+
     (confirming?"本当に削除する":"削除")+"</button>"+
-    "</div>"+cdAlarmRowHtml(route,"data-tr-alarm","実質終電アラーム")+
+    "</div>"+cdAlarmRowHtml(route,"data-tr-alarm",
+      single?"終電アラーム":"実質終電アラーム")+
     "</article>";
 }
 function renderTransferRoutes(){
   var box=$("cdRouteList");
   if(!box) return;
   var now=new Date();
-  if(!cdState.routes.length){
-    box.innerHTML='<h3 class="tr-section-head">乗り継ぎルート</h3>'+
-      '<div class="cd-empty"><h3>乗り継ぎルートはまだありません</h3>'+
-      "<p>乗り換えがある帰り方は、駅ごとの終電だけでは間に合わないことがあります。"+
-      "例: 渋谷→永田町（半蔵門線）の終電が遅くても、永田町→豊洲（有楽町線）の"+
-      "終電が早ければ乗り継げません。</p>"+
-      "<p>「＋ 乗り継ぎルートを登録」から出発駅と到着駅を選ぶだけで、乗り継ぎ先の終電から"+
-      "逆算した<b>実質終電</b>でカウントダウンします。</p></div>"+
-      '<h3 class="tr-section-head">駅ごとの終電</h3>';
-    return;
-  }
-  box.innerHTML='<h3 class="tr-section-head">乗り継ぎルート（実質終電）</h3>'+
-    '<p class="tr-section-note">乗り継ぎ先の終電から逆算した、起点駅の'+
-    "「これより遅く乗ると乗り継げない時刻」です。</p>"+
-    cdState.routes.map(function(route,i){
-      return transferRouteCardHtml(route,i,now); }).join("")+
-    '<h3 class="tr-section-head">駅ごとの終電</h3>';
+  if(!cdState.routes.length){ box.innerHTML=""; return; }
+  box.innerHTML=cdState.routes.map(function(route,i){
+      return transferRouteCardHtml(route,i,now); }).join("");
   box.querySelectorAll("[data-tr-open]").forEach(function(btn){
     btn.addEventListener("click",function(){
       openCdRouteDetail(btn.dataset.trOpen); });
@@ -6611,6 +6655,7 @@ function openCdRouteDetail(id){
 }
 function renderCdRouteDetail(scroll){
   var route=cdRouteById(cdState.routeDetailId);
+  var single=!!route&&route.legs.length===1;
   var box=$("cdRouteDetailView");
   if(!route){ cdShowView("list"); renderCdList(); return; }
   var now=new Date();
@@ -6621,8 +6666,8 @@ function renderCdRouteDetail(scroll){
     "← 一覧へ</button>"+
     '<section class="cd-detail tr-card'+(isDone?" done":"")+
     '" id="cdRouteDetailCard" data-tr-status-kind="'+esc(model.status)+
-    '" aria-label="乗り継ぎルート詳細">'+
-    '<p class="cd-line">乗り継ぎルート'+
+    '" aria-label="'+(single?"駅カウントダウン詳細":"乗り継ぎルート詳細")+'">'+
+    '<p class="cd-line">'+(single?"駅カウントダウン":"乗り継ぎルート")+
     (model.dayLabel?'<span class="cd-db-badge">'+esc(model.dayLabel)+
       "</span>":"")+"</p>"+
     '<h3 class="tr-route-name">'+
@@ -6632,11 +6677,14 @@ function renderCdRouteDetail(scroll){
     },"")+"</h3>";
   var body="";
   if(model.status==="ok"){
-    body='<p class="cd-count-label"><span class="cd-tag last">実質終電</span>'+
-      esc(route.legs[0].stationName)+"駅発の実質終電まで</p>"+
+    body='<p class="cd-count-label"><span class="cd-tag last">'+
+      (single?"終電":"実質終電")+'</span>'+
+      esc(route.legs[0].stationName)+"駅発の"+
+      (single?"終電":"実質終電")+"まで</p>"+
       '<p class="cd-big-count led" id="cdRouteBigCount">'+
       esc(formatHMS(model.effectiveDate.getTime()-now.getTime()))+"</p>"+
-      '<p class="cd-dep-line">実質終電 <span class="led">'+
+      '<p class="cd-dep-line">'+(single?"終電 ":"実質終電 ")+
+      '<span class="led">'+
       esc(fmtLateTime(model.effectiveDate))+"</span>発（"+
       esc(route.legs[0].stationName)+"駅）</p>";
   }else if(isDone){
@@ -6644,15 +6692,17 @@ function renderCdRouteDetail(scroll){
     var firstRemain=first&&first.firstDate
       ? first.firstDate.getTime()-now.getTime() : null;
     body='<p class="cd-count-label"><span class="cd-tag first">始発</span>'+
-      "乗り継ぎ終電終了／始発の目安まで</p>"+
+      (single?"終電終了／始発の目安まで":"乗り継ぎ終電終了／始発の目安まで")+"</p>"+
       (firstRemain!==null&&firstRemain>0
         ? '<p class="cd-big-count led" id="cdRouteBigCount">'+
           esc(formatHMS(firstRemain))+"</p>"
         : '<p class="cd-big-count tr-unavailable" id="cdRouteBigCount">判定不可</p>')+
-      '<p class="cd-dep-line">実質終電 <span class="led">'+
+      '<p class="cd-dep-line">'+(single?"終電 ":"実質終電 ")+
+      '<span class="led">'+
       esc(fmtLateTime(model.effectiveDate))+"</span>発は終了しました</p>";
   }else{
-    body='<p class="cd-count-label"><span class="cd-tag last">実質終電</span>'+
+    body='<p class="cd-count-label"><span class="cd-tag last">'+
+      (single?"終電":"実質終電")+'</span>'+
       "判定不可</p>"+
       '<p class="cd-big-count tr-unavailable" id="cdRouteBigCount">判定不可</p>';
   }
@@ -6660,17 +6710,19 @@ function renderCdRouteDetail(scroll){
       status.kind==="short"?" out":
       status.kind==="missing"||status.kind==="loading"?" keyless":"")+
     '" data-tr-status>'+status.html+"</p>";
-  if(model.effectiveDate){
+  if(model.effectiveDate&&!single){
     body+='<p class="tr-bottleneck" data-tr-bottleneck>'+
       transferBottleneckText(route,model)+"</p>";
   }
   body+=transferWarningsHtml(model);
   if(isDone){
-    body+='<div class="cd-afterlast"><h4>乗り継ぎ終電終了</h4><p>'+
+    body+='<div class="cd-afterlast"><h4>'+
+      (single?"終電終了":"乗り継ぎ終電終了")+'</h4><p>'+
       transferFirstGuideText(model,now)+"</p>"+
       '<p class="dim">タクシーや始発待ちも含め、無理のない帰り方を選んでください。</p></div>';
   }
-  body+=transferStepsHtml(route,model)+transferLegDetailHtml(route,model);
+  body+=(single?"":transferStepsHtml(route,model))+
+    transferLegDetailHtml(route,model);
   body+='<p class="cd-meta">乗車時間・乗り換え徒歩は登録した目安です。'+
     "実際の所要時間・遅延・運休・未登録の臨時ダイヤは反映されません。"+
     "余裕を持って出発してください。</p>";
@@ -6681,7 +6733,8 @@ function renderCdRouteDetail(scroll){
     'style="flex:1">このルートを編集</button>'+
     '<a class="cd-mini-btn" target="_blank" rel="noopener" href="'+
     esc(mapsUrl)+'" style="min-height:58px">Googleマップで確認</a></div>'+
-    cdAlarmRowHtml(route,"data-tr-alarm","実質終電アラーム");
+    cdAlarmRowHtml(route,"data-tr-alarm",
+      single?"終電アラーム":"実質終電アラーム");
   box.innerHTML=head+body+"</section>"+foot;
   $("cdRouteBackBtn").addEventListener("click",function(){
     cdShowView("list"); renderCdList();
@@ -6889,8 +6942,10 @@ function cdRouteAutoResultHtml(f){
   html+=a.candidates.map(function(cand,i){
     var isRegistered=!!registered[cand.signature];
     var checked=!!a.selected[cand.signature]&&!isRegistered;
-    var meta="乗り換え"+cand.transferCount+"回・乗車合計"+
-      cand.totalRideMinutes+"分"+
+    var meta=(cand.legs.length===1
+        ? "直通（1区間・駅カウントダウン）"
+        : "乗り換え"+cand.transferCount+"回")+
+      "・乗車合計"+cand.totalRideMinutes+"分"+
       (cand.totalWalkMinutes>0
         ? "・乗り換え徒歩合計"+cand.totalWalkMinutes+"分" : "");
     var walkNotes="";
@@ -7032,13 +7087,14 @@ function renderCdRouteForm(){
       (station?"":" hidden")+">"+
       (station?"選択中: "+esc(station.name)+"駅":"")+"</p>";
   }
-  box.innerHTML='<section class="cd-form" aria-label="乗り継ぎルートを登録">'+
-    "<h3>"+(f.editingId?"乗り継ぎルートを編集":"乗り継ぎルートを登録")+"</h3>"+
+  box.innerHTML='<section class="cd-form" aria-label="ルートを登録">'+
+    "<h3>"+(f.editingId?"ルートを編集":"ルートを登録")+"</h3>"+
     '<p class="cd-note" style="margin:6px 0 0">出発駅と到着駅を選ぶだけです。'+
     "「ルートを自動作成」を押すと、Google経路検索（照会はこのとき"+
     "1回だけ）で区間・路線・方向・乗り換え駅・乗車時間を自動で"+
     "拾います。候補が複数あれば、チェックしてまとめて登録できます。"+
-    "登録はこの端末内だけに保存されます。</p>"+
+    "<b>1区間なら駅カウントダウン</b>、乗り換えがあれば<b>実質終電</b>として"+
+    "同じ一覧に並びます。登録はこの端末内だけに保存されます。</p>"+
     (editingRoute
       ? '<p class="cd-selected">現在のルート: '+
         esc(transferRouteName(editingRoute))+"</p>" : "")+
@@ -7619,7 +7675,6 @@ function cdSaveAutoCandidates(){
 function cdShowView(view){
   cdState.view=view;
   $("cdListView").hidden=view!=="list";
-  $("cdFormView").hidden=view!=="form";
   $("cdDetailView").hidden=view!=="detail";
   $("cdRouteFormView").hidden=view!=="routeForm";
   $("cdRouteDetailView").hidden=view!=="routeDetail";
@@ -7631,241 +7686,325 @@ function cdLoadStationsForForm(){
     return stations;
   });
 }
-function cdResetForm(){
-  cdState.form={station:null,line:null,ref:null};
-  $("cdStationInput").value="";
-  $("cdRefInput").value="";
-  $("cdStationResults").innerHTML="";
-  $("cdRefResults").innerHTML="";
-  $("cdLineStep").hidden=true;
-  $("cdDirStep").hidden=true;
-  $("cdFormError").hidden=true;
-  cdUpdateFormSelection();
+/* ---------------- 現在地の最寄り駅カード ----------------
+   GPS -> 近い順の駅候補 -> 路線チップ -> 方向 -> その場で
+   カウントダウン（登録なし）。終電DB一致なら照会なしで即表示し、
+   未登録なら既存のGoogleフォールバック、どちらも無ければ
+   時刻を作らず未登録と表示する。「この駅を登録」で一覧に追加できる。 */
+function cdNearbyAlreadyRegistered(reg){
+  if(!reg) return false;
+  if(cdState.regs.some(function(r){
+    return r.stationName===reg.stationName&&r.line===reg.line&&
+      r.refName===reg.refName;
+  })) return true;
+  return cdState.routes.some(function(route){
+    if(route.legs.length!==1) return false;
+    var leg=route.legs[0];
+    return leg.stationName===reg.stationName&&
+      lineCore(leg.line)===lineCore(reg.line)&&
+      leg.refName===reg.refName;
+  });
 }
-function cdUpdateFormSelection(){
-  var f=cdState.form, el=$("cdSelectedLine");
-  var parts=[];
-  if(f.station) parts.push(f.station.name+"駅");
-  if(f.line) parts.push(shortLineName(f.line));
-  if(f.ref) parts.push(f.ref.name+"方面");
-  el.hidden=!parts.length;
-  var dbNote="";
-  if(f.station&&f.line&&f.ref&&cdState.db.manifest){
-    var probe={stationName:f.station.name,line:f.line,refName:f.ref.name};
-    dbNote=cdDbIndexForReg(probe)
-      ? "（終電DB登録済み: 照会なしで終電カウントダウンが出ます）"
-      : "（終電データ未登録: Google接続後に表示されます）";
+function cdNearbyDistanceLabel(km){
+  return km<1 ? "直線約"+Math.max(10,Math.round(km*1000/10)*10)+"m"
+    : "直線約"+round1(km)+"km";
+}
+function cdNearbyTarget(reg, now){
+  var dbEntry=cdDbEntryForReg(reg);
+  if(dbEntry&&!dbEntry.pending){
+    var m=dbEntryModel(dbEntry,now,cdState.db.manifest);
+    return {date:m.target.date,
+      label:m.phase==="afterLast"?"始発":"終電",
+      depHtml:'<span class="led">'+esc(m.target.time)+"</span>発 "+
+        esc(m.target.destination)+"行き"+
+        (m.target.trainType?"（"+esc(m.target.trainType)+"）":"")+
+        "・"+esc(m.phase==="afterLast"?"始発":m.dayLabel),
+      dbEntry:dbEntry,model:m};
   }
-  el.textContent=parts.length?"登録内容: "+parts.join(" → ")+dbNote:"";
-  $("cdRegisterBtn").disabled=!(f.station&&f.line&&f.ref);
-}
-function cdStationSearch(){
-  var q=$("cdStationInput").value;
-  var note=$("cdStationNote"), box=$("cdStationResults");
-  if(!q.trim()){ box.innerHTML=""; note.hidden=true; return; }
-  note.hidden=false; note.textContent="駅を探しています…";
-  cdLoadStationsForForm().then(function(stations){
-    if($("cdStationInput").value!==q) return;
-    var groups=searchStationGroups(stations,q,null);
-    note.hidden=groups.length>0;
-    if(!groups.length){
-      note.textContent="「"+q+"」に合う駅が見つかりませんでした。駅名の一部で試してください。";
+  var e=cdState.data[reg.id];
+  if(e&&e.serviceKey===serviceKeyFor(now)){
+    if(e.lastTrain&&now.getTime()<=e.lastTrain.departureTime.getTime()){
+      return {date:e.lastTrain.departureTime,label:"終電",
+        depHtml:'<span class="led">'+
+          esc(fmtLateTime(e.lastTrain.departureTime))+"</span>発 "+
+          esc(cdDestLabel(e.lastTrain,reg))+"（Google照会・推定）",
+        dbEntry:dbEntry};
     }
-    /* 駅名が正確に一致したら、歩ける近隣駅もランクを下げて下に出す。
-       近隣駅の方が終電が遅い／別路線で帰れる場合があるため
-       （例: 豊洲なら月島・越中島など）。 */
-    var qNorm=q.trim().replace(/\s+/g,"").replace(/駅$/,"");
-    var anchor=groups.filter(function(g){ return g.name===qNorm; })[0]||null;
-    var nearby=anchor
-      ? nearbyStationGroups(stations,anchor,6).candidates.filter(function(g){
-          return !groups.some(function(main){
-            return main.name===g.name&&
-              cdDistKm(main.lat,main.lon,g.lat,g.lon)<1.5; });
-        })
-      : [];
-    function cardHtml(g,i,kind){
-      var stationSelected=!!(cdState.form.station&&
-        cdState.form.station.name===g.name&&
-        Math.abs(cdState.form.station.lat-g.lat)<0.01);
-      var cardAttr=kind==="nearby"
-        ? ' data-cd-nearby-card="'+i+'"'
-        : ' data-cd-result-card="'+i+'"';
-      var chipAttr=kind==="nearby"?"data-cd-nearby-chip":"data-cd-station-chip";
-      var meta=(kind==="nearby"&&anchor)
-        ? '<p class="cd-result-meta">'+esc(anchor.name)+
-          "駅から直線約"+round1(g.nearbyKm)+"km・徒歩約"+
-          g.walkMinutes+"分目安</p>"
-        : "";
-      return '<div class="cd-result-card'+
-        (kind==="nearby"?" nearby":"")+
-        (stationSelected?" selected":"")+'"'+cardAttr+'>'+
-        '<p class="cd-result-name">'+esc(g.name)+"駅</p>"+meta+
-        '<div class="cd-line-chips">'+g.lines.map(function(line){
-          return '<button type="button" class="cd-line-chip" '+chipAttr+'="'+i+
-            '" data-cd-line="'+esc(line)+'" aria-pressed="'+
-            String(stationSelected&&cdState.form.line===line)+
-            '" aria-label="'+esc(g.name)+"駅 "+esc(shortLineName(line))+
-            'を選ぶ">'+esc(shortLineName(line))+"</button>";
-        }).join("")+"</div></div>";
+    if(e.firstTrain&&now.getTime()<e.firstTrain.departureTime.getTime()){
+      return {date:e.firstTrain.departureTime,label:"始発",
+        depHtml:'<span class="led">'+
+          esc(fmtTime(e.firstTrain.departureTime))+"</span>発 "+
+          esc(cdDestLabel(e.firstTrain,reg))+"（Google照会・推定）",
+        dbEntry:dbEntry};
     }
-    box.innerHTML=groups.map(function(g,i){
-      return cardHtml(g,i,"main"); }).join("")+
-      (nearby.length
-        ? '<h4 class="cd-nearby-head">近隣候補（'+esc(anchor.name)+
-          '駅から歩ける駅）</h4>'+
-          '<p class="cd-nearby-note">近隣駅の方が終電が遅い／別路線で帰れる場合があるため、ランクを下げて出しています。</p>'+
-          nearby.map(function(g,i){ return cardHtml(g,i,"nearby"); }).join("")
-        : "");
-    function bindChips(selector,list,attr){
-      box.querySelectorAll(selector).forEach(function(btn){
-        btn.addEventListener("click",function(){
-          cdPickStation(list[Number(btn.dataset[attr])]);
-          cdPickLine(btn.dataset.cdLine);
-          $("cdStationInput").blur();
-          var dirStep=$("cdDirStep");
-          if(dirStep&&dirStep.scrollIntoView){
-            setTimeout(function(){
-              dirStep.scrollIntoView({behavior:"auto",block:"start"});
-            },60);
-          }
-        });
-      });
+  }
+  return {date:null,label:"",depHtml:"",dbEntry:dbEntry};
+}
+function cdNearbyCountdownHtml(now){
+  var nb=cdState.nearby, reg=nb.reg;
+  if(!reg) return "";
+  var status=cdStatusInfo(reg,now);
+  var target=cdNearbyTarget(reg,now);
+  var dbBadge=target.dbEntry
+    ? '<span class="cd-db-badge">終電DB</span>'
+    : (cdState.db.manifest
+       ? '<span class="cd-db-badge none">終電データ未登録</span>' : "");
+  var officialUrl=target.dbEntry
+    ? (target.dbEntry.officialUrl||
+       (target.dbEntry.indexEntry&&target.dbEntry.indexEntry.officialUrl))
+    : null;
+  var already=cdNearbyAlreadyRegistered(reg);
+  var html='<div data-nearby-countdown>'+
+    '<p class="cd-step">カウントダウン（登録なしで表示中）</p>'+
+    '<p class="cd-line">'+esc(shortLineName(reg.line))+dbBadge+"</p>"+
+    '<div class="cd-station-row"><h3 class="cd-station">'+
+    esc(reg.stationName)+"駅</h3>"+
+    '<p class="cd-direction">'+esc(reg.refName)+"方面</p></div>";
+  if(target.date){
+    html+='<p class="cd-count-label"><span class="cd-tag '+
+      (target.label==="始発"?"first":"last")+'">'+esc(target.label)+
+      "</span>"+esc(target.label)+"まで</p>"+
+      '<p class="cd-nearby-count led" data-nearby-count>'+
+      esc(formatHMS(target.date.getTime()-now.getTime()))+"</p>"+
+      '<p class="cd-dep-line">'+target.depHtml+"</p>";
+  }
+  html+='<p class="cd-status'+
+    (status.kind==="done"||status.kind==="error"?" out":
+     status.kind==="keyless"||status.kind==="loading"||
+     status.kind==="noroute"?" keyless":"")+
+    '" data-nearby-status>'+(status.html||esc(status.text||""))+"</p>"+
+    (nb.notice?'<p class="sub-note" role="status">'+esc(nb.notice)+"</p>":"")+
+    '<div class="cd-card-actions">'+
+    '<button type="button" class="cd-register-btn" '+
+    'id="cdNearbyRegisterBtn" style="flex:1;min-width:160px"'+
+    (already?" disabled":"")+">"+
+    (already?"登録済みです":"この駅を登録")+"</button>"+
+    (officialUrl
+      ? '<a class="cd-mini-btn" target="_blank" rel="noopener" href="'+
+        esc(officialUrl)+'">公式時刻表</a>' : "")+
+    '<a class="cd-mini-btn" target="_blank" rel="noopener" href="'+
+    esc(cdMapsUrl(reg))+'">Googleマップで確認</a>'+
+    "</div></div>";
+  return html;
+}
+function renderNearbyCard(){
+  var box=$("cdNearbyCard");
+  if(!box) return;
+  var nb=cdState.nearby, now=new Date();
+  var kind="";
+  if(nb.reg){
+    var status=cdStatusInfo(nb.reg,now);
+    kind=status.kind==="urgent"?"urgent":
+      status.kind==="done"?"done":"";
+  }
+  var html='<section class="cd-nearby-card'+(kind?" "+kind:"")+
+    '" data-nearby-kind="'+esc(kind)+'" aria-label="現在地の最寄り駅">'+
+    "<h3>現在地の最寄り駅</h3>"+
+    '<p class="cd-nearby-lead">今いる場所から近い駅を出して、'+
+    "<b>路線→方向</b>を選ぶだけで、登録なしにその場で"+
+    "終電カウントダウンが見られます。</p>";
+  if(nb.status==="idle"){
+    html+='<button type="button" class="cd-nearby-gps-btn" '+
+      'id="cdNearbyGpsBtn">現在地から最寄り駅を探す</button>';
+  }else if(nb.status==="loading"){
+    html+='<button type="button" class="cd-nearby-gps-btn" disabled>'+
+      "現在地を取得しています…</button>";
+  }else if(nb.status==="error"){
+    html+='<p class="cd-nearby-error" role="alert">'+esc(nb.error)+"</p>"+
+      '<button type="button" class="cd-nearby-gps-btn" '+
+      'id="cdNearbyGpsBtn">もう一度現在地を取得する</button>';
+  }else if(nb.status==="ready"){
+    html+='<p class="cd-nearby-meta">近い順に'+nb.candidates.length+
+      "駅（直線距離・徒歩は目安）。駅の路線をタップしてください。</p>"+
+      '<div class="cd-results">'+
+      nb.candidates.map(function(g,gi){
+        var stationSelected=!!(nb.station&&nb.station.name===g.name&&
+          Math.abs(nb.station.lat-g.lat)<0.01);
+        return '<div class="cd-result-card'+
+          (stationSelected?" selected":"")+'">'+
+          '<p class="cd-result-name">'+esc(g.name)+"駅</p>"+
+          '<p class="cd-result-meta">'+esc(cdNearbyDistanceLabel(g.km))+
+          "・徒歩約"+g.walkMinutes+"分目安</p>"+
+          '<div class="cd-line-chips">'+g.lines.map(function(line){
+            return '<button type="button" class="cd-line-chip" '+
+              'data-nearby-chip="'+gi+'" data-nearby-line="'+esc(line)+
+              '" aria-pressed="'+
+              String(stationSelected&&nb.line===line)+
+              '" aria-label="'+esc(g.name)+"駅 "+
+              esc(shortLineName(line))+'を選ぶ">'+
+              esc(shortLineName(line))+"</button>";
+          }).join("")+"</div></div>";
+      }).join("")+"</div>";
+    if(nb.station&&nb.line){
+      html+='<div id="cdNearbyDirStep">'+
+        '<p class="cd-step">方向（方面）を選ぶ（'+
+        esc(nb.station.name)+"駅・"+esc(shortLineName(nb.line))+"）</p>"+
+        '<div class="cd-dir-row">'+
+        (nb.ends.length?nb.ends.map(function(end,i){
+          return '<button type="button" class="cd-dir-btn" '+
+            'data-nearby-end="'+i+'" aria-pressed="'+
+            String(!!(nb.ref&&nb.ref.name===end.name))+'"><span>'+
+            esc(end.name)+'方面</span>'+
+            '<span class="cd-dir-sub">路線の端付近の駅が目安</span></button>';
+        }).join("")
+          :'<p class="cd-note" style="margin:0">方向の候補を自動で'+
+            "出せませんでした。別の路線を選ぶか、Googleマップで"+
+            "確認してください。</p>")+
+        "</div></div>";
     }
-    bindChips("[data-cd-station-chip]",groups,"cdStationChip");
-    bindChips("[data-cd-nearby-chip]",nearby,"cdNearbyChip");
-  }).catch(function(){
-    note.hidden=false;
-    note.textContent="駅データの読み込みに失敗しました。通信環境を確認して、もう一度入力してください。";
-  });
-}
-function cdPickStation(group){
-  cdState.form={station:group,line:null,ref:null};
-  $("cdRefInput").value="";
-  $("cdRefResults").innerHTML="";
-  var chips=$("cdLineChips");
-  chips.innerHTML=group.lines.map(function(line){
-    return '<button type="button" class="chip" data-cd-line="'+esc(line)+
-      '" aria-pressed="false" aria-label="'+esc(group.name)+"駅 "+
-      esc(shortLineName(line))+'を選ぶ">'+esc(shortLineName(line))+"</button>";
-  }).join("");
-  chips.querySelectorAll("[data-cd-line]").forEach(function(btn){
-    btn.addEventListener("click",function(){ cdPickLine(btn.dataset.cdLine); });
-  });
-  $("cdLineStep").hidden=false;
-  $("cdDirStep").hidden=true;
-  cdStationSearchRefreshPressed();
-  cdUpdateFormSelection();
-  if(group.lines.length===1) cdPickLine(group.lines[0]);
-}
-function cdStationSearchRefreshPressed(){
-  var f=cdState.form;
-  var box=$("cdStationResults");
-  box.querySelectorAll("[data-cd-result-card],[data-cd-nearby-card]")
-  .forEach(function(card){
-    var nameEl=card.querySelector(".cd-result-name");
-    var selected=!!(f.station&&nameEl&&
-      nameEl.textContent===f.station.name+"駅");
-    card.classList.toggle("selected",selected);
-    card.querySelectorAll("[data-cd-station-chip],[data-cd-nearby-chip]")
-    .forEach(function(btn){
-      btn.setAttribute("aria-pressed",
-        String(selected&&!!f.line&&btn.dataset.cdLine===f.line));
-    });
-  });
-}
-function cdPickLine(line){
-  cdState.form.line=line;
-  cdState.form.ref=null;
-  $("cdLineChips").querySelectorAll("[data-cd-line]").forEach(function(btn){
-    btn.setAttribute("aria-pressed",String(btn.dataset.cdLine===line));
-  });
-  cdStationSearchRefreshPressed();
-  $("cdDirStep").hidden=false;
-  $("cdRefInput").value="";
-  $("cdRefResults").innerHTML="";
-  var ends=cdState.stations
-    ? directionEnds(cdState.stations,cdState.form.station,line) : [];
-  var box=$("cdDirEnds");
-  box.innerHTML=ends.map(function(end,i){
-    return '<button type="button" class="cd-dir-btn" data-cd-end="'+i+
-      '" aria-pressed="false"><span>'+esc(end.name)+'方面</span>'+
-      '<span class="cd-dir-sub">路線の端付近の駅が目安</span></button>';
-  }).join("")+(ends.length?""
-    :'<p class="cd-note">方向の候補を自動で出せませんでした。下の検索で、行きたい方向の駅を指定してください。</p>');
-  box.querySelectorAll("[data-cd-end]").forEach(function(btn){
+    html+=cdNearbyCountdownHtml(now);
+    html+='<div class="cd-card-actions">'+
+      '<button type="button" class="cd-mini-btn" id="cdNearbyGpsBtn">'+
+      "現在地を更新</button></div>";
+  }
+  html+="</section>";
+  box.innerHTML=html;
+  var gpsBtn=$("cdNearbyGpsBtn");
+  if(gpsBtn) gpsBtn.addEventListener("click",cdNearbyGps);
+  box.querySelectorAll("[data-nearby-chip]").forEach(function(btn){
     btn.addEventListener("click",function(){
-      cdPickRef(ends[Number(btn.dataset.cdEnd)]);
+      var g=nb.candidates[Number(btn.dataset.nearbyChip)];
+      if(g) cdNearbyPickLine(g,btn.dataset.nearbyLine);
     });
   });
-  cdUpdateFormSelection();
-}
-function cdRefSearch(){
-  var q=$("cdRefInput").value, box=$("cdRefResults");
-  var f=cdState.form;
-  if(!q.trim()||!f.station||!f.line){ box.innerHTML=""; return; }
-  cdLoadStationsForForm().then(function(stations){
-    if($("cdRefInput").value!==q) return;
-    var groups=searchStationGroups(stations,q,f.line).filter(function(g){
-      return !(g.name===f.station.name&&
-        cdDistKm(g.lat,g.lon,f.station.lat,f.station.lon)<0.6);
+  box.querySelectorAll("[data-nearby-end]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var end=nb.ends[Number(btn.dataset.nearbyEnd)];
+      if(end) cdNearbyPickRef(end);
     });
-    box.innerHTML=groups.length?groups.map(function(g,i){
-      return '<button type="button" class="cd-result-btn" data-cd-ref="'+i+
-        '" aria-pressed="'+String(!!(f.ref&&f.ref.name===g.name))+'">'+
-        esc(g.name)+"方面"+
-        '<span class="cd-result-lines">'+esc(shortLineName(f.line))+"の駅</span></button>";
-    }).join("")
-      :'<p class="cd-note">同じ路線（'+esc(shortLineName(f.line))+'）に「'+esc(q)+
-        '」に合う駅が見つかりませんでした。</p>';
-    box.querySelectorAll("[data-cd-ref]").forEach(function(btn){
-      btn.addEventListener("click",function(){
-        cdPickRef(groups[Number(btn.dataset.cdRef)]);
-      });
-    });
-  }).catch(function(){
-    box.innerHTML='<p class="cd-note">駅データの読み込みに失敗しました。</p>';
   });
+  var registerBtn=$("cdNearbyRegisterBtn");
+  if(registerBtn) registerBtn.addEventListener("click",cdNearbyRegister);
 }
-function cdPickRef(ref){
-  cdState.form.ref={name:ref.name,lat:ref.lat,lon:ref.lon};
-  $("cdDirEnds").querySelectorAll("[data-cd-end]").forEach(function(btn){
-    btn.setAttribute("aria-pressed",
-      String(btn.textContent.indexOf(ref.name+"方面")===0));
-  });
-  $("cdRefResults").querySelectorAll("[data-cd-ref]").forEach(function(btn){
-    btn.setAttribute("aria-pressed",
-      String(btn.textContent.indexOf(ref.name+"方面")===0));
-  });
-  $("cdFormError").hidden=true;
-  cdUpdateFormSelection();
-}
-function cdRegister(){
-  var f=cdState.form;
-  if(!(f.station&&f.line&&f.ref)) return;
-  var dup=cdState.regs.some(function(r){
-    return r.stationName===f.station.name&&r.line===f.line&&
-      r.refName===f.ref.name;
-  });
-  if(dup){
-    var err=$("cdFormError");
-    err.textContent="同じ駅・路線・方向がすでに登録されています。";
-    err.hidden=false;
-    return;
+function cdNearbyPickLine(station,line){
+  var nb=cdState.nearby;
+  nb.station=station; nb.line=line; nb.ref=null; nb.reg=null;
+  nb.notice="";
+  nb.ends=cdState.stations
+    ? directionEnds(cdState.stations,station,line) : [];
+  renderNearbyCard();
+  var dirStep=$("cdNearbyDirStep");
+  if(dirStep&&dirStep.scrollIntoView){
+    setTimeout(function(){
+      dirStep.scrollIntoView({behavior:"smooth",block:"nearest"});
+    },60);
   }
-  var reg={id:"cd"+Date.now().toString(36)+
-      Math.floor(Math.random()*100000).toString(36),
-    stationName:f.station.name,lat:f.station.lat,lon:f.station.lon,
-    line:f.line,refName:f.ref.name,refLat:f.ref.lat,refLon:f.ref.lon,
-    createdAt:new Date().toISOString()};
-  cdState.regs.push(reg);
-  cdPersistRegs();
-  cdShowView("list");
-  renderCdList();
+}
+function cdNearbyPickRef(end){
+  var nb=cdState.nearby;
+  if(!nb.station||!nb.line) return;
+  nb.ref={name:end.name,lat:end.lat,lon:end.lon};
+  nb.reg={id:"nearby:"+nb.station.name+"|"+nb.line+"|"+end.name,
+    stationName:nb.station.name,lat:nb.station.lat,lon:nb.station.lon,
+    line:nb.line,refName:end.name,refLat:end.lat,refLon:end.lon};
+  nb.notice="";
+  renderNearbyCard();
+  cdNearbyFetch();
+}
+function cdNearbyFetch(){
+  var reg=cdNearbyReg();
+  if(!reg) return;
   loadCdDb(false).then(function(){
-    if(!cdIsDbReg(reg)){
+    if(cdNearbyReg()!==reg) return;
+    renderNearbyCard();
+    if(GOOGLE_MAPS_API_KEY&&!cdIsDbReg(reg)){
       cdFetchReg(reg,{needLast:true,needFirstIfAfterLast:true});
     }
   });
+}
+function cdNearbyRegister(){
+  var nb=cdState.nearby, reg=nb.reg;
+  if(!reg||cdNearbyAlreadyRegistered(reg)) return;
+  var saved={id:"cd"+Date.now().toString(36)+
+      Math.floor(Math.random()*100000).toString(36),
+    stationName:reg.stationName,lat:reg.lat,lon:reg.lon,
+    line:reg.line,refName:reg.refName,refLat:reg.refLat,refLon:reg.refLon,
+    createdAt:new Date().toISOString()};
+  cdState.regs.push(saved);
+  cdPersistRegs();
+  nb.notice="「"+saved.stationName+"駅 "+shortLineName(saved.line)+" "+
+    saved.refName+"方面」を下の登録ルート一覧に追加しました。";
+  renderCdList();
+  renderNearbyCard();
+  loadCdDb(false).then(function(){
+    if(!cdIsDbReg(saved)){
+      cdFetchReg(saved,{needLast:true,needFirstIfAfterLast:true});
+    }
+  });
+}
+function cdNearbyGps(){
+  var nb=cdState.nearby;
+  if(!navigator.geolocation){
+    nb.status="error";
+    nb.error="この端末では現在地を取得できません。"+
+      "「＋ ルートを登録」から出発駅を選んで登録してください。";
+    renderNearbyCard();
+    return;
+  }
+  nb.status="loading"; nb.error="";
+  renderNearbyCard();
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat=pos.coords.latitude, lon=pos.coords.longitude;
+    Promise.all([cdLoadStationsForForm(),loadCdDb(false)])
+    .then(function(values){
+      var candidates=nearbyStationCandidates(values[0],lat,lon,5);
+      if(!candidates.length) throw new Error("no stations");
+      nb.status="ready";
+      nb.pos={lat:lat,lon:lon};
+      nb.candidates=candidates;
+      nb.station=null; nb.line=null; nb.ref=null; nb.reg=null;
+      nb.ends=[]; nb.notice="";
+      renderNearbyCard();
+    }).catch(function(){
+      nb.status="error";
+      nb.error="駅データの読み込みに失敗しました。"+
+        "通信環境を確認して、もう一度試してください。";
+      renderNearbyCard();
+    });
+  },function(){
+    nb.status="error";
+    nb.error="現在地を取得できませんでした。位置情報の許可を"+
+      "確認するか、「＋ ルートを登録」から出発駅を選んでください。";
+    renderNearbyCard();
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+/* 秒刻み: カウントダウンと状態文だけ更新し、ボタン操作を邪魔しない */
+function cdNearbyTick(now){
+  var nb=cdState.nearby, reg=nb.reg;
+  if(!reg) return;
+  var card=document.querySelector(".cd-nearby-card");
+  if(!card) return;
+  var status=cdStatusInfo(reg,now);
+  var kind=status.kind==="urgent"?"urgent":
+    status.kind==="done"?"done":"";
+  if(card.dataset.nearbyKind!==undefined&&
+     card.dataset.nearbyKind!==kind){
+    renderNearbyCard(); /* 終電を跨いだら始発表示へ描き直す */
+    return;
+  }
+  var target=cdNearbyTarget(reg,now);
+  var countEl=card.querySelector("[data-nearby-count]");
+  if(countEl&&target.date){
+    countEl.textContent=
+      formatHMS(target.date.getTime()-now.getTime());
+  }
+  var statusEl=card.querySelector("[data-nearby-status]");
+  if(statusEl){
+    var html=status.html||esc(status.text||"");
+    if(statusEl.innerHTML!==html) statusEl.innerHTML=html;
+  }
+  /* 未登録駅で始発が未取得なら1分に1回まで照会し直す */
+  if(GOOGLE_MAPS_API_KEY&&cdState.db.manifest&&!cdIsDbReg(reg)&&
+     !cdState.loading[reg.id]){
+    var e=cdState.data[reg.id];
+    var staleNight=!e||e.serviceKey!==serviceKeyFor(now);
+    var needFirst=status.kind==="done"&&e&&!e.firstTrain;
+    var lastAttempt=cdState.attemptAt[reg.id]||0;
+    if((staleNight||needFirst)&&now.getTime()-lastAttempt>=60000){
+      cdState.attemptAt[reg.id]=now.getTime();
+      cdFetchReg(reg,{needLast:true,needFirstIfAfterLast:true});
+    }
+  }
 }
 
 /* ---------------- 詳細 ---------------- */
@@ -8101,6 +8240,7 @@ function cdTick(){
     String(now.getSeconds()).padStart(2,"0");
   if(cdState.view==="list"){
     renderCdSpecialNote(now);
+    cdNearbyTick(now);
     /* 特別期間の開始・終了を跨いだら終電時刻ごと描き直す */
     var specialChanged=cdState.regs.some(function(reg){
       var card=document.querySelector('[data-cd-card="'+reg.id+'"]');
@@ -8263,38 +8403,13 @@ function cdInit(){
   $("tabBtnHome").addEventListener("click",function(){ switchTab("home"); });
   $("tabBtnCountdown").addEventListener("click",function(){
     switchTab("countdown"); });
-  $("cdAddBtn").addEventListener("click",function(){
-    loadCdDb(false);
-    cdResetForm();
-    cdShowView("form");
-    cdLoadStationsForForm().catch(function(){});
-    setTimeout(function(){ $("cdStationInput").focus(); },50);
-  });
   $("cdRouteAddBtn").addEventListener("click",function(){
     openCdRouteForm(null);
   });
-  $("cdCancelBtn").addEventListener("click",function(){
-    cdShowView("list"); renderCdList();
-  });
-  $("cdRegisterBtn").addEventListener("click",cdRegister);
   $("cdRefreshBtn").addEventListener("click",function(){
     cdFetchAllLasts(true);
   });
-  var stationTimer=null, refTimer=null;
-  $("cdStationInput").addEventListener("input",function(){
-    if(cdState.form.station){
-      cdState.form={station:null,line:null,ref:null};
-      $("cdLineStep").hidden=true;
-      $("cdDirStep").hidden=true;
-      cdUpdateFormSelection();
-    }
-    if(stationTimer) clearTimeout(stationTimer);
-    stationTimer=setTimeout(cdStationSearch,150);
-  });
-  $("cdRefInput").addEventListener("input",function(){
-    if(refTimer) clearTimeout(refTimer);
-    refTimer=setTimeout(cdRefSearch,150);
-  });
+  renderNearbyCard();
   renderCdList();
   cdState.tickTimer=setInterval(cdTick,1000);
 }
