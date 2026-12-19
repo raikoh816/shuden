@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="description" content="最寄駅の終電が無理でも、タクシーで別の駅へ行けば帰れるかも。代替乗車駅・降車駅の候補と、徒歩・シェアサイクル・タクシー概算を比べる深夜の帰宅支援ページ。" />
+<meta name="description" content="最寄駅の終電が無理でも、タクシーで別の駅へ行けば帰れるかも。代替乗車駅・降車駅の候補と、徒歩・シェアモビリティ・タクシー概算を比べる深夜の帰宅支援ページ。" />
 <link rel="icon" href="data:," />
 <title>終電＋ラストワンマイル</title>
 <style>
@@ -244,6 +244,14 @@
   .opt-figures .fig-sep{color:var(--dim2);font-size:14px;font-weight:700}
   .opt-detail{font-size:13px;color:var(--dim);line-height:1.65;margin-top:5px;overflow-wrap:anywhere;word-break:break-word;min-width:0}
   .opt-reason{font-size:13.5px;color:var(--dim);line-height:1.6;margin-top:5px;overflow-wrap:anywhere}
+  .mob-plan{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-soft)}
+  .mob-plan:first-child{margin-top:6px;padding-top:0;border-top:none}
+  .mob-head{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px;min-width:0}
+  .mob-head b{font-size:14.5px;font-weight:900;overflow-wrap:anywhere}
+  .mob-fare{font-size:13.5px;font-weight:800;color:var(--accent2);white-space:nowrap}
+  .mob-link{font-size:13px;font-weight:800;color:var(--cyan);text-decoration:underline;
+    text-underline-offset:3px;white-space:nowrap}
+  .mob-note{font-size:12.5px;color:var(--dim);line-height:1.6;margin-top:3px;overflow-wrap:anywhere}
   .card-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
   .choose-btn{flex:1;min-width:150px;min-height:50px;border-radius:14px;font-size:16px;font-weight:900;
     background:var(--surface3);border:1px solid var(--border)}
@@ -783,8 +791,8 @@
         <div class="chips" role="group" aria-label="タクシー上限額" id="taxiCapChips"></div>
       </div>
       <div class="filter-group">
-        <p>シェアサイクルはここまで</p>
-        <div class="chips" role="group" aria-label="シェアサイクルの上限距離" id="bikeMaxChips"></div>
+        <p>シェアモビリティはここまで</p>
+        <div class="chips" role="group" aria-label="シェアモビリティの上限距離" id="bikeMaxChips"></div>
       </div>
       <div class="filter-group">
         <p>並び順</p>
@@ -800,18 +808,18 @@
   <details class="fold" id="explainFold">
     <summary>仕組みと概算の前提<span class="chev" aria-hidden="true">▼</span></summary>
     <div class="fold-body explain">
-      <p>帰り方を3パターンで比べます。<b>A：降りる駅を変える</b>（帰る場所のまわり最大12km、駅が少なければ20kmの駅を最大14駅洗い出し、各駅から徒歩・シェアサイクル・タクシー）。帰る場所が駅名（例: 豊洲駅）のときは、その駅を主候補に固定し、歩ける範囲（約1.5km、少なければ約2km）の近隣駅をランクを下げて「近隣候補」にまとめます。近隣駅の方が終電が遅い／別路線で帰れる場合があるためです。合計がはっきり良い近隣候補だけ主候補より上に表示します。<b>B：乗る駅を変える</b>（出発地からタクシー圏内約10kmの駅を、距離だけでなく<b>路線の違い</b>も見て最大8駅。同じ路線で同じ方向の駅ばかりにならないよう間引きます。タクシー／シェアサイクル／徒歩でその駅へ行き、電車で帰宅最寄り駅まで）。<b>C：乗る駅も降りる駅も変える</b>（上位同士の組合せだけ評価し、A・Bよりはっきり良いときだけ表示します）。あわせて<b>全区間タクシー</b>の概算も出すので、「電車＋タクシー」と「最初からタクシー」の差が見えます。</p>
+      <p>帰り方を3パターンで比べます。<b>A：降りる駅を変える</b>（帰る場所のまわり最大12km、駅が少なければ20kmの駅を最大14駅洗い出し、各駅から徒歩・シェアモビリティ・タクシー）。帰る場所が駅名（例: 豊洲駅）のときは、その駅を主候補に固定し、歩ける範囲（約1.5km、少なければ約2km）の近隣駅をランクを下げて「近隣候補」にまとめます。近隣駅の方が終電が遅い／別路線で帰れる場合があるためです。合計がはっきり良い近隣候補だけ主候補より上に表示します。<b>B：乗る駅を変える</b>（出発地からタクシー圏内約10kmの駅を、距離だけでなく<b>路線の違い</b>も見て最大8駅。同じ路線で同じ方向の駅ばかりにならないよう間引きます。タクシー／シェアモビリティ／徒歩でその駅へ行き、電車で帰宅最寄り駅まで）。<b>C：乗る駅も降りる駅も変える</b>（上位同士の組合せだけ評価し、A・Bよりはっきり良いときだけ表示します）。あわせて<b>全区間タクシー</b>の概算も出すので、「電車＋タクシー」と「最初からタクシー」の差が見えます。</p>
       <ul>
         <li><b>タクシー概算</b>：東京23区・武蔵野・三鷹の上限運賃（初乗り1.0kmまで¥500、以降232mごと¥100、22時〜5時は深夜割増2割増）で計算し、信号待ちなどを見込んで上限側も範囲で出します。東京以外では目安として見てください。実際の料金は乗車時にご確認ください。</li>
-        <li><b>シェアサイクル</b>：HELLO CYCLINGとドコモ・バイクシェア（NOLL）の公開データ（GBFS）から、出発地・代替乗車駅・降車駅・帰る場所の近くで「今借りられる台数／今返せる空き」を出します。<b>空きは検索した瞬間の数で、到着時に残っている保証はありません。</b>料金は東京目安（HELLO CYCLING 最初30分¥160・以降15分ごと¥160／ドコモ 30分ごと¥165）です。</li>
+        <li><b>シェアモビリティ</b>：事業者ごとに出します。HELLO CYCLING・ドコモ・バイクシェア（NOLL）・シクロシティ（富山）は公開データ（GBFS）から、出発地・代替乗車駅・降車駅・帰る場所の近くで「今借りられる台数／今返せる空き」を出します。<b>空きは検索した瞬間の数で、到着時に残っている保証はありません。</b>LUUP（電動キックボード中心）・チャリチャリ・PiPPA・COGICOGI・Ecobikeなど、空き台数の公開データが確認できない事業者は、OpenStreetMapに登録されたポート位置だけを出し、「空きはアプリで確認」と明示します（台数は作りません。ポートが登録されていない地域では出しません）。京都・大津のkotobikeはチャリチャリに承継されたため、チャリチャリとしてポート位置で表示します。料金は事業者ごとの<b>概算レンジ</b>で、正確な料金体系ではありません（HELLO CYCLING／ドコモは東京目安）。LUUPは16歳以上が対象で、免許や年齢などの利用条件が自転車と違うため、利用前に公式アプリで確認してください。</li>
         <li><b>徒歩・自転車・車の距離と時間</b>：OpenStreetMapの道路データ（OSRM）で計算します。取得できないときは直線距離×1.3で推定し、その旨を表示します。</li>
         <li><b>終電チェック</b>：結果の先頭に、出発地の最寄駅→帰る場所の最寄駅を出します。<span id="explainTrain">試作モードでは最寄駅ペアと代替乗車駅の候補だけを出し、終電の時刻判定はGoogleマップで確認します。このページでは電車の時刻・運賃を作っていません。</span></li>
         <li><b>Google照会の上限</b>：Google接続後は、1回の検索で電車経路の照会を<b>合計16回まで</b>に抑えます（終電チェック最大4回＋代替乗車駅最大6駅＋降車駅最大6駅＋組合せ最大3件を、残り回数の中で配分）。照会しなかった駅は「未照会」と表示し、Googleマップ確認リンクを出します。</li>
         <li><b>間に合う判定（代替乗車駅）</b>：タクシー等で駅に着く時刻が、その駅の終電発車の<b>3分前まで</b>に入る場合だけ「間に合う」とします。着くのが遅ければ「アウト（あと◯分早ければ）」と表示し、候補として勧めません。最寄駅がアウトでも代替乗車駅で間に合えば、終電チェックは黄色の救済表示になります。全部アウトのときだけ赤いアラートになります。</li>
         <li><b>住所の解決</b>：「○○町3-6-8」のような略式でも、国土地理院・CSIS・OpenStreetMapの住所検索を順に試して場所を特定し、正式表記を結果に表示します。丁目までしか特定できない場合は「付近」と表示します。</li>
         <li><b>飲み会モード</b>：GPS現在地の最寄駅と保存した帰る場所から、「あと◯分で出れば終電に間に合う／今すぐ出て／終電はもう無理、タクシー約¥◯」を大きく1つだけ出します。出発目安は終電−駅まで徒歩−3分バッファです。最寄駅が終電DBにあればDBで判定し、無ければGoogle接続後にGoogle照会、どちらも無ければ時刻を作らずGoogleマップ確認とタクシー概算を出します。帰る場所は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所（例: 出張先の今夜の宿）は保存から48時間以内ならそちらを優先します。</li>
-        <li><b>候補の表示</b>：候補カードは駅名・路線・判定（間に合う／アウト／電車なし）・合計時間と料金の目安だけを常時表示し、徒歩／シェアサイクル／タクシーの内訳やポート名などの詳細は「詳細を見る」で開閉します。上位3件（最安／最速／バランス、代替乗車駅は成立候補の上位3件）は詳細を開いた状態で出し、それ以外の候補と「アウト／電車なし」候補は、件数と駅名を見出しに出した閉じたアコーディオンにまとめます。開閉した状態は、照会の途中表示などで再描画されてもリセットされません（新しい検索では初期状態に戻ります）。</li>
-        <li><b>終電アウト後の選択肢</b>：終電チェックで代替乗車駅も含めて全部アウトのときと、飲み会モードで「終電はもう無理」のときに、その真下へ出します。タクシー概算（深夜割増込み）とシェアサイクルの空きに加え、現在地（手動入力の出発地でも可）から約1.5km以内のホテル／カラオケ／漫画喫茶をOpenStreetMap（Overpass）で探して各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。最寄り駅の始発が終電DB／Google照会で分かる場合だけ、始発までのカウントダウンも出します（分からないときは時刻を作りません）。施設検索に失敗したときは理由と検索リンクだけを出します。</li>
+        <li><b>候補の表示</b>：候補カードは駅名・路線・判定（間に合う／アウト／電車なし）・合計時間と料金の目安だけを常時表示し、徒歩／シェアモビリティ／タクシーの内訳やポート名などの詳細は「詳細を見る」で開閉します。上位3件（最安／最速／バランス、代替乗車駅は成立候補の上位3件）は詳細を開いた状態で出し、それ以外の候補と「アウト／電車なし」候補は、件数と駅名を見出しに出した閉じたアコーディオンにまとめます。開閉した状態は、照会の途中表示などで再描画されてもリセットされません（新しい検索では初期状態に戻ります）。</li>
+        <li><b>終電アウト後の選択肢</b>：終電チェックで代替乗車駅も含めて全部アウトのときと、飲み会モードで「終電はもう無理」のときに、その真下へ出します。タクシー概算（深夜割増込み）とシェアモビリティ（空き台数または近くのポート）に加え、現在地（手動入力の出発地でも可）から約1.5km以内のホテル／カラオケ／漫画喫茶をOpenStreetMap（Overpass）で探して各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。最寄り駅の始発が終電DB／Google照会で分かる場合だけ、始発までのカウントダウンも出します（分からないときは時刻を作りません）。施設検索に失敗したときは理由と検索リンクだけを出します。</li>
         <li><b>カレンダー連携</b>：.icsファイル／ICSテキストをこの端末内で解析し、今日18時以降に終わる予定がある日にバナーを出します。予定は端末内だけに保存され、Googleカレンダーとの自動同期はWeb版には入っていません。</li>
       </ul>
       <p>深夜の移動は無理のない範囲で。終電を逃したら、全区間タクシーや始発待ちも立派な選択肢です。</p>
@@ -839,7 +847,7 @@
   </details>
 
   <footer>
-    <p>出典：駅データ 国土交通省「国土数値情報（鉄道データ）」／シェアサイクル空き 公共交通オープンデータ協議会（ODPT）GBFS（OpenStreet株式会社・ドコモ・バイクシェア、CC BY 4.0）／道路・住所・近くの施設 © OpenStreetMap contributors（OSRM・Nominatim・Overpass）／住所検索 国土地理院・東京大学CSIS<span id="creditGoogle"></span></p>
+    <p>出典：駅データ 国土交通省「国土数値情報（鉄道データ）」／シェアモビリティ空き 公共交通オープンデータ協議会（ODPT）GBFS（OpenStreet株式会社・ドコモ・バイクシェア、CC BY 4.0）およびシクロシティGBFS（JCDecaux）／LUUP等のポート位置・道路・住所・近くの施設 © OpenStreetMap contributors（OSRM・Nominatim・Overpass）／住所検索 国土地理院・東京大学CSIS<span id="creditGoogle"></span></p>
   </footer>
   </div><!-- /#tabHome -->
 
@@ -921,8 +929,8 @@
           <li>駅名を正確に入力すると、その駅の下に歩ける範囲の<b>近隣候補</b>もランクを下げて出します（例: 豊洲なら月島・越中島など）。近隣駅の方が終電が遅い／別路線で帰れる場合があるためです。</li>
           <li>登録した駅はこの端末内だけに保存されます。キャッシュやサイトデータを消すと消えるので、その際は再度登録をお願いします。最初から入っている8件も削除でき、削除後に勝手に戻ることはありません。</li>
           <li><b>終電アラーム</b>：登録ごとに終電の30分前／15分前／5分前を設定できます。ページを開いている間に全画面表示＋音＋バイブ（対応端末）で知らせ、通知を許可していればブラウザ通知も出します。ページを閉じている間の通知はWeb版では保証できません。</li>
-          <li><b>終電を過ぎたら</b>：詳細画面に、その駅から保存した帰る場所までのタクシー概算と、駅近くのシェアサイクル（HELLO CYCLING／ドコモ）の空き台数を出します。</li>
-          <li><b>乗り継ぎルート</b>：出発駅と到着駅を選ぶと、Google経路検索（作成時に1回だけ照会）で区間・路線・方向・乗り換え駅・乗車時間・乗り換え徒歩を自動で拾い、候補が複数あればチェックしてまとめて登録できます。区間の内容は「詳細を手動で編集」から直すこともできます。登録すると、最終区間の終電から逆向きに「乗り換え徒歩＋前区間の乗車時間」を引いて、起点駅の<b>実質終電</b>を出します。どの区間の終電がボトルネックかも表示します。自動作成は現在時刻の経路をもとにするため、深夜だけ運行パターンが違う場合は区間構成がずれることがあります。乗車時間・乗り換え徒歩は目安で、実際の所要時間や遅延でずれることがあるため、余裕を持ってください。終電データ未登録の区間はGoogle照会で補い、どちらも無ければ時刻を作らず未登録と表示します。初期ルート（渋谷→永田町→豊洲）は初回だけ入り、削除後に勝手に戻ることはありません。</li>
+          <li><b>終電を過ぎたら</b>：詳細画面に、その駅から保存した帰る場所までのタクシー概算と、駅近くのシェアモビリティ（HELLO CYCLING／ドコモ／シクロシティの空き台数、LUUP等の近くのポート）を出します。</li>
+          <li><b>乗り継ぎルート</b>：出発駅と到着駅を選ぶと、Google経路検索（作成時に1回だけ照会）で区間・路線・方向・乗り換え駅・乗車時間・乗り換え徒歩を自動で拾い、候補が複数あればチェックしてまとめて登録できます。区間の内容は「詳細を手動で編集」から直すこともできます。登録すると、最終区間の終電から逆向きに「乗り換え徒歩＋前区間の乗車時間」を引いて、起点駅の<b>実質終電</b>を出します。どの区間の終電がボトルネックかも表示します。自動作成は経路の構造を取るため昼間（12時）の時刻で照会するので、深夜でも作成できます。ただし深夜だけ運行パターンが違う場合は区間構成がずれることがあります。乗車時間・乗り換え徒歩は目安で、実際の所要時間や遅延でずれることがあるため、余裕を持ってください。終電データ未登録の区間はGoogle照会で補い、どちらも無ければ時刻を作らず未登録と表示します。初期ルート（渋谷→永田町→豊洲）は初回だけ入り、削除後に勝手に戻ることはありません。</li>
           <li><b>行先注意</b>：区間の終電の行先が乗り換え駅／到着駅まで届かない場合（例: 土休日の渋谷発半蔵門線終電は青山一丁目行きで永田町に届きません）は、その終電ではルートが成立しないと警告し、実質終電は出しません。終電DBには終電（ケツ）しか入っていないため、「乗り換え駅まで行く最終列車」の時刻は作りません。行先が届くか判定できない区間は「要確認」と表示します。</li>
         </ul>
       </div>
@@ -1425,11 +1433,120 @@ function osrmFromOne(profile, source, dests){
   });
 }
 
-/* ---------------- シェアサイクル GBFS（ODPT公開） ---------------- */
+/* ---------------- シェアモビリティ（GBFS＋OSMポート） ----------------
+   空き台数まで取れるGBFS事業者:
+   - HELLO CYCLING / ドコモ・バイクシェア（ODPT経由）
+   - シクロシティ（富山市、JCDecaux。GBFS公式systems.csvで確認した
+     https://api.cyclocity.fr/contracts/toyama/gbfs/v3 を使う）
+   kotobike（京都・大津）は2025年12月にチャリチャリへ承継され、
+   現在のsystems.csvに無くGBFS公開を確認できないため、推測URLは使わず
+   チャリチャリとしてOSMポートで表示する。
+   LUUP・チャリチャリ・PiPPA・COGICOGI・Ecobike等はGBFS公開が
+   確認できないため、OpenStreetMapのポート位置だけを出し、
+   空き台数は「アプリで確認」と明示する（台数は作らない）。
+   料金は事業者ごとの目安レンジで、すべて概算。 */
+/* ==MOBILITY-START== */
 var GBFS_OPERATORS=[
-  {id:"hello",name:"HELLO CYCLING",base:"https://api-public.odpt.org/api/v4/gbfs/hellocycling"},
-  {id:"docomo",name:"ドコモ（NOLL）",base:"https://api-public.odpt.org/api/v4/gbfs/docomo-cycle"}
+  {id:"hello",name:"HELLO CYCLING",short:"HELLO CYCLING",
+   base:"https://api-public.odpt.org/api/v4/gbfs/hellocycling",
+   url:"https://www.hellocycling.jp/"},
+  {id:"docomo",name:"ドコモ（NOLL）",short:"ドコモ",
+   base:"https://api-public.odpt.org/api/v4/gbfs/docomo-cycle",
+   url:"https://docomo-cycle.jp/"},
+  {id:"cyclocity",name:"シクロシティ（富山）",short:"シクロシティ",
+   base:"https://api.cyclocity.fr/contracts/toyama/gbfs/v3",
+   url:"https://www.cyclocity.jp/"}
 ];
+var LUUP_NOTE="電動キックボード（特定小型原動機付自転車）中心です。"+
+  "16歳以上が対象で、免許や年齢などの利用条件が自転車と違います。"+
+  "利用前にアプリで確認してください。";
+var OSM_OPERATORS=[
+  {id:"luup",name:"LUUP",short:"LUUP",url:"https://luup.sc/",
+   pattern:/luup/i,note:LUUP_NOTE},
+  {id:"charichari",name:"チャリチャリ",short:"チャリチャリ",
+   url:"https://charichari.bike/",pattern:/チャリチャリ|charichari/i},
+  {id:"pippa",name:"PiPPA",short:"PiPPA",url:"https://pippa.co.jp/",
+   pattern:/pippa/i},
+  {id:"cogicogi",name:"COGICOGI",short:"COGICOGI",
+   url:"https://cogicogi.jp/",pattern:/cogicogi/i},
+  {id:"ecobike",name:"Ecobike",short:"Ecobike",url:null,
+   pattern:/ecobike/i},
+  {id:"merchari",name:"メルチャリ",short:"メルチャリ",url:null,
+   pattern:/メルチャリ|merchari/i}
+];
+var MOBILITY_PORT_RADIUS_KM=0.8;
+/* 料金の目安レンジ（概算）。正確な料金体系の断定ではない。
+   HELLO CYCLING／ドコモは従来の東京目安をそのまま使う。 */
+function mobilityFareRange(operatorId,minutes){
+  var m=Math.max(1,minutes||1);
+  function r10(n){ return Math.max(10,Math.round(n/10)*10); }
+  if(operatorId==="hello"||operatorId==="docomo"){
+    var f=bikeFare(operatorId,m);
+    return {low:f,high:f};
+  }
+  if(operatorId==="cyclocity"){
+    var b30=Math.max(1,Math.ceil(m/30));
+    return {low:150*b30,high:250*b30};
+  }
+  if(operatorId==="luup"){
+    return {low:r10(50+10*m),high:r10(50+20*m)};
+  }
+  if(operatorId==="charichari"){
+    return {low:Math.max(50,r10(5*m)),high:Math.max(100,r10(10*m))};
+  }
+  if(operatorId==="pippa"){
+    var p30=Math.max(1,Math.ceil(m/30));
+    return {low:100*p30,high:220*p30};
+  }
+  if(operatorId==="cogicogi"){
+    var c15=Math.max(1,Math.ceil(m/15));
+    return {low:50*c15,high:110*c15};
+  }
+  var g15=Math.max(1,Math.ceil(m/15));
+  return {low:50*g15,high:150*g15};
+}
+function mobilityFareLabel(plan){
+  if(plan.fareLow===plan.fareHigh) return "概算 約"+yen(plan.fareLow);
+  return "概算 約"+yen(plan.fareLow)+"〜"+yen(plan.fareHigh);
+}
+/* GBFSの版差を吸収する。v2.3: nameは文字列・num_bikes_available・
+   last_reportedはepoch秒。v3.0: nameは言語別配列・
+   num_vehicles_available・last_reportedはISO文字列。 */
+function gbfsStationName(name){
+  if(typeof name==="string") return name;
+  if(Array.isArray(name)){
+    var ja=name.filter(function(n){ return n&&n.language==="ja"; })[0];
+    var first=ja||name[0];
+    return first&&first.text?first.text:"";
+  }
+  return "";
+}
+function parseGbfsPorts(operator,info,status){
+  var statusById={};
+  ((status&&status.data&&status.data.stations)||[]).forEach(function(s){
+    statusById[s.station_id]=s;
+  });
+  var latest=0, ports=[];
+  ((info&&info.data&&info.data.stations)||[]).forEach(function(st){
+    var s=statusById[st.station_id];
+    if(!s||typeof st.lat!=="number"||typeof st.lon!=="number") return;
+    var reported=typeof s.last_reported==="number"
+      ? s.last_reported*1000
+      : (s.last_reported?Date.parse(s.last_reported):0);
+    if(reported>latest) latest=reported;
+    var bikes=(typeof s.num_bikes_available==="number")
+      ? s.num_bikes_available
+      : (typeof s.num_vehicles_available==="number"
+          ? s.num_vehicles_available:null);
+    ports.push({operator:operator.id,source:"gbfs",
+      name:gbfsStationName(st.name)||"ポート",lat:st.lat,lon:st.lon,
+      bikes:bikes,
+      docks:(typeof s.num_docks_available==="number")
+        ? s.num_docks_available:null,
+      renting:!!s.is_renting,returning:!!s.is_returning});
+  });
+  return {ok:true,updatedAt:latest>0?new Date(latest):null,ports:ports};
+}
 var gbfsCache={};
 function gbfsFetch(url, ttlMs){
   var cached=gbfsCache[url];
@@ -1444,20 +1561,15 @@ function loadPorts(operator){
     gbfsFetch(operator.base+"/station_information.json",3600*1000),
     gbfsFetch(operator.base+"/station_status.json",60*1000)
   ]).then(function(pair){
-    var info=pair[0], status=pair[1];
-    var statusById={};
-    status.data.stations.forEach(function(s){ statusById[s.station_id]=s; });
-    var latest=0, ports=[];
-    info.data.stations.forEach(function(st){
-      var s=statusById[st.station_id];
-      if(!s) return;
-      if(s.last_reported>latest) latest=s.last_reported;
-      ports.push({operator:operator.id,name:st.name,lat:st.lat,lon:st.lon,
-        bikes:s.num_bikes_available,docks:s.num_docks_available,
-        renting:s.is_renting,returning:s.is_returning});
-    });
-    return {ok:true,updatedAt:latest>0?new Date(latest*1000):null,ports:ports};
+    return parseGbfsPorts(operator,pair[0],pair[1]);
   }).catch(function(){ return {ok:false,updatedAt:null,ports:[]}; });
+}
+function loadAllGbfs(){
+  return Promise.all(GBFS_OPERATORS.map(loadPorts)).then(function(list){
+    var out={};
+    GBFS_OPERATORS.forEach(function(op,i){ out[op.id]=list[i]; });
+    return out;
+  });
 }
 function nearestPort(ports, lat, lon, maxKm, predicate){
   var best=null;
@@ -1470,6 +1582,250 @@ function nearestPort(ports, lat, lon, maxKm, predicate){
   }
   return best;
 }
+/* OSMポートの事業者判定。operator/brand/network/nameのいずれかで判定し、
+   GBFS事業者（空きまで取れる方を優先）と、事業者が分からない
+   レンタル店らしいものは出さない。networkタグがある地方事業者は
+   その名前で出す。 */
+function classifyOsmPort(tags){
+  tags=tags||{};
+  var text=[tags.operator,tags.brand,tags.network,tags.name]
+    .filter(Boolean).join(" ");
+  if(/hello\s*cycling|openstreet/i.test(text)) return null;
+  if(/ドコモ|docomo/i.test(text)) return null;
+  if(/シクロシティ|cyclocity/i.test(text)) return null;
+  if(/kotobike/i.test(text)){
+    return {id:"charichari",name:"チャリチャリ（旧kotobike）",
+      short:"チャリチャリ",url:"https://charichari.bike/",note:null};
+  }
+  for(var i=0;i<OSM_OPERATORS.length;i++){
+    var op=OSM_OPERATORS[i];
+    if(op.pattern.test(text)){
+      return {id:op.id,name:op.name,short:op.short,url:op.url,
+        note:op.note||null};
+    }
+  }
+  if(tags.network){
+    var website=tags.website||tags["contact:website"]||tags.url||"";
+    return {id:"osm:"+tags.network,name:tags.network,
+      short:tags.network,
+      url:/^https?:\/\//i.test(website)?website:null,note:null};
+  }
+  return null;
+}
+function parseOsmPorts(elements){
+  var ports=[], seen={};
+  (elements||[]).forEach(function(e){
+    var tags=e.tags||{};
+    var cls=classifyOsmPort(tags);
+    if(!cls) return;
+    var lat=typeof e.lat==="number"?e.lat:(e.center&&e.center.lat);
+    var lon=typeof e.lon==="number"?e.lon:(e.center&&e.center.lon);
+    if(typeof lat!=="number"||typeof lon!=="number") return;
+    var key=cls.id+"|"+lat.toFixed(5)+"|"+lon.toFixed(5);
+    if(seen[key]) return;
+    seen[key]=true;
+    var name=(tags.name||"").trim();
+    /* nameが事業者名そのもの（例: LUUP）のときはポート名として使わない */
+    if(!name||name===cls.name||name===cls.short) name="ポート";
+    var website=tags.website||tags["contact:website"]||tags.url||"";
+    ports.push({operator:cls.id,opName:cls.name,opShort:cls.short,
+      source:"osm",name:name,lat:lat,lon:lon,bikes:null,docks:null,
+      renting:true,returning:true,
+      url:cls.url||(/^https?:\/\//i.test(website)?website:null),
+      note:cls.note||null});
+  });
+  return ports;
+}
+function osmPortsQuery(bbox){
+  var bb="("+bbox[0]+","+bbox[1]+","+bbox[2]+","+bbox[3]+")";
+  var amen='["amenity"~"bicycle_rental|kick-scooter_rental|scooter_rental"]';
+  var names="LUUP|チャリチャリ|charichari|kotobike|PiPPA|COGICOGI|"+
+    "Ecobike|メルチャリ|merchari";
+  return "[out:json][timeout:20];("+
+    "nwr"+amen+'["name"~"'+names+'",i]'+bb+";"+
+    "nwr"+amen+'["operator"~"'+names+'",i]'+bb+";"+
+    "nwr"+amen+'["brand"~"'+names+'",i]'+bb+";"+
+    "nwr"+amen+'["network"~"'+names+'",i]'+bb+";"+
+    "nwr"+amen+'["network"]["network"!~"HELLO|ドコモ|docomo|'+
+      'シクロシティ|cyclocity",i]'+bb+";"+
+    ");out center tags 600;";
+}
+function mobilityOverpassRequest(endpoint,query,timeoutMs){
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ ctrl.abort(); },timeoutMs):null;
+  var opts={method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+    body:"data="+encodeURIComponent(query)};
+  if(ctrl) opts.signal=ctrl.signal;
+  return fetch(endpoint,opts).then(function(res){
+    if(timer) clearTimeout(timer);
+    if(!res.ok){
+      var err=new Error("HTTP "+res.status);
+      err.httpStatus=res.status;
+      throw err;
+    }
+    return res.json();
+  },function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
+}
+var osmPortsCache={};
+/* pointsの集まり（クラスタ）ごとにbboxで1回だけ照会する。
+   出発地側と目的地側を分けることで、遠距離でもbboxが巨大にならない。 */
+function loadOsmPorts(clusters){
+  var jobs=(clusters||[]).filter(function(c){ return c&&c.length; })
+  .map(function(points){
+    var lats=points.map(function(p){ return p.lat; });
+    var lons=points.map(function(p){ return p.lon; });
+    var bbox=[Math.min.apply(null,lats)-0.011,
+      Math.min.apply(null,lons)-0.014,
+      Math.max.apply(null,lats)+0.011,
+      Math.max.apply(null,lons)+0.014];
+    var key=bbox.map(function(n){ return n.toFixed(3); }).join(",");
+    var cached=osmPortsCache[key];
+    if(cached&&Date.now()-cached.at<10*60*1000){
+      return Promise.resolve(cached.value);
+    }
+    var query=osmPortsQuery(bbox);
+    return mobilityOverpassRequest(
+        "https://overpass-api.de/api/interpreter",query,12000)
+    .catch(function(err){
+      if(err&&err.httpStatus){
+        return mobilityOverpassRequest(
+          "https://overpass.kumi.systems/api/interpreter",query,10000);
+      }
+      throw err;
+    }).then(function(data){
+      var value={ok:true,ports:parseOsmPorts(data.elements)};
+      osmPortsCache[key]={at:Date.now(),value:value};
+      return value;
+    }).catch(function(){
+      return {ok:false,ports:[]};
+    });
+  });
+  if(!jobs.length) return Promise.resolve({ok:true,ports:[],partial:false});
+  return Promise.all(jobs).then(function(list){
+    var ports=[], seen={}, okCount=0;
+    list.forEach(function(r){
+      if(r.ok) okCount++;
+      r.ports.forEach(function(p){
+        var key=p.operator+"|"+p.lat.toFixed(5)+"|"+p.lon.toFixed(5);
+        if(seen[key]) return;
+        seen[key]=true;
+        ports.push(p);
+      });
+    });
+    return {ok:okCount>0,partial:okCount<list.length,ports:ports};
+  });
+}
+/* 借りる地点→返す地点で、事業者ごとのプランを作る。
+   GBFSは空き台数まで、OSMはポート位置だけ（空きはアプリで確認）。
+   どちらにもポートが無い事業者は無理に出さない。 */
+function buildMobilityPlans(args){
+  var plans=[], reasons=[];
+  var rideMinutes=args.rideMinutes;
+  function finish(plan){
+    var fare=mobilityFareRange(plan.operator,rideMinutes+3);
+    plan.fareLow=fare.low;
+    plan.fareHigh=fare.high;
+    plan.walkKm=plan.rent.km+plan.dock.km;
+    plan.minutes=Math.max(1,Math.round(
+      rideMinutes+(plan.walkKm*1000)/80+3));
+    plan.rentLabel=args.rentLabel;
+    plan.dockLabel=args.dockLabel;
+    plans.push(plan);
+  }
+  GBFS_OPERATORS.forEach(function(op){
+    var g=args.gbfs&&args.gbfs[op.id];
+    if(!g||!g.ok) return;
+    var rent=nearestPort(g.ports,args.rentPoint.lat,args.rentPoint.lon,
+      MOBILITY_PORT_RADIUS_KM,
+      function(p){ return p.renting&&p.bikes>0; });
+    var dock=nearestPort(g.ports,args.dockPoint.lat,args.dockPoint.lon,
+      MOBILITY_PORT_RADIUS_KM,
+      function(p){ return p.returning&&p.docks>0; });
+    if(rent&&dock){
+      finish({operator:op.id,opName:op.name,opShort:op.short,
+        source:"gbfs",url:op.url,note:null,rent:rent,dock:dock});
+      return;
+    }
+    var anyRent=nearestPort(g.ports,args.rentPoint.lat,args.rentPoint.lon,
+      MOBILITY_PORT_RADIUS_KM,function(){ return true; });
+    var anyDock=nearestPort(g.ports,args.dockPoint.lat,args.dockPoint.lon,
+      MOBILITY_PORT_RADIUS_KM,function(){ return true; });
+    if(anyRent&&!rent){
+      reasons.push(op.name+": "+args.rentNearLabel+
+        "に貸出可能な自転車なし");
+    }else if(anyDock&&!dock){
+      reasons.push(op.name+": "+args.dockNearLabel+"に返却空きなし");
+    }else if(anyRent&&!anyDock){
+      reasons.push(op.name+": "+args.dockNearLabel+"にポートなし");
+    }else if(anyDock&&!anyRent){
+      reasons.push(op.name+": "+args.rentNearLabel+"にポートなし");
+    }
+  });
+  var osmByOp={};
+  (args.osmPorts||[]).forEach(function(p){
+    if(!osmByOp[p.operator]) osmByOp[p.operator]=[];
+    osmByOp[p.operator].push(p);
+  });
+  Object.keys(osmByOp).forEach(function(opId){
+    var ports=osmByOp[opId];
+    var rent=nearestPort(ports,args.rentPoint.lat,args.rentPoint.lon,
+      MOBILITY_PORT_RADIUS_KM,function(){ return true; });
+    var dock=nearestPort(ports,args.dockPoint.lat,args.dockPoint.lon,
+      MOBILITY_PORT_RADIUS_KM,function(){ return true; });
+    if(rent&&dock){
+      finish({operator:opId,opName:rent.port.opName,
+        opShort:rent.port.opShort,source:"osm",
+        url:rent.port.url||dock.port.url,
+        note:rent.port.note||dock.port.note,rent:rent,dock:dock});
+    }else if(rent&&!dock){
+      reasons.push(rent.port.opName+": "+args.dockNearLabel+
+        "にポートなし（OpenStreetMap登録分）");
+    }else if(dock&&!rent){
+      reasons.push(dock.port.opName+": "+args.rentNearLabel+
+        "にポートなし（OpenStreetMap登録分）");
+    }
+  });
+  /* 空きが確認できているGBFSを、未確認のOSMより少し優先する */
+  plans.sort(function(a,b){
+    return (a.walkKm+(a.source==="osm"?0.25:0))-
+           (b.walkKm+(b.source==="osm"?0.25:0));
+  });
+  return {plans:plans.slice(0,5),reasons:reasons};
+}
+function mobilityPortText(hit,label,kind){
+  var dist="約"+Math.round(hit.km*1000)+"m";
+  if(hit.port.source==="gbfs"){
+    return hit.port.name+"（"+label+dist+"・"+
+      (kind==="rent"?"残り"+hit.port.bikes+"台"
+                    :"空き"+hit.port.docks+"台")+"）";
+  }
+  return hit.port.name+"（"+label+dist+"・空きはアプリで確認）";
+}
+function mobilityPlanSummaryText(plan){
+  return plan.opName+"／借: "+
+    mobilityPortText(plan.rent,plan.rentLabel,"rent")+
+    "／返: "+mobilityPortText(plan.dock,plan.dockLabel,"dock")+
+    "／"+mobilityFareLabel(plan);
+}
+function mobilityPlanHtml(plan){
+  var link=plan.url
+    ? '<a class="mob-link" target="_blank" rel="noopener" href="'+
+      esc(plan.url)+'">公式サイト</a>'
+    : "";
+  return '<div class="mob-plan"><div class="mob-head"><b>'+
+    esc(plan.opName)+'</b><span class="mob-fare">'+
+    esc(mobilityFareLabel(plan))+"・約"+plan.minutes+"分</span>"+link+
+    '</div><div class="opt-detail">借: '+
+    esc(mobilityPortText(plan.rent,plan.rentLabel,"rent"))+"／返: "+
+    esc(mobilityPortText(plan.dock,plan.dockLabel,"dock"))+"</div>"+
+    (plan.note?'<div class="mob-note">'+esc(plan.note)+"</div>":"")+
+    "</div>";
+}
+/* ==MOBILITY-END== */
 
 /* ---------------- 料金概算 ---------------- */
 // 東京23区・武蔵野・三鷹の上限運賃（2026-04-20改定）: 初乗り1.0km ¥500、加算232mごと¥100、
@@ -1689,8 +2045,8 @@ function findLastTrain(queryFn, origin, destination, base, walkMinutes){
 /* ==LASTTRAIN-LOGIC-END== */
 
 /* ---------------- 代替乗車駅（パターンB/C）の純粋ロジック ----------------
-   B: タクシー/シェアサイクル/徒歩で別の駅へ → 電車 → 帰宅最寄り駅 → 徒歩
-   C: 代替乗車駅 → 電車 → 代替降車駅 → タクシー/シェアサイクル/徒歩
+   B: タクシー/シェアモビリティ/徒歩で別の駅へ → 電車 → 帰宅最寄り駅 → 徒歩
+   C: 代替乗車駅 → 電車 → 代替降車駅 → タクシー/シェアモビリティ/徒歩
    Google照会は1検索あたり合計16回まで（終電チェック含む）。 */
 /* ==ORIGIN-LOGIC-START== */
 var GOOGLE_QUERY_CAP=16;
@@ -1976,7 +2332,47 @@ function bestOption(c,kind){
   return opts.reduce(function(a,b){ return metric(a,kind)<=metric(b,kind)?a:b; });
 }
 function modeLabel(o){
-  return o.mode==="walk"?"徒歩":o.mode==="bike"?"シェアサイクル":"タクシー";
+  if(o.mode==="walk") return "徒歩";
+  if(o.mode==="taxi") return "タクシー";
+  return (o.plans&&o.plans[0])?o.plans[0].opShort:"シェアモビリティ";
+}
+/* シェアモビリティ行。事業者ごとのプラン（GBFS空きあり／OSMポートのみ）を
+   plans に持ち、先頭プランの時間・概算料金を行の代表値にする。 */
+function makeBikeOption(bikeKm,bikeSec,settings,gbfs,osm,
+    rentPoint,dockPoint,rentLabel,dockLabel,rentNearLabel,dockNearLabel){
+  if(bikeKm>settings.bikeMaxKm){
+    return {mode:"bike",available:false,
+      reason:"シェアモビリティの上限"+settings.bikeMaxKm+
+        "km超え（約"+round1(bikeKm)+"km）",
+      distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
+      fareYen:null,fareHighYen:null,detail:null,plans:[]};
+  }
+  var anyGbfsOk=GBFS_OPERATORS.some(function(op){
+    return gbfs[op.id]&&gbfs[op.id].ok; });
+  if(!anyGbfsOk&&!osm.ok){
+    return {mode:"bike",available:false,
+      reason:"空き・ポート情報を取得できませんでした",
+      distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
+      fareYen:null,fareHighYen:null,detail:null,plans:[]};
+  }
+  var built=buildMobilityPlans({gbfs:gbfs,osmPorts:osm.ports,
+    rentPoint:rentPoint,dockPoint:dockPoint,
+    rentLabel:rentLabel,dockLabel:dockLabel,
+    rentNearLabel:rentNearLabel,dockNearLabel:dockNearLabel,
+    rideMinutes:bikeSec/60});
+  if(built.plans.length){
+    var plan=built.plans[0];
+    return {mode:"bike",available:true,reason:null,
+      distanceKm:round1(bikeKm),minutes:plan.minutes,minutesHigh:null,
+      fareYen:plan.fareLow,
+      fareHighYen:plan.fareHigh>plan.fareLow?plan.fareHigh:null,
+      plans:built.plans,detail:mobilityPlanSummaryText(plan)};
+  }
+  return {mode:"bike",available:false,
+    reason:built.reasons.join("／")||
+      "近くに利用できるシェアモビリティのポートがありません",
+    distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
+    fareYen:null,fareHighYen:null,detail:null,plans:[]};
 }
 
 function buildCandidates(picked, destination, origin, departureDate, settings, originPicked){
@@ -1986,33 +2382,35 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
     osrmTable("routed-car",picked.concat([origin]),destination),
     picked.length?osrmTable("routed-foot",picked,destination):Promise.resolve(null),
     picked.length?osrmTable("routed-bike",picked,destination):Promise.resolve(null),
-    loadPorts(GBFS_OPERATORS[0]),
-    loadPorts(GBFS_OPERATORS[1]),
+    loadAllGbfs(),
+    /* LUUP等のOSMポートは目的地側・出発地側のクラスタで探す */
+    loadOsmPorts([[destination].concat(picked),
+                  [origin].concat(originPicked)]),
     /* 代替乗車駅までは出発地→駅の正方向で道路距離を取る */
     originPicked.length?osrmFromOne("routed-car",origin,originPicked):Promise.resolve(null),
     originPicked.length?osrmFromOne("routed-foot",origin,originPicked):Promise.resolve(null),
     originPicked.length?osrmFromOne("routed-bike",origin,originPicked):Promise.resolve(null)
   ]).then(function(pair){
     var carTable=pair[0], footTable=pair[1], bikeTable=pair[2];
-    var gbfs={hello:pair[3],docomo:pair[4]};
+    var gbfs=pair[3], osm=pair[4];
     var oCarTable=pair[5], oFootTable=pair[6], oBikeTable=pair[7];
     var notes=[];
     if(!carTable||(originPicked.length&&!oCarTable)){
       notes.push("道路距離の取得に失敗したため、直線距離×1.3で推定しています。");
     }
-    if(!gbfs.hello.ok&&!gbfs.docomo.ok){
-      notes.push("シェアサイクルの空き情報を取得できませんでした。更新ボタンで再試行できます。");
-    }else if(!gbfs.hello.ok){
-      notes.push("HELLO CYCLINGの空き情報を取得できませんでした（ドコモのみ表示）。");
-    }else if(!gbfs.docomo.ok){
-      notes.push("ドコモ・バイクシェアの空き情報を取得できませんでした（HELLO CYCLINGのみ表示）。");
+    if(!gbfs.hello.ok&&!gbfs.docomo.ok&&!osm.ok){
+      notes.push("シェアモビリティの空き・ポート情報を取得できませんでした。更新ボタンで再試行できます。");
+    }else{
+      if(!gbfs.hello.ok){
+        notes.push("HELLO CYCLINGの空き情報を取得できませんでした。");
+      }
+      if(!gbfs.docomo.ok){
+        notes.push("ドコモ・バイクシェアの空き情報を取得できませんでした。");
+      }
+      if(!osm.ok){
+        notes.push("LUUP等のポート情報（OpenStreetMap）を取得できませんでした。空きが取れる事業者のみ表示しています。");
+      }
     }
-    var dockPort={
-      hello:nearestPort(gbfs.hello.ports,destination.lat,destination.lon,0.8,
-        function(p){ return p.returning&&p.docks>0; }),
-      docomo:nearestPort(gbfs.docomo.ports,destination.lat,destination.lon,0.8,
-        function(p){ return p.returning&&p.docks>0; })
-    };
     var candidates=picked.map(function(s,i){
       var straightM=s.straightKm*1000;
       var carM=(carTable&&carTable.distances[i]&&carTable.distances[i][0]!=null)
@@ -2035,54 +2433,8 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
         minutes:Math.max(1,Math.round(footSec/60)),minutesHigh:null,
         fareYen:0,fareHighYen:0,detail:null});
 
-      var bikeKm=bikeM/1000, bikeOption;
-      if(bikeKm>settings.bikeMaxKm){
-        bikeOption={mode:"bike",available:false,
-          reason:"自転車の上限"+settings.bikeMaxKm+"km超え（約"+round1(bikeKm)+"km）",
-          distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
-          fareYen:null,fareHighYen:null,detail:null};
-      }else if(!gbfs.hello.ok&&!gbfs.docomo.ok){
-        bikeOption={mode:"bike",available:false,reason:"空き情報を取得できませんでした",
-          distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
-          fareYen:null,fareHighYen:null,detail:null};
-      }else{
-        var plans=[], reasons=[];
-        GBFS_OPERATORS.forEach(function(op){
-          var g=gbfs[op.id];
-          if(!g.ok) return;
-          var rent=nearestPort(g.ports,s.lat,s.lon,0.8,
-            function(p){ return p.renting&&p.bikes>0; });
-          var dock=dockPort[op.id];
-          if(rent&&dock){
-            plans.push({operator:op.id,opName:op.name,rent:rent,dock:dock,
-              walkKm:rent.km+dock.km});
-          }else if(!rent){
-            var anyPort=nearestPort(g.ports,s.lat,s.lon,0.8,function(){ return true; });
-            reasons.push(op.name+": "+(anyPort?"駅近くに貸出可能な自転車なし":"駅近くにポートなし"));
-          }else if(!dock){
-            reasons.push(op.name+": 帰る場所の近くに返却空きなし");
-          }
-        });
-        plans.sort(function(a,b){ return a.walkKm-b.walkKm; });
-        var plan=plans[0];
-        if(plan){
-          var rideMinutes=bikeSec/60;
-          var totalMinutes=Math.max(1,Math.round(rideMinutes+(plan.walkKm*1000)/80+3));
-          bikeOption={mode:"bike",available:true,reason:null,
-            distanceKm:round1(bikeKm),minutes:totalMinutes,minutesHigh:null,
-            fareYen:bikeFare(plan.operator,rideMinutes+3),fareHighYen:null,
-            detail:plan.opName+"／借: "+plan.rent.port.name+"（駅から約"+
-              Math.round(plan.rent.km*1000)+"m・残り"+plan.rent.port.bikes+"台）"+
-              "／返: "+plan.dock.port.name+"（目的地から約"+
-              Math.round(plan.dock.km*1000)+"m・空き"+plan.dock.port.docks+"台）"};
-        }else{
-          bikeOption={mode:"bike",available:false,
-            reason:reasons.join("／")||"利用可能なポートがありません",
-            distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
-            fareYen:null,fareHighYen:null,detail:null};
-        }
-      }
-      options.push(bikeOption);
+      options.push(makeBikeOption(bikeM/1000,bikeSec,settings,gbfs,osm,
+        s,destination,"駅から","目的地から","駅近く","帰る場所の近く"));
 
       var fare=taxiFare(carM,night);
       var taxiMinutes=Math.max(2,Math.round((carSec/60)*1.15+3));
@@ -2103,12 +2455,6 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
     });
 
     /* ---- 代替乗車駅（パターンB）: 出発地からその駅までの手段 ---- */
-    var originRentPort={
-      hello:nearestPort(gbfs.hello.ports,origin.lat,origin.lon,0.8,
-        function(p){ return p.renting&&p.bikes>0; }),
-      docomo:nearestPort(gbfs.docomo.ports,origin.lat,origin.lon,0.8,
-        function(p){ return p.renting&&p.bikes>0; })
-    };
     var originCandidates=originPicked.map(function(s,i){
       var straightM=s.straightKm*1000;
       var carM=(oCarTable&&oCarTable.distances[0]&&oCarTable.distances[0][i]!=null)
@@ -2135,56 +2481,8 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
         distanceKm:round1(footM/1000),
         minutes:Math.max(1,Math.round(footSec/60)),minutesHigh:null,
         fareYen:0,fareHighYen:0,detail:null});
-      var bikeKm=bikeM/1000, bikeOption;
-      if(bikeKm>settings.bikeMaxKm){
-        bikeOption={mode:"bike",available:false,
-          reason:"自転車の上限"+settings.bikeMaxKm+"km超え（約"+round1(bikeKm)+"km）",
-          distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
-          fareYen:null,fareHighYen:null,detail:null};
-      }else if(!gbfs.hello.ok&&!gbfs.docomo.ok){
-        bikeOption={mode:"bike",available:false,reason:"空き情報を取得できませんでした",
-          distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
-          fareYen:null,fareHighYen:null,detail:null};
-      }else{
-        var plans=[], reasons=[];
-        GBFS_OPERATORS.forEach(function(op){
-          var g=gbfs[op.id];
-          if(!g.ok) return;
-          var rent=originRentPort[op.id];
-          var dock=nearestPort(g.ports,s.lat,s.lon,0.8,
-            function(p){ return p.returning&&p.docks>0; });
-          if(rent&&dock){
-            plans.push({operator:op.id,opName:op.name,rent:rent,dock:dock,
-              walkKm:rent.km+dock.km});
-          }else if(!rent){
-            var anyPort=nearestPort(g.ports,origin.lat,origin.lon,0.8,
-              function(){ return true; });
-            reasons.push(op.name+": "+(anyPort
-              ?"出発地近くに貸出可能な自転車なし":"出発地近くにポートなし"));
-          }else if(!dock){
-            reasons.push(op.name+": 駅近くに返却空きなし");
-          }
-        });
-        plans.sort(function(a,b){ return a.walkKm-b.walkKm; });
-        var plan=plans[0];
-        if(plan){
-          var rideMinutes=bikeSec/60;
-          var totalMinutes=Math.max(1,Math.round(rideMinutes+(plan.walkKm*1000)/80+3));
-          bikeOption={mode:"bike",available:true,reason:null,
-            distanceKm:round1(bikeKm),minutes:totalMinutes,minutesHigh:null,
-            fareYen:bikeFare(plan.operator,rideMinutes+3),fareHighYen:null,
-            detail:plan.opName+"／借: "+plan.rent.port.name+"（出発地から約"+
-              Math.round(plan.rent.km*1000)+"m・残り"+plan.rent.port.bikes+"台）"+
-              "／返: "+plan.dock.port.name+"（駅から約"+
-              Math.round(plan.dock.km*1000)+"m・空き"+plan.dock.port.docks+"台）"};
-        }else{
-          bikeOption={mode:"bike",available:false,
-            reason:reasons.join("／")||"利用可能なポートがありません",
-            distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
-            fareYen:null,fareHighYen:null,detail:null};
-        }
-      }
-      options.push(bikeOption);
+      options.push(makeBikeOption(bikeM/1000,bikeSec,settings,gbfs,osm,
+        origin,s,"出発地から","駅から","出発地近く","駅近く"));
       var fare=taxiFare(carM,night);
       var taxiMinutes=Math.max(2,Math.round((carSec/60)*1.15+3));
       var overCap=settings.taxiCapYen!==null&&fare.low>settings.taxiCapYen;
@@ -2214,8 +2512,10 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
       candidates:candidates,originCandidates:originCandidates,
       notes:notes,night:night,
       roadEstimated:!carTable,
-      cycleData:{hello:{ok:gbfs.hello.ok,updatedAt:gbfs.hello.updatedAt},
-                 docomo:{ok:gbfs.docomo.ok,updatedAt:gbfs.docomo.updatedAt}},
+      cycleData:Object.keys(gbfs).reduce(function(acc,id){
+        acc[id]={ok:gbfs[id].ok,updatedAt:gbfs[id].updatedAt};
+        return acc;
+      },{}),
       allTaxi:{distanceKm:round1(allCarM/1000),minutes:allMinutes,
         minutesHigh:Math.round(allMinutes*1.4),
         fareYen:allFare.low,fareHighYen:allFare.high}
@@ -3040,7 +3340,9 @@ function optionHtml(o){
 var figures="", body="";
 if(o.available){
 figures=figuresHtml(o.distanceKm,o.minutes,o.minutesHigh,o.fareYen,o.fareHighYen);
-if(o.detail) body='<div class="opt-detail">'+esc(o.detail)+'</div>';
+if(o.plans&&o.plans.length){
+body=o.plans.map(mobilityPlanHtml).join("");
+}else if(o.detail) body='<div class="opt-detail">'+esc(o.detail)+'</div>';
 }else{
 figures=figuresHtml(o.distanceKm,null,null,null,null);
 body='<div class="opt-reason">'+esc(o.reason||"利用できません")+'</div>';
@@ -3099,7 +3401,13 @@ function accessPhrase(o){
     return "タクシー（約"+yen(o.fareYen||0)+
       (o.fareHighYen&&o.fareHighYen>o.fareYen?"〜"+yen(o.fareHighYen):"")+"）";
   }
-  if(o.mode==="bike") return "シェアサイクル（約"+yen(o.fareYen||0)+"）";
+  if(o.mode==="bike"){
+    var plan=o.plans&&o.plans[0];
+    return modeLabel(o)+"（約"+yen(o.fareYen||0)+
+      (o.fareHighYen&&o.fareHighYen>o.fareYen
+        ?"〜"+yen(o.fareHighYen):"")+"概算"+
+      (plan&&plan.source==="osm"?"・空きはアプリで確認":"")+"）";
+  }
   return "徒歩";
 }
 function closestOutAlt(result){
@@ -3228,7 +3536,7 @@ function lastTrainHtml(result){
           "（出発目安 "+fmtTime(cls.leaveBy)+"を過ぎています）。")+"</p>"+
       '<p class="lt-sub">'+altLine+"</p>"+
       '<p class="lt-pivot">あきらめるのはまだ早いです。下の降車駅候補で、'+
-      "行けるところまで電車＋タクシー／シェアサイクル、全区間タクシーも比べてください。</p>";
+      "行けるところまで電車＋タクシー／シェアモビリティ、全区間タクシーも比べてください。</p>";
     if(lt.firstTrain){
       body2+='<p class="lt-detail">参考：次の電車（始発）は '+
         fmtTime(lt.firstTrain.departureTime)+"発 → "+
@@ -3434,7 +3742,7 @@ function originCandidateHtml(c,result,defaultOpen){
   var destStation=result.nearest?result.nearest.destStation:null;
   var destName=destStation?destStation.name:"帰宅最寄り";
   var accessMode=feas&&feas.option?modeLabel(feas.option)
-    :"タクシー／シェアサイクル／徒歩";
+    :"タクシー／シェアモビリティ／徒歩";
   var pattern='<p class="pattern-line">出発地<span class="arrow">→</span>'+
     esc(accessMode)+"で"+esc(c.stationName)+'駅<span class="arrow">→</span>電車'+
     '<span class="arrow">→</span>'+esc(destName)+'駅<span class="arrow">→</span>徒歩で帰宅</p>';
@@ -3475,7 +3783,7 @@ function originSectionHtml(result){
     note="出発地のまわりに代替乗車駅の候補が見つかりませんでした。";
   }else if(result.altStatus==="keyless"){
     note="最寄駅の終電が無理でも、タクシーで別の駅へ行けば帰宅最寄り駅まで行けることがあります。"+
-      "ここでは駅までの距離・タクシー概算・シェアサイクルの空き（出発地と駅の近く）を出しています。"+
+      "ここでは駅までの距離・タクシー概算・シェアモビリティ（出発地と駅の近く）を出しています。"+
       "終電に間に合うかの判定はGoogle接続後で、今は各駅からGoogleマップで確認してください。";
   }else if(result.altStatus==="pending"){
     note="代替乗車駅で終電に間に合うかGoogleで照会しています…";
@@ -3741,7 +4049,7 @@ function alightingSectionHtml(result){
         "駅から歩ける駅、半径約"+(result.nearbyRadiusKm||1.5)+"km）",
       stationNamesLine(nearbyRest),
       '<p class="section-note">各駅から'+esc(destName)+
-        "駅までの徒歩時間と、シェアサイクル・タクシーの概算を出しています。</p>"+
+        "駅までの徒歩時間と、シェアモビリティ・タクシーの概算を出しています。</p>"+
         nearbyRest.map(function(c){
           return candidateHtml(c,result,false); }).join(""),
       false);
@@ -3761,12 +4069,12 @@ function alightingSectionHtml(result){
 function cycleTimestampLine(result){
 if(!result.cycleData) return "";
 var parts=[];
-[["hello","HELLO CYCLING"],["docomo","ドコモ"]].forEach(function(pair){
-var d=result.cycleData[pair[0]];
-if(d.ok&&d.updatedAt) parts.push(pair[1]+" "+fmtTime(d.updatedAt)+"時点");
+GBFS_OPERATORS.forEach(function(op){
+var d=result.cycleData[op.id];
+if(d&&d.ok&&d.updatedAt) parts.push(op.short+" "+fmtTime(d.updatedAt)+"時点");
 });
 if(!parts.length) return "";
-return "シェアサイクルの空きは "+parts.join("／")+
+return "シェアモビリティの空き台数は "+parts.join("／")+
 " の数です。到着時に残っている保証はありません。";
 }
 function renderResults(scroll){
@@ -4097,7 +4405,7 @@ renderBoard(); renderFilters(); renderFavorites();
 var googleMode=!!GOOGLE_MAPS_API_KEY;
 $("modeNote").textContent=googleMode
 ? "結果の先頭でその夜の終電を判定し（過ぎていても表示）、最寄駅が無理でもタクシーで別の駅へ行けば間に合うかまでGoogleで照会します（1検索16回まで）。"
-: "試作モードのため、終電の時刻判定はGoogleマップで確認します。ここでは最寄駅ペア、タクシーで別の駅へ行く代替乗車駅、降車駅の候補と、各区間の徒歩・シェアサイクル・タクシー概算を比べます。";
+: "試作モードのため、終電の時刻判定はGoogleマップで確認します。ここでは最寄駅ペア、タクシーで別の駅へ行く代替乗車駅、降車駅の候補と、各区間の徒歩・シェアモビリティ・タクシー概算を比べます。";
 if(googleMode){
 $("explainTrain").textContent=
 "Google（Maps JavaScript API）でその夜の終電（深夜2:30到着指定が主手段）を出し、駅までの徒歩と3分の余裕から判定します。最寄駅がアウトでも、代替乗車駅までタクシー等で行って終電に間に合えば黄色の救済表示、代替も全部アウトのときだけ赤いアラートになります。照会は1検索合計16回までです。";
@@ -5262,7 +5570,8 @@ function autoRouteSignature(legs,manifest){
 function buildAutoCandidates(routes,stations,manifest,origin,dest){
   if(!routes||!routes.length){
     return {candidates:[],error:"Google経路検索で電車の経路が"+
-      "見つかりませんでした。駅名を確認するか、下の"+
+      "見つかりませんでした（深夜でも作れるよう、昼間の時刻で"+
+      "照会しています）。駅名・駅の組合せを確認するか、下の"+
       "「詳細を手動で編集」から登録してください。"};
   }
   var seen={},out=[];
@@ -5281,16 +5590,39 @@ function buildAutoCandidates(routes,stations,manifest,origin,dest){
   }
   return {candidates:out,error:""};
 }
+/* 自動作成は経路の構造（区間・路線・乗り換え・乗車時間）を取る目的
+   なので、電車が走っている昼間（12:00）で照会する。深夜3時など
+   現在時刻で照会すると経路が返らず「見つかりません」になるため。
+   当日12:00が過ぎていたら翌日12:00。終電チェック等の他照会は変えない。 */
+function autoRouteQueryTime(now){
+  var d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),
+    12,0,0,0);
+  if(d.getTime()<=now.getTime()+30*60000) d.setDate(d.getDate()+1);
+  return d;
+}
 function autoRouteErrorMessage(err){
   var msg=err&&err.message?String(err.message):"";
+  var code=err&&(err.code||err.status)?String(err.code||err.status):"";
+  var text=code+" "+msg;
   if(/未設定/.test(msg)){
     return "Google接続が未設定のため、ルートを自動作成できません。"+
       "下の「詳細を手動で編集」から登録してください。";
   }
+  if(/ZERO_RESULTS|NOT_FOUND/i.test(text)){
+    return "Google経路検索で電車の経路が見つかりませんでした"+
+      "（昼間の時刻で照会しています）。駅名・駅の組合せを確認するか、"+
+      "下の「詳細を手動で編集」から登録してください。";
+  }
+  if(/PERMISSION|REQUEST_DENIED|API key|referer|quota|OVER_QUERY/i
+      .test(text)){
+    return "Google経路検索がキー・制限のエラーで使えませんでした"+
+      (msg?"（理由: "+msg.slice(0,160)+"）":"")+
+      "。Googleキーの制限・上限を確認するか、下の"+
+      "「詳細を手動で編集」から登録してください。";
+  }
   var reason=msg?"（理由: "+msg.slice(0,160)+"）":"";
-  return "Google経路検索に失敗しました"+reason+"。通信環境や"+
-    "Googleキーの制限を確認するか、下の「詳細を手動で編集」から"+
-    "登録してください。";
+  return "Google経路検索に失敗しました"+reason+"。通信環境を確認して"+
+    "もう一度試すか、下の「詳細を手動で編集」から登録してください。";
 }
 /* ==COUNTDOWN-LOGIC-END== */
 
@@ -7023,7 +7355,9 @@ function bindCdRouteForm(box){
   });
 }
 /* Google経路検索は自動作成のときに1回だけ照会する。
-   代替経路も同じ1回の照会で受け取り、候補化する */
+   代替経路も同じ1回の照会で受け取り、候補化する。
+   照会時刻は経路構造を取るため昼間12:00に固定する
+   （深夜に現在時刻で照会すると経路が返らないため）。 */
 function queryGoogleAutoRoutes(origin,dest){
   if(!GOOGLE_MAPS_API_KEY){
     return Promise.reject(new Error("Google接続が未設定です"));
@@ -7037,7 +7371,7 @@ function queryGoogleAutoRoutes(origin,dest){
       computeAlternativeRoutes:true,
       language:"ja",
       region:"jp",
-      departureTime:new Date(),
+      departureTime:autoRouteQueryTime(new Date()),
       fields:["durationMillis","distanceMeters","legs"]
     });
   }).then(function(res){
@@ -8238,7 +8572,7 @@ function nearestStationOf(stations,lat,lon){
 /* ================================================================
    終電アウト後の選択肢
    終電チェック「もうアウト」と飲み会モード「終電はもう無理」の真下に出す。
-   タクシー概算・シェアサイクル空きは既存計算（taxiFare / GBFS）を流用し、
+   タクシー概算・シェアモビリティ（GBFS空き＋OSMポート）は既存計算を流用し、
    近くのホテル／カラオケ／漫画喫茶はOpenStreetMap Overpass（無料）で探す。
    施設料金は概算レンジの目安で、確定価格のように見せない。
    始発は終電DB／Google照会で分かった場合だけ出し、時刻は作らない。
@@ -8379,44 +8713,37 @@ function afterLastFetchPlaces(origin){
     return byCat;
   });
 }
-/* シェアサイクルで帰る選択肢（既存GBFSを流用） */
+/* シェアモビリティで帰る選択肢（GBFS空き＋LUUP等のOSMポート） */
 function afterLastBike(origin,home){
   if(!home) return Promise.resolve(null);
   return Promise.all([
-    loadPorts(GBFS_OPERATORS[0]),
-    loadPorts(GBFS_OPERATORS[1]),
+    loadAllGbfs(),
+    loadOsmPorts([[origin],[home]]),
     osrmFromOne("routed-bike",origin,[home])
   ]).then(function(pair){
-    var gbfs={hello:pair[0],docomo:pair[1]}, table=pair[2];
+    var gbfs=pair[0], osm=pair[1], table=pair[2];
     var straightKm=haversineKm(origin.lat,origin.lon,home.lat,home.lon);
     var rideKm=(table&&table.distances[0]&&table.distances[0][0]!=null)
       ? table.distances[0][0]/1000 : straightKm*1.25;
     var rideMin=(table&&table.durations[0]&&table.durations[0][0]!=null)
       ? table.durations[0][0]/60 : (rideKm/13)*60;
-    var plans=[], reasons=[], anyOk=false;
-    GBFS_OPERATORS.forEach(function(op){
-      var g=gbfs[op.id];
-      if(!g||!g.ok){ reasons.push(op.name+"の空き情報を取得できませんでした"); return; }
-      anyOk=true;
-      var rent=nearestPort(g.ports,origin.lat,origin.lon,0.8,
-        function(p){ return p.renting&&p.bikes>0; });
-      var dock=nearestPort(g.ports,home.lat,home.lon,0.8,
-        function(p){ return p.returning&&p.docks>0; });
-      if(rent&&dock){
-        plans.push({opName:op.name,operator:op.id,rent:rent,dock:dock,
-          rideKm:rideKm,
-          minutes:Math.max(1,Math.round(rideMin+
-            ((rent.km+dock.km)*1000)/80+3)),
-          fareYen:bikeFare(op.id,rideMin+3)});
-      }else if(!rent){
-        reasons.push(op.name+"：近くに借りられる自転車がありません");
-      }else{
-        reasons.push(op.name+"：帰る場所の近くに返せる空きがありません");
-      }
-    });
-    return {plans:plans,reasons:reasons,anyOk:anyOk,rideKm:rideKm};
+    var built=buildMobilityPlans({gbfs:gbfs,osmPorts:osm.ports,
+      rentPoint:origin,dockPoint:home,
+      rentLabel:"現在地から",dockLabel:"帰る場所から",
+      rentNearLabel:"現在地近く",dockNearLabel:"帰る場所の近く",
+      rideMinutes:rideMin});
+    var reasons=built.reasons.slice();
+    var anyGbfsOk=GBFS_OPERATORS.some(function(op){
+      return gbfs[op.id]&&gbfs[op.id].ok; });
+    if(!anyGbfsOk&&!osm.ok){
+      reasons.unshift("シェアモビリティの空き・ポート情報を取得できませんでした");
+    }else if(!osm.ok){
+      reasons.push("LUUP等のポート情報（OpenStreetMap）を取得できませんでした");
+    }
+    return {plans:built.plans,reasons:reasons,
+      anyOk:anyGbfsOk||osm.ok,rideKm:rideKm};
   }).catch(function(){
-    return {plans:[],reasons:["シェアサイクルの空き情報を取得できませんでした"],
+    return {plans:[],reasons:["シェアモビリティの空き・ポート情報を取得できませんでした"],
       anyOk:false,rideKm:null};
   });
 }
@@ -8486,7 +8813,7 @@ function afterLastBuildHtml(ctx,data){
   var now=new Date();
   var html='<section class="afterlast" aria-label="終電アウト後の選択肢">'+
     "<h3>終電アウト後の選択肢</h3>"+
-    '<p class="al-note">タクシー・シェアサイクル・近くで始発まで待つ場所を'+
+    '<p class="al-note">タクシー・シェアモビリティ・近くで始発まで待つ場所を'+
     "比べられます。料金はすべて概算で、確定価格ではありません。</p>";
   html+=afterLastFirstHtml(ctx);
   /* タクシーで帰る */
@@ -8503,31 +8830,40 @@ function afterLastBuildHtml(ctx,data){
       "帰る場所を保存すると概算が出ます。</p>";
   }
   html+="</div>";
-  /* シェアサイクルで帰る */
-  html+='<div class="al-sec"><h4>シェアサイクルで帰る</h4>';
+  /* シェアモビリティで帰る */
+  html+='<div class="al-sec"><h4>シェアモビリティで帰る</h4>';
   if(data.bike&&data.bike.plans.length){
     data.bike.plans.forEach(function(plan){
-      html+='<p class="al-big">'+esc(plan.opName)+" 約"+yen(plan.fareYen)+
-        "・約"+plan.minutes+"分</p>"+
-        '<p class="al-sub">借：'+esc(plan.rent.port.name)+"（約"+
-        Math.round(plan.rent.km*1000)+"m・残り"+plan.rent.port.bikes+
-        "台）／返："+esc(plan.dock.port.name)+"（帰る場所から約"+
-        Math.round(plan.dock.km*1000)+"m・空き"+plan.dock.port.docks+
-        "台）。空きは今の数で、到着時に残っている保証はありません。</p>";
+      html+='<p class="al-big">'+esc(plan.opName)+" "+
+        esc(mobilityFareLabel(plan))+"・約"+plan.minutes+"分</p>"+
+        '<p class="al-sub">借：'+
+        esc(mobilityPortText(plan.rent,plan.rentLabel,"rent"))+
+        "／返："+esc(mobilityPortText(plan.dock,plan.dockLabel,"dock"))+
+        (plan.source==="gbfs"
+          ? "。空きは今の数で、到着時に残っている保証はありません。"
+          : "。ポート位置はOpenStreetMap登録分です。")+"</p>"+
+        (plan.note?'<p class="al-sub">'+esc(plan.note)+"</p>":"")+
+        (plan.url?'<div class="al-links"><a class="al-link" '+
+          'target="_blank" rel="noopener" href="'+esc(plan.url)+
+          '">'+esc(plan.opShort)+'公式サイト</a></div>':"");
     });
+    if(data.bike.reasons&&data.bike.reasons.length){
+      html+='<p class="al-sub">'+esc(data.bike.reasons.join("／"))+"</p>";
+    }
     if(data.bike.rideKm&&data.bike.rideKm>10){
       html+='<p class="al-warn">距離が約'+round1(data.bike.rideKm)+
-        "kmあるので、深夜に自転車で帰るのは現実的でないかもしれません。</p>";
+        "kmあるので、深夜に自転車・キックボードで帰るのは"+
+        "現実的でないかもしれません。</p>";
     }
   }else if(data.bike){
     html+='<p class="al-sub">'+esc(data.bike.reasons.join("／")||
-      "近くで借りられるシェアサイクルが見つかりませんでした。")+"</p>";
+      "近くで借りられるシェアモビリティが見つかりませんでした。")+"</p>";
   }else{
-    html+='<p class="al-sub">帰る場所が分からないため、シェアサイクルの'+
+    html+='<p class="al-sub">帰る場所が分からないため、シェアモビリティの'+
       "返却先を確認できません。</p>";
   }
-  html+='<p class="al-warn">お酒を飲んだら自転車も運転できません。'+
-    "その場合はタクシーか、近くで始発まで待ってください。</p></div>";
+  html+='<p class="al-warn">お酒を飲んだら自転車も電動キックボードも'+
+    "運転できません。その場合はタクシーか、近くで始発まで待ってください。</p></div>";
   /* 近くで始発まで待つ */
   html+='<div class="al-sec"><h4>近くで始発まで待つ（約'+
     (AFTERLAST_RADIUS_M/1000)+'km以内）</h4>';
@@ -8536,7 +8872,7 @@ function afterLastBuildHtml(ctx,data){
       esc(data.placesError)+"。下の検索リンクから探してください。</p>";
   }else if(data.placesLoading){
     html+='<p class="al-sub">近くの施設を調べています…'+
-      "（先にタクシーとシェアサイクルを表示しています）</p>";
+      "（先にタクシーとシェアモビリティを表示しています）</p>";
   }
   AFTERLAST_CATEGORIES.forEach(function(cat){
     html+='<div class="al-cat"><h5>'+esc(cat.label)+
@@ -8585,7 +8921,7 @@ function afterLastLoad(ctx){
     });
   var bikeTaxiPromise=Promise.all([afterLastBike(ctx.origin,ctx.home),
     taxiPromise]);
-  /* 施設検索が遅くても、タクシー・シェアサイクル・始発を先に出す */
+  /* 施設検索が遅くても、タクシー・シェアモビリティ・始発を先に出す */
   bikeTaxiPromise.then(function(pair){
     if(afterLastCache[key]&&afterLastCache[key].html) return;
     afterLastUpdateSlots(key,afterLastBuildHtml(ctx,
@@ -8617,7 +8953,7 @@ function afterLastPanelHtml(ctx){
   return '<div data-afterlast-slot="'+esc(key)+'">'+
     '<section class="afterlast" aria-label="終電アウト後の選択肢">'+
     "<h3>終電アウト後の選択肢</h3>"+
-    '<p class="al-note">タクシー概算・シェアサイクルの空き・近くの'+
+    '<p class="al-note">タクシー概算・シェアモビリティ・近くの'+
     "ホテル／カラオケ／漫画喫茶を調べています…</p>"+
     afterLastFirstHtml(ctx)+"</section></div>";
 }
@@ -9031,29 +9367,53 @@ var afterLastCache={};
 function cdAfterLastHtml(reg){
   return '<div class="cd-afterlast" id="cdAfterLastPanel">'+
     "<h4>終電後の帰り方</h4>"+
-    '<p class="dim">タクシー概算とシェアサイクルの空きを調べています…</p></div>';
+    '<p class="dim">タクシー概算とシェアモビリティを調べています…</p></div>';
 }
 function fillCdAfterLast(reg){
   var panel=$("cdAfterLastPanel");
   if(!panel) return;
   var station={lat:reg.lat,lon:reg.lon};
-  Promise.all([resolveSavedHome(),
-    loadPorts(GBFS_OPERATORS[0]),loadPorts(GBFS_OPERATORS[1])])
+  Promise.all([resolveSavedHome(),loadAllGbfs(),
+    loadOsmPorts([[station]])])
   .then(function(res){
     if(!$("cdAfterLastPanel")) return;
-    var home=res[0];
-    var portsHtml=GBFS_OPERATORS.map(function(op,i){
-      var g=res[i+1];
-      if(!g.ok) return "<p>"+esc(op.name)+
-        "：空き情報を取得できませんでした。</p>";
+    var home=res[0], gbfs=res[1], osm=res[2];
+    var lines=[];
+    GBFS_OPERATORS.forEach(function(op){
+      var g=gbfs[op.id];
+      if(!g||!g.ok) return;
       var near=nearestPort(g.ports,station.lat,station.lon,0.8,
         function(p){ return p.renting&&p.bikes>0; });
-      if(!near) return "<p>"+esc(op.name)+
-        "：駅から800m以内に借りられる自転車がありません。</p>";
-      return "<p>"+esc(op.name)+"：<b>"+esc(near.port.name)+"</b>（駅から約"+
-        Math.round(near.km*1000)+"m）に<b>"+near.port.bikes+
-        "台</b>あります。</p>";
-    }).join("");
+      if(near){
+        lines.push("<p>"+esc(op.name)+"：<b>"+esc(near.port.name)+
+          "</b>（駅から約"+Math.round(near.km*1000)+"m）に<b>"+
+          near.port.bikes+"台</b>あります。</p>");
+      }
+    });
+    var osmByOp={};
+    osm.ports.forEach(function(port){
+      if(!osmByOp[port.operator]) osmByOp[port.operator]=[];
+      osmByOp[port.operator].push(port);
+    });
+    Object.keys(osmByOp).forEach(function(opId){
+      var near=nearestPort(osmByOp[opId],station.lat,station.lon,0.8,
+        function(){ return true; });
+      if(!near) return;
+      lines.push("<p>"+esc(near.port.opName)+"：<b>"+
+        esc(near.port.name)+"</b>（駅から約"+
+        Math.round(near.km*1000)+"m・空きはアプリで確認）"+
+        (near.port.url?' <a class="mob-link" target="_blank" '+
+          'rel="noopener" href="'+esc(near.port.url)+
+          '">公式サイト</a>':"")+"</p>"+
+        (near.port.note?'<p class="dim">'+esc(near.port.note)+"</p>":""));
+    });
+    var anyGbfsOk=GBFS_OPERATORS.some(function(op){
+      return gbfs[op.id]&&gbfs[op.id].ok; });
+    var portsHtml=lines.length?lines.join("")
+      : "<p>駅から800m以内に、借りられるシェアモビリティの"+
+        "ポートが見つかりませんでした"+
+        (!anyGbfsOk&&!osm.ok?"（空き・ポート情報を取得できませんでした）":"")+
+        "。</p>";
     var taxiPromise=home
       ? taxiEstimateBetween(station,home,new Date())
       : Promise.resolve(null);
@@ -9068,7 +9428,7 @@ function fillCdAfterLast(reg){
             "</b>（約"+taxi.minutes+"分・"+taxi.distanceKm+"km概算）</p>"
           : "<p>帰る場所を保存すると、ここにタクシー概算が出ます。</p>")+
         portsHtml+
-        '<p class="dim">シェアサイクルの空きは今の数で、到着時に残っている保証はありません。</p>';
+        '<p class="dim">空き台数は今の数で、到着時に残っている保証はありません。LUUP等のポート位置はOpenStreetMap登録分で、空きはアプリで確認してください。</p>';
     });
   }).catch(function(){
     var el=$("cdAfterLastPanel");
