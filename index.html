@@ -266,6 +266,16 @@
     background:rgba(255,179,0,.10);border:1px dashed #6b5518;
     font-size:15px;font-weight:800;line-height:1.65;color:var(--accent2);overflow-wrap:anywhere}
   .lt-maps{margin-top:14px}
+  .lt-diag{margin-top:14px;border:1px solid var(--border-soft);
+    border-radius:12px;background:rgba(255,255,255,.03)}
+  .lt-diag>summary{cursor:pointer;padding:12px 14px;font-size:14px;
+    font-weight:900;color:var(--cyan);overflow-wrap:anywhere}
+  .lt-diag-body{padding:0 14px 12px;font-size:13px;line-height:1.7;
+    color:var(--dim);overflow-wrap:anywhere}
+  .lt-diag-body p{margin:0 0 8px}
+  .lt-diag-body ul{margin:0;padding-left:18px}
+  .lt-diag-body li{margin-bottom:6px;overflow-wrap:anywhere}
+  .lt-diag-body b{color:var(--text)}
   .notes{margin:0 0 14px;padding:12px 16px;border-radius:14px;background:var(--surface);
     border:1px solid var(--border-soft);font-size:14px;line-height:1.7;color:var(--dim)}
   .notes p{margin:0 0 4px}.notes p:last-child{margin-bottom:0}
@@ -1218,12 +1228,12 @@
         <li><b>シェアモビリティ</b>：事業者ごとに出します。HELLO CYCLING・ドコモ・バイクシェア（NOLL）・シクロシティ（富山）は公開データ（GBFS）から、出発地・代替乗車駅・降車駅・帰る場所の近くで「今借りられる台数／今返せる空き」を出します。<b>空きは検索した瞬間の数で、到着時に残っている保証はありません。</b>LUUP（電動キックボード中心）・チャリチャリ・PiPPA・COGICOGI・Ecobikeなど、空き台数の公開データが確認できない事業者は、OpenStreetMapに登録されたポート位置だけを出し、「空きはアプリで確認」と明示します（台数は作りません。ポートが登録されていない地域では出しません）。京都・大津のkotobikeはチャリチャリに承継されたため、チャリチャリとしてポート位置で表示します。料金は事業者ごとの<b>概算レンジ</b>で、正確な料金体系ではありません（HELLO CYCLING／ドコモは東京目安）。LUUPは16歳以上が対象で、免許や年齢などの利用条件が自転車と違うため、利用前に公式アプリで確認してください。</li>
         <li><b>徒歩・自転車・車の距離と時間</b>：OpenStreetMapの道路データ（OSRM）で計算します。取得できないときは直線距離×1.3で推定し、その旨を表示します。</li>
         <li><b>終電チェック</b>：結果の先頭に、出発地の最寄駅→帰る場所の最寄駅を出します。昼間・夕方に検索しても<b>今夜の終電</b>を表示し、深夜0時〜朝4時前は前夜の終電を対象にします（終電の照会はバス含み経路に埋もれないよう電車のみで調べます）。<span id="explainTrain">試作モードでは最寄駅ペアと代替乗車駅の候補だけを出し、終電の時刻判定はGoogleマップで確認します。このページでは電車の時刻・運賃を作っていません。</span></li>
-        <li><b>Google照会の上限</b>：Google接続後は、1回の検索で経路の照会を<b>合計16回まで</b>に抑えます（終電チェック最大4回＋代替乗車駅最大6駅＋降車駅最大6駅＋バス活用最大2回＋組合せ最大3件を、残り回数の中で配分）。照会しなかった駅は「未照会」と表示し、Googleマップ確認リンクを出します。<b>終バス救済</b>（終電チェックのアウト表示付近）はバス活用の照会結果をそのまま使うので、追加の照会はしません。バス停を一覧に並べず、バスが最初の公共交通区間になる経路のうちその夜の最終バスを1件だけ拾い、<b>終電より遅く出る場合だけ</b>、バス停名・終バス発車時刻・降りるバス停・そこからの徒歩／タクシー概算を出します。</li>
+        <li><b>経路照会の上限</b>：1回の検索で経路の照会を<b>合計16回まで</b>に抑えます（終電チェック最大4回＋代替乗車駅最大6駅＋降車駅最大6駅＋バス活用最大2回＋組合せ最大3件を、残り回数の中で配分）。照会しなかった駅は「未照会」と表示し、Googleマップ確認リンクを出します。<b>終バス救済</b>（終電チェックのアウト表示付近）はバス活用の照会結果をそのまま使うので、追加の照会はしません。バス停を一覧に並べず、バスが最初の公共交通区間になる経路のうちその夜の最終バスを1件だけ拾い、<b>終電より遅く出る場合だけ</b>、バス停名・終バス発車時刻・降りるバス停・そこからの徒歩／タクシー概算を出します。</li>
         <li><b>間に合う判定（代替乗車駅）</b>：タクシー等で駅に着く時刻が、その駅の終電発車の<b>3分前まで</b>に入る場合だけ「間に合う」とします。着くのが遅ければ「時間切れです（あと◯分早ければ）」と表示して候補一覧一番下の「時間切れの候補」アコーディオンへ移し、候補として勧めません。最寄駅がアウトでも代替乗車駅で間に合えば、終電チェックは黄色の救済表示になります。代替乗車駅でも無理でも終バスが残っていれば「電車はアウト、でもバスなら◯時◯分発で間に合う」という黄色の救済表示になり、全部アウトのときだけ赤いアラートになります。</li>
         <li><b>住所の解決</b>：「○○町3-6-8」のような略式でも、国土地理院・CSIS・OpenStreetMapの住所検索を順に試して場所を特定し、正式表記を結果に表示します。丁目までしか特定できない場合は「付近」と表示します。</li>
-        <li><b>飲み会モード</b>：現在地基準で判定します。最上部にスクロール不要で常時見える固定バーで、今の設定を<b>「出発地：現在地（◯:◯◯取得）／帰る場所：自宅」</b>のように表示します（出発地が登録場所・直打ちの場合はその名前／入力内容を表示）。現在地のときは<b>「場所を変えたら『現在地を更新』を押してください」</b>の一言と<b>「現在地を更新」ボタン</b>も固定バーに置き、押すとGPSを再取得して再検索します（右下のページ更新ボタンとは別物です。開きっぱなしで現在地を追跡はしません）。その下に<b>出発地（デフォルトはGPSの現在地。プルダウンで登録済みの出発地を選ぶか、直接入力ではしご先などに差し替えできます）</b>と<b>帰る場所（プルダウンで登録済みの場所を選ぶか直接入力。切り替えると再検索します）</b>のプルダウンを置きます。場所の登録・名前編集・削除は右上の歯車マークの登録・設定画面で行います（帰宅候補タブでも同じプルダウン方式です）。主役は<b>正規終電</b>で、出発地から帰る場所までラストワンマイルなしで最寄り駅まで帰れるルートの中で一番遅い終電です（乗り換え経路が複数あれば全部の中で一番遅いものを採用し、「Bar Next→徒歩→渋谷→半蔵門線→永田町→有楽町線→豊洲へ帰る場合の終電」のように、出発地（登録名・住所表記。現在地のときだけ「現在地」）から1行で経路を示します）。大きなカウントダウンは、終電発車から出発駅までの徒歩と乗車バッファ3分を引いた<b>店を出るケツ</b>基準で、残り1時間以上は◯時間◯分、1時間を切ると◯分◯秒で秒まで刻みます。時刻はGoogle照会で取得し、作りません（照会は1検索合計16回まで）。下部は<b>保険候補を最大3件</b>で、正規終電より遅く店を出られて、降車駅・バス停から帰る場所までの道路距離が出発地からより近づく候補だけを出します（正規終電より早く店を出なければならない候補は出しません）。保険候補は1行表現・ケツ・店を出るケツ・概算料金・到着時刻つきで、降車後は徒歩・シェアモビリティ・タクシーです。店を出るケツを過ぎた主役・保険候補は通常表示から外して画面一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）へ移します。全部時間切れになったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、駅までの徒歩を引いた出発目安も併記）と、待ちカード（休む／時間を潰す／進む）＋タクシー直帰・シェアモビリティ直帰へ切り替わります。登録ルートは主役ではなく、「他の登録ルートを見る」折りたたみの中に参考表示として残します。開き直しても同じ夜・同じ出発地と帰る場所なら再検索せず、出発地や帰る場所を変えたときと「現在地を更新」で再検索します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は直接入力するか、登録・設定画面での登録を促します。帰る場所の初期選択は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所は保存から48時間以内ならそちらを優先します。</li>
+        <li><b>飲み会モード</b>：現在地基準で判定します。最上部にスクロール不要で常時見える固定バーで、今の設定を<b>「出発地：現在地（◯:◯◯取得）／帰る場所：自宅」</b>のように表示します（出発地が登録場所・直打ちの場合はその名前／入力内容を表示）。現在地のときは<b>「場所を変えたら『現在地を更新』を押してください」</b>の一言と<b>「現在地を更新」ボタン</b>も固定バーに置き、押すとGPSを再取得して再検索します（右下のページ更新ボタンとは別物です。開きっぱなしで現在地を追跡はしません）。その下に<b>出発地（デフォルトはGPSの現在地。プルダウンで登録済みの出発地を選ぶか、直接入力ではしご先などに差し替えできます）</b>と<b>帰る場所（プルダウンで登録済みの場所を選ぶか直接入力。切り替えると再検索します）</b>のプルダウンを置きます。場所の登録・名前編集・削除は右上の歯車マークの登録・設定画面で行います（帰宅候補タブでも同じプルダウン方式です）。主役は<b>正規終電</b>で、出発地から帰る場所までラストワンマイルなしで最寄り駅まで帰れるルートの中で一番遅い終電です（乗り換え経路が複数あれば全部の中で一番遅いものを採用し、「Bar Next→徒歩→渋谷→半蔵門線→永田町→有楽町線→豊洲へ帰る場合の終電」のように、出発地（登録名・住所表記。現在地のときだけ「現在地」）から1行で経路を示します）。大きなカウントダウンは、終電発車から出発駅までの徒歩と乗車バッファ3分を引いた<b>店を出るケツ</b>基準で、残り1時間以上は◯時間◯分、1時間を切ると◯分◯秒で秒まで刻みます。時刻はTransit API照会で取得し、作りません（照会は1検索合計16回まで）。下部は<b>保険候補を最大3件</b>で、正規終電より遅く店を出られて、降車駅・バス停から帰る場所までの道路距離が出発地からより近づく候補だけを出します（正規終電より早く店を出なければならない候補は出しません）。保険候補は1行表現・ケツ・店を出るケツ・概算料金・到着時刻つきで、降車後は徒歩・シェアモビリティ・タクシーです。店を出るケツを過ぎた主役・保険候補は通常表示から外して画面一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）へ移します。全部時間切れになったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、駅までの徒歩を引いた出発目安も併記）と、待ちカード（休む／時間を潰す／進む）＋タクシー直帰・シェアモビリティ直帰へ切り替わります。登録ルートは主役ではなく、「他の登録ルートを見る」折りたたみの中に参考表示として残します。開き直しても同じ夜・同じ出発地と帰る場所なら再検索せず、出発地や帰る場所を変えたときと「現在地を更新」で再検索します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は直接入力するか、登録・設定画面での登録を促します。帰る場所の初期選択は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所は保存から48時間以内ならそちらを優先します。</li>
         <li><b>候補の表示</b>：候補カードは見出しに「Bar Next→徒歩→渋谷駅→山手線→東京駅→タクシーで帰る場合」「新宿1-3-8→シェアモビリティ→西武新宿駅→電車→豊洲駅→徒歩で帰る場合」「出発地→徒歩→◯◯バス停→バス→◯◯バス停→徒歩で帰る場合」のような、出発地（登録名・住所表記。現在地のときだけ「現在地」）から始まる<b>1行表現</b>を出し、その下に<b>ケツ（その候補に乗る場合に出発地を出られる最終時刻。深夜は24時表記）と「あと◯分◯秒で出れば間に合う」</b>、出発目安（ケツの3分前・乗車バッファ3分込み）を常時表示します（通常検索の降車駅候補は次の電車が基準なので「この便のケツ」、代替乗車駅・組合せは終電基準、バスは終バスが分かれば終バス基準と明示します。電車時刻が確認できない候補はケツを作らず、その旨を表示します）。あわせて路線・判定（間に合う／時間切れです／バスで間に合う）・合計時間と料金の目安を常時表示し、徒歩／シェアモビリティ／タクシーの内訳やポート名などの詳細は「詳細を見る」で開閉します。上位3件（最安／最速／バランス、代替乗車駅は成立候補の上位3件）は詳細を開いた状態で出し、それ以外の候補は件数と駅名を見出しに出した閉じたアコーディオンにまとめます。店を出るケツ／その夜の便を過ぎた候補（代替乗車駅・バス・降車駅）は通常表示から外し、候補一覧一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）に分けます。開くと各候補に「時間切れです」と表示されます。開閉した状態は、照会の途中表示などで再描画されてもリセットされません（新しい検索では初期状態に戻ります）。</li>
-        <li><b>待ちカード</b>：終電・終バスが代替乗車駅も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（路線数の多い近隣の主要駅までタクシー・シェアサイクルで移動して待つ。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は終電DB／Google照会で分かる場合だけ出し（分からないときは時刻を作りません）、施設検索に失敗したときは理由と検索リンクを出します。施設検索はOpenStreetMapを使うため、Google照会の上限16回には数えません。</li>
+        <li><b>待ちカード</b>：終電・終バスが代替乗車駅も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（路線数の多い近隣の主要駅までタクシー・シェアサイクルで移動して待つ。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は終電DB／経路照会で分かる場合だけ出し（分からないときは時刻を作りません）、施設検索に失敗したときは理由と検索リンクを出します。施設検索はOpenStreetMapを使うため、経路照会の上限16回には数えません。</li>
         <li><b>カレンダー連携</b>：.icsファイル／ICSテキストをこの端末内で解析し、今日18時以降に終わる予定がある日にバナーを出します。予定は端末内だけに保存され、Googleカレンダーとの自動同期はWeb版には入っていません。</li>
       </ul>
       <p>深夜の移動は無理のない範囲で。終電を逃したら、全区間タクシーや始発待ちも立派な選択肢です。</p>
@@ -2361,7 +2371,7 @@ var BUS_VEHICLE_TYPES={BUS:true,INTERCITY_BUS:true,TROLLEYBUS:true};
 function transitVehicleType(td){
   var line=(td&&td.transitLine)||{};
   var vehicle=line.vehicle||{};
-  return String(vehicle.type||line.vehicleType||"").toUpperCase();
+  return String(vehicle.vehicleType||vehicle.type||line.vehicleType||"").toUpperCase();
 }
 function transitModeLabel(vehicleType){
   if(BUS_VEHICLE_TYPES[vehicleType]) return "バス";
@@ -2475,74 +2485,319 @@ function parseTransitRoute(route){
     trailingWalkMinutes:Math.round(trailingWalkMs/60000)
   };
 }
-/* 汎用照会: opts は {departureTime:Date} か {arrivalTime:Date}。
-   opts.trainOnly のときは電車系モードだけを指定する。終電の照会で
-   これが無いと、昼間〜夕方は代替経路が全部バス含み（深夜バス含む）に
-   なり、バス含みを捨てる側の判定で「その夜の終電が見つからない」に
-   なってしまう。
-   注意: モード指定は "RAIL" 単独にしない。地下鉄だけの区間
-   （例: 新宿御苑前→豊洲は丸ノ内線＋有楽町線）で経路が1件も返らず、
-   エラーにもならないため、そのまま「終電が見つからない」になる。
-   地下鉄・JR・私鉄・ライトレールを明示して全部拾う。
-   それでも電車系の経路が1件も返らなければ、指定なしで1回だけ
-   照会し直す（バス含みは呼び出し側で捨てる）。
-   返り値は parseTransitRoute 済み経路の配列（発車順）。
-   経路なしは []、失敗は例外。 */
+/* ================================================================
+   経路照会の本体は Transit API（api.transit.ls8h.com・非公式・無償）。
+   【原因】Google Routes API の公共交通（transit）は日本が対象外
+   （Google公式FAQ: Google Transit パートナーのうち日本とインド鉄道
+   を除く）。そのため新宿御苑前→豊洲のような区間でも、モード指定や
+   到着/出発指定を変えても電車経路が1件も返らず、エラーにもならない
+   まま「その夜の終電が見つかりませんでした」になっていた。
+   Google照会は診断用に1検索1回だけ残し、実際の応答（ステータス・
+   経路数・各経路の手段）を終電チェックの診断表示に出す。
+   時刻・運賃は Transit API の返答だけを使い、作らない。
+   ================================================================ */
+var transitDiagLog=[];
+function diagPush(entry){
+  transitDiagLog.push(entry);
+  if(transitDiagLog.length>60) transitDiagLog.splice(0,transitDiagLog.length-60);
+}
+function diagCoordLabel(o,d){
+  function f(v){ return (Math.round(Number(v)*100)/100).toFixed(2); }
+  return "("+f(o.lat)+","+f(o.lon)+")→("+f(d.lat)+","+f(d.lon)+")";
+}
+function diagRequestLabel(origin,destination,opts){
+  var when=(opts&&opts.arrivalTime)?opts.arrivalTime
+    :((opts&&opts.departureTime)||new Date());
+  var kind=(opts&&opts.arrivalTime)?"到着指定":"出発指定";
+  return kind+" "+(when.getMonth()+1)+"/"+when.getDate()+" "+
+    fmtTime(when)+((opts&&opts.trainOnly)?"・電車のみ":"")+" "+
+    diagCoordLabel(origin,destination);
+}
+function diagModesOfParsed(routes){
+  return (routes||[]).map(function(r,i){
+    var parts=(r.segments||[]).map(function(sg){
+      return sg.kind==="transit"
+        ? sg.modeLabel+(sg.lineName?"("+sg.lineName+")":"")
+        : "徒歩";
+    });
+    return "経路"+(i+1)+": "+(parts.join("→")||"区間なし")+
+      (r.departureTime?" "+fmtTime(r.departureTime)+"発":"");
+  });
+}
+/* 診断表示（終電チェックパネル内・デフォルト閉じ）。
+   Googleの実際の応答と、実際に使ったTransit APIの応答を並べる。 */
+function transitDiagHtml(){
+  if(!transitDiagLog.length) return "";
+  var google=transitDiagLog.filter(function(e){ return e.source==="google"; });
+  var transit=transitDiagLog.filter(function(e){ return e.source!=="google"; });
+  function entryHtml(e){
+    var head="<b>"+esc(e.sourceLabel)+"</b> "+esc(e.request)+"<br>"+
+      "ステータス: "+esc(e.status)+
+      "／経路数: "+(e.routeCount===null||e.routeCount===undefined
+        ?"—":e.routeCount+"件")+
+      (e.parsedCount!==null&&e.parsedCount!==undefined
+        ?"（電車・バス区間あり "+e.parsedCount+"件）":"");
+    var modes=(e.modes&&e.modes.length)
+      ? "<br>"+e.modes.map(esc).join("<br>") : "";
+    var err=e.error?"<br>エラー: "+esc(e.error):"";
+    return "<li>"+head+modes+err+"</li>";
+  }
+  var googleHtml=google.length
+    ? "<ul>"+google.map(entryHtml).join("")+"</ul>"
+    : "<p>Google診断照会はまだ完了していません…</p>";
+  var transitHtml=transit.length
+    ? "<ul>"+transit.map(entryHtml).join("")+"</ul>"
+    : "<p>Transit API照会はまだありません。</p>";
+  return '<details class="lt-diag"><summary>診断：Google／Transit API照会の応答（'+
+    transitDiagLog.length+'件）</summary><div class="lt-diag-body">'+
+    "<p><b>Googleで終電が出なかった原因</b>：Google Routes APIの公共交通は日本が対象外のため、電車経路が返りません（下のGoogle診断照会の経路数・手段で確認できます）。"+
+    "そのため電車・バスの時刻・運賃は、非公式のTransit API（GTFS／ODPT等の公開データに基づく経路探索・正確性は無保証）の照会結果を使っています。重要な判断では各事業者の公式情報を確認してください。</p>"+
+    "<p><b>Google診断照会（1検索1回・終電判定には使いません）</b></p>"+googleHtml+
+    "<p><b>Transit API照会（実際の判定に使用）</b></p>"+transitHtml+
+    "</div></details>";
+}
 var TRAIN_TRANSIT_MODES=["SUBWAY","TRAIN","LIGHT_RAIL","RAIL"];
-function queryGoogleTransitRoutes(origin, destination, opts){
-  return loadGoogleRoutes().then(function(lib){
-    if(!lib || !lib.Route) throw new Error("routes ライブラリなし");
-    var baseRequest={
+/* Google診断プローブ: 旧来の照会（深夜2:30到着指定・電車系モード指定）を
+   1回だけ実行し、応答をそのまま診断ログへ残す。判定には使わない。 */
+function probeGoogleTransit(origin,destination,cutoff){
+  var request=diagRequestLabel(origin,destination,
+    {arrivalTime:cutoff,trainOnly:true});
+  if(!GOOGLE_MAPS_API_KEY){
+    diagPush({source:"google",sourceLabel:"Google Routes API",
+      request:request,status:"キー未設定のため未照会",
+      routeCount:null,parsedCount:null,modes:[],error:null});
+    return Promise.resolve();
+  }
+  var done=false;
+  var timer=new Promise(function(resolve){
+    setTimeout(function(){
+      if(!done){
+        done=true;
+        diagPush({source:"google",sourceLabel:"Google Routes API",
+          request:request,status:"タイムアウト（15秒）",
+          routeCount:null,parsedCount:null,modes:[],error:null});
+      }
+      resolve();
+    },15000);
+  });
+  var work=loadGoogleRoutes().then(function(lib){
+    if(!lib||!lib.Route) throw new Error("routes ライブラリなし");
+    return lib.Route.computeRoutes({
       origin:{lat:origin.lat,lng:origin.lon},
       destination:{lat:destination.lat,lng:destination.lon},
       travelMode:"TRANSIT",
       computeAlternativeRoutes:true,
       language:"ja",
-      region:"jp"
-    };
-    if(opts && opts.arrivalTime) baseRequest.arrivalTime=opts.arrivalTime;
-    else baseRequest.departureTime=(opts && opts.departureTime) || new Date();
-    var attempt=function(fields,useTrainOnly){
-      var req=Object.assign({},baseRequest,{fields:fields});
-      if(useTrainOnly){
-        req.transitPreference={
-          allowedTransitModes:TRAIN_TRANSIT_MODES.slice()};
-      }
-      return lib.Route.computeRoutes(req).then(function(res){
-        var routes=(res&&res.routes)||[];
-        var parsed=routes.map(parseTransitRoute).filter(function(r){
-          return r && r.departureTime && r.arrivalTime; });
-        parsed.sort(function(a,b){
-          return a.departureTime-b.departureTime; });
+      region:"jp",
+      arrivalTime:cutoff,
+      transitPreference:{allowedTransitModes:TRAIN_TRANSIT_MODES.slice()},
+      fields:["durationMillis","distanceMeters","legs","travelAdvisory"]
+    });
+  }).then(function(res){
+    if(done) return;
+    done=true;
+    var raw=(res&&res.routes)||[];
+    var parsed=raw.map(parseTransitRoute).filter(Boolean);
+    var modes=raw.map(function(route,i){
+      var steps=[];
+      (route.legs||[]).forEach(function(leg){
+        (leg.steps||[]).forEach(function(st){ steps.push(st); }); });
+      var parts=steps.map(function(st){
+        if(!st.transitDetails) return "徒歩";
+        var td=st.transitDetails;
+        var vt=transitVehicleType(td);
+        var line=td.transitLine||{};
+        return transitModeLabel(vt)+
+          ((line.shortName||line.name)?"("+(line.shortName||line.name)+")":"")+
+          (vt?"["+vt+"]":"");
+      });
+      return "経路"+(i+1)+": "+(parts.join("→")||"区間なし");
+    });
+    diagPush({source:"google",sourceLabel:"Google Routes API",
+      request:request,status:"OK（応答あり）",
+      routeCount:raw.length,parsedCount:parsed.length,
+      modes:modes,error:null});
+  }).catch(function(err){
+    if(done) return;
+    done=true;
+    var code=err&&(err.code||err.status)?String(err.code||err.status):"";
+    var msg=err&&err.message?String(err.message):String(err||"");
+    diagPush({source:"google",sourceLabel:"Google Routes API",
+      request:request,status:"エラー",routeCount:null,parsedCount:null,
+      modes:[],error:(code?code+" ":"")+msg.slice(0,300)});
+  });
+  return Promise.race([work,timer]);
+}
+/* Transit API の date/time は Asia/Tokyo 基準。端末のTZによらず
+   JSTで組み立て、返答の秒数（営業日0時起点・24時超/負もあり）を
+   JSTの絶対時刻へ戻す。 */
+function jstDateTimeParts(date){
+  var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",
+    year:"numeric",month:"2-digit",day:"2-digit",
+    hour:"2-digit",minute:"2-digit",hourCycle:"h23"})
+    .formatToParts(date);
+  var m={};
+  parts.forEach(function(p){ m[p.type]=p.value; });
+  return {date:m.year+m.month+m.day,time:m.hour+":"+m.minute,
+    y:Number(m.year),mo:Number(m.month),d:Number(m.day)};
+}
+function transitSecsToDate(serviceDate,secs){
+  var y=Number(serviceDate.slice(0,4)),mo=Number(serviceDate.slice(4,6)),
+    d=Number(serviceDate.slice(6,8));
+  var midnightJstUtc=Date.UTC(y,mo-1,d)-9*3600*1000;
+  return new Date(midnightJstUtc+Number(secs)*1000);
+}
+function transitApiModeLabel(mode){
+  if(mode==="bus") return "バス";
+  if(mode==="tram") return "路面電車";
+  if(mode==="ferry") return "船";
+  if(mode==="air") return "飛行機";
+  return "電車";
+}
+/* Transit API journey -> 既存の経路形式（parseTransitRouteと同じ形）。
+   公共交通区間が無い徒歩だけの経路は null（候補に混ぜない）。 */
+function parseTransitApiJourney(journey,serviceDate){
+  if(!journey||!journey.legs) return null;
+  var segments=journey.legs.map(function(leg){
+    var dep=transitSecsToDate(serviceDate,leg.departureSecs);
+    var arr=transitSecsToDate(serviceDate,leg.arrivalSecs);
+    if(leg.kind!=="transit"){
+      return {kind:"walk",modeLabel:"徒歩",
+        minutes:Math.max(0,Math.round((arr-dep)/60000)),
+        durationMs:Math.max(0,arr-dep),distanceMeters:null,
+        departureStop:leg.from?leg.from.name:null,
+        arrivalStop:leg.to?leg.to.name:null,
+        departureTime:dep,arrivalTime:arr};
+    }
+    var mode=String(leg.mode||"rail").toLowerCase();
+    return {kind:"transit",vehicleType:mode.toUpperCase(),
+      isBus:mode==="bus",modeLabel:transitApiModeLabel(mode),
+      lineName:leg.routeName||"",headsign:leg.headsign||null,
+      departureStop:leg.from?leg.from.name:null,
+      arrivalStop:leg.to?leg.to.name:null,
+      departureLatLon:null,arrivalLatLon:null,
+      departureTime:dep,arrivalTime:arr,stopCount:null};
+  });
+  var transitSegments=segments.filter(function(sg){
+    return sg.kind==="transit"; });
+  if(!transitSegments.length) return null;
+  var firstSeg=transitSegments[0];
+  var lastSeg=transitSegments[transitSegments.length-1];
+  var leadingWalkMs=(Number(journey.accessWalkSecs)||0)*1000;
+  var trailingWalkMs=(Number(journey.egressWalkSecs)||0)*1000;
+  var seenTransit=false, lastTransitIdx=-1;
+  segments.forEach(function(sg,i){
+    if(sg.kind==="transit"){ seenTransit=true; lastTransitIdx=i; }
+    else if(!seenTransit) leadingWalkMs+=sg.durationMs||0;
+    else if(i>lastTransitIdx) trailingWalkMs+=0; /* 後段で加算 */
+  });
+  segments.forEach(function(sg,i){
+    if(sg.kind!=="transit"&&i>lastTransitIdx){
+      trailingWalkMs+=sg.durationMs||0;
+    }
+  });
+  var fareYen=null;
+  if(journey.fare&&journey.fare.currency==="JPY"){
+    fareYen=(journey.fare.ic!==undefined&&journey.fare.ic!==null)
+      ? Number(journey.fare.ic) : Number(journey.fare.ticket);
+    if(!isFinite(fareYen)) fareYen=null;
+  }
+  return {
+    departureTime:firstSeg.departureTime,
+    arrivalTime:lastSeg.arrivalTime,
+    departureStop:firstSeg.departureStop,
+    arrivalStop:lastSeg.arrivalStop,
+    headsign:firstSeg.headsign,
+    lines:transitSegments.map(function(sg){ return sg.lineName; })
+      .filter(Boolean),
+    transfers:Math.max(0,transitSegments.length-1),
+    fareYen:fareYen,
+    segments:segments,
+    transitSegments:transitSegments,
+    hasBus:transitSegments.some(function(sg){ return sg.isBus; }),
+    busLegs:transitSegments.filter(function(sg){ return sg.isBus; }),
+    firstTransit:firstSeg,
+    lastTransit:lastSeg,
+    startTime:new Date(firstSeg.departureTime.getTime()-leadingWalkMs),
+    endTime:new Date(lastSeg.arrivalTime.getTime()+trailingWalkMs),
+    leadingWalkMinutes:Math.round(leadingWalkMs/60000),
+    trailingWalkMinutes:Math.round(trailingWalkMs/60000)
+  };
+}
+/* 汎用照会: opts は {departureTime:Date} か {arrivalTime:Date}。
+   opts.trainOnly のときは allowModes=rail で電車だけに絞る
+   （バス含み経路に埋もれて終電を捨てないため）。
+   返り値は既存形式の経路配列（発車順）。経路なしは []、失敗は例外。
+   応答は診断ログへ残す。 */
+function queryTransitApiRoutes(origin,destination,opts){
+  var when=(opts&&opts.arrivalTime)?opts.arrivalTime
+    :((opts&&opts.departureTime)||new Date());
+  var type=(opts&&opts.arrivalTime)?"arrival":"departure";
+  var parts=jstDateTimeParts(when);
+  var params=new URLSearchParams({
+    from:"geo:"+origin.lat+","+origin.lon,
+    to:"geo:"+destination.lat+","+destination.lon,
+    type:type,date:parts.date,time:parts.time,numItineraries:"6"
+  });
+  if(opts&&opts.trainOnly) params.set("allowModes","rail");
+  var request=diagRequestLabel(origin,destination,opts);
+  function attempt(isRetry){
+    var controller=(typeof AbortController!=="undefined")
+      ? new AbortController() : null;
+    var timer=controller?setTimeout(function(){ controller.abort(); },20000):null;
+    return fetch("https://api.transit.ls8h.com/api/v1/plan?"+params.toString(),
+      controller?{signal:controller.signal}:undefined)
+    .then(function(res){
+      if(timer) clearTimeout(timer);
+      return res.json().catch(function(){ return null; })
+      .then(function(data){
+        if(!res.ok||!data){
+          diagPush({source:"transit",sourceLabel:"Transit API",
+            request:request,status:"HTTP "+res.status,
+            routeCount:null,parsedCount:null,modes:[],
+            error:data&&data.error?String(data.error).slice(0,300):null});
+          throw new Error("Transit API HTTP "+res.status);
+        }
+        var journeys=data.journeys||[];
+        var parsed=journeys.map(function(j){
+          return parseTransitApiJourney(j,data.date||parts.date);
+        }).filter(function(r){ return r&&r.departureTime&&r.arrivalTime; });
+        parsed.sort(function(a,b){ return a.departureTime-b.departureTime; });
+        diagPush({source:"transit",sourceLabel:"Transit API",
+          request:request,status:"HTTP "+res.status+" OK"+(isRetry?"（再試行）":""),
+          routeCount:journeys.length,parsedCount:parsed.length,
+          modes:diagModesOfParsed(parsed),error:null});
         return parsed;
       });
-    };
-    var fullFields=["durationMillis","distanceMeters","legs","travelAdvisory"];
-    var minFields=["durationMillis","distanceMeters","legs"];
-    var trainOnly=!!(opts && opts.trainOnly);
-    return attempt(fullFields,trainOnly)
-      .then(function(parsed){
-        var hasTrain=parsed.some(function(r){ return !r.hasBus; });
-        if(!trainOnly||hasTrain) return parsed;
-        /* 電車系指定で電車が返らなかった（空応答・バス含みだけ）。
-           指定なしで照会し直して、地下鉄経路を取りこぼさない */
-        return attempt(fullFields,false)
-          .then(function(retry){
-            return retry.length?retry:parsed;
-          },function(){ return parsed; });
-      },function(){
-        /* 電車系指定が通らない環境でも、指定なしで照会自体は続ける */
-        return attempt(fullFields,false)
-          .catch(function(){ return attempt(minFields,false); });
-      });
-  });
+    }).catch(function(err){
+      if(timer) clearTimeout(timer);
+      var isHttp=err&&/^Transit API HTTP/.test(String(err.message||""));
+      /* 通信エラーだけ1回だけ再試行する（診断には最終結果だけ残す） */
+      if(!isHttp&&!isRetry){
+        return new Promise(function(resolve){ setTimeout(resolve,600); })
+          .then(function(){ return attempt(true); });
+      }
+      if(!isHttp){
+        diagPush({source:"transit",sourceLabel:"Transit API",
+          request:request,status:"エラー",routeCount:null,parsedCount:null,
+          modes:[],error:String(err&&(err.message||err.name)||err).slice(0,300)});
+      }
+      throw err;
+    });
+  }
+  return attempt(false);
+}
+/* 旧名のまま呼ぶ箇所が多いため、本体はTransit API・名前は互換維持 */
+function queryGoogleTransitRoutes(origin,destination,opts){
+  return queryTransitApiRoutes(origin,destination,opts);
 }
 function queryGoogleTransit(origin, candidate, departureDate, queryFn){
   var q=queryFn||queryGoogleTransitRoutes;
   return q(origin,candidate,{departureTime:departureDate,trainOnly:true})
   .then(function(allParsed){
     /* バス含み経路は電車候補に混ぜない（バス活用候補として別に出す） */
-    var parsed=(allParsed||[]).filter(function(r){ return !r.hasBus; });
+    var parsed=(allParsed||[]).filter(function(r){
+      return !r.hasBus&&routeMaxTransferGapMinutes(r)<=75; });
     if(!parsed.length) return {status:"noroute"};
     var primary=parsed[0];
     var next=null;
@@ -2579,12 +2834,31 @@ function serviceNightCutoff(base){
   if(base.getHours()>=4) d.setDate(d.getDate()+1);
   return d;
 }
+/* 乗り換え待ちの最大値（分）。Transit APIは「乗り換え駅で始発まで
+   待つ」経路も返すため、待ちが長い経路はその夜に帰れる便として
+   扱わない（例: 0:26発→乗り換え駅で4時間待ち→5:12着）。 */
+function routeMaxTransferGapMinutes(route){
+  var segs=(route&&route.transitSegments)||[];
+  var max=0;
+  for(var i=1;i<segs.length;i++){
+    if(segs[i-1].arrivalTime&&segs[i].departureTime){
+      var gap=(segs[i].departureTime-segs[i-1].arrivalTime)/60000;
+      if(gap>max) max=gap;
+    }
+  }
+  return max;
+}
 function isNightTrain(route, cutoff){
   /* 締切までに発車し、締切の12時間前より後の便＝その夜の便。
-     締切より後に発車する便は始発側として扱う。 */
+     締切より後に発車する便は始発側として扱う。
+     到着が締切+90分を超える便と、乗り換え待ち75分超の便は
+     「始発まで待つ経路」なので終電として扱わない。 */
   return route && route.departureTime &&
     route.departureTime.getTime()<=cutoff.getTime() &&
-    route.departureTime.getTime()>cutoff.getTime()-12*3600*1000;
+    route.departureTime.getTime()>cutoff.getTime()-12*3600*1000 &&
+    (!route.arrivalTime||
+     route.arrivalTime.getTime()<=cutoff.getTime()+90*60000) &&
+    routeMaxTransferGapMinutes(route)<=75;
 }
 function latestNightTrain(routes, cutoff){
   var night=(routes||[]).filter(function(r){ return isNightTrain(r,cutoff); });
@@ -2594,7 +2868,8 @@ function latestNightTrain(routes, cutoff){
 }
 function earliestAfter(routes, when){
   var after=(routes||[]).filter(function(r){
-    return r.departureTime && r.departureTime.getTime()>=when.getTime()-60000; });
+    return r.departureTime && r.departureTime.getTime()>=when.getTime()-60000 &&
+      routeMaxTransferGapMinutes(r)<=75; });
   if(!after.length) return null;
   after.sort(function(a,b){ return a.departureTime-b.departureTime; });
   return after[0];
@@ -3016,6 +3291,9 @@ function classifyBusRoute(route,dep){
   }
   if(busDep&&busDep.getTime()>busNightEnd(dep).getTime()){
     return {state:"out",reason:"firstbus"};
+  }
+  if(routeMaxTransferGapMinutes(route)>75){
+    return {state:"out",reason:"overnight-wait"};
   }
   return {state:"viable",reason:null};
 }
@@ -4368,6 +4646,12 @@ function enrichBusCandidates(result,destination,dep){
 function maybeGoogleAll(result,origin,destination,dep){
   if(!GOOGLE_MAPS_API_KEY) return Promise.resolve();
   var cutoff=serviceNightCutoff(dep);
+  /* 診断ログは検索ごとにリセット。Google診断プローブは判定を止めずに
+     並行実行し、終わったら診断表示だけ更新する */
+  transitDiagLog.length=0;
+  probeGoogleTransit(origin,destination,cutoff).then(function(){
+    if(state.result===result) renderResults(false);
+  });
   var googleCap=result.googleCap||GOOGLE_QUERY_CAP;
   var countingQuery=function(o,d,opts){
     if(result.googleQueriesUsed>=googleCap){
@@ -4875,6 +5159,11 @@ function closestOutAlt(result){
     return (a.feasibility.shortMin||999)-(b.feasibility.shortMin||999); })[0];
 }
 function lastTrainHtml(result){
+  var html=lastTrainHtmlBody(result);
+  if(!html) return html;
+  return html.replace(/<\/section>$/,transitDiagHtml()+"</section>");
+}
+function lastTrainHtmlBody(result){
   var nearest=result.nearest;
   if(!nearest||!nearest.originStation||!nearest.destStation) return "";
   var oSt=nearest.originStation, dSt=nearest.destStation;
@@ -4906,7 +5195,7 @@ function lastTrainHtml(result){
 
   if(panel==="pending"){
     return '<section class="lasttrain" aria-label="終電チェック">'+head+
-      '<p class="lt-sub">その夜の終電と、代替乗車駅で間に合うかをGoogleで照会しています…</p></section>';
+      '<p class="lt-sub">その夜の終電と、代替乗車駅で間に合うかを照会しています…</p></section>';
   }
   if(panel==="keyless"){
     return '<section class="lasttrain" aria-label="終電チェック">'+head+
@@ -4992,7 +5281,7 @@ function lastTrainHtml(result){
   if(panel==="error"||panel==="noroute"||!train){
     var msg=panel==="error"
       ? "終電の照会に失敗しました。Googleマップで確認してください。"
-      : "その夜の終電が見つかりませんでした（電車不要の距離か、終電が早い区間かもしれません）。代替乗車駅でも間に合う電車は見つかりませんでした。";
+      : "その夜の終電が見つかりませんでした（電車不要の距離か、終電が早い区間かもしれません）。代替乗車駅でも間に合う電車は見つかりませんでした。下の診断で照会の応答を確認できます。";
     var firstLine="";
     if(lt.firstTrain){
       firstLine='<p class="lt-detail">次の電車は '+fmtTime(lt.firstTrain.departureTime)+
@@ -6069,11 +6358,11 @@ var resolved=[resolvedLine(result.origin,"出発地"),resolvedLine(result.destin
 if(resolved) html+='<p class="resolved-line">'+resolved+"</p>";
 html+='<p class="resolved-line" id="transitStatus">'+
 (result.googleChecked
-? "電車の時刻・運賃はGoogleの照会結果です（"+result.googleQueriesUsed+
-  "回照会・上限16回）。合計到着・合計金額で比べています。"
+? "電車の時刻・運賃はTransit API（非公式）の照会結果です（"+result.googleQueriesUsed+
+  "回照会・上限16回）。合計到着・合計金額で比べています。Google照会の応答は終電チェックの診断で確認できます。"
 : (result.altStatus==="pending"
-  ? "電車の時刻をGoogleで照会しています…"
-  : "終電の判定はGoogle接続後に出します。今は最寄駅ペア・代替乗車駅・降車駅候補と、各区間の概算（駅まで／ラスト区間基準）を比べています。"))+
+  ? "電車の時刻を照会しています…"
+  : "終電の判定は照会後に出します。今は最寄駅ペア・代替乗車駅・降車駅候補と、各区間の概算（駅まで／ラスト区間基準）を比べています。"))+
 "</p>";
 /* 終電・終バスが全部アウトのときと始発待ち時間帯は、候補より先に
    待ちカード（休む／時間を潰す／進む）を結果の上部へ出す */
@@ -6412,12 +6701,12 @@ placeKey(homeFav,state.favorites.indexOf(homeFav)),true);
 }
 var googleMode=!!GOOGLE_MAPS_API_KEY;
 $("modeNote").textContent=googleMode
-? "結果の先頭でその夜の終電を判定し（過ぎていても表示）、最寄駅が無理でもタクシーで別の駅へ行けば間に合うか、終バスが残っているかまでGoogleで照会します（1検索16回まで）。"
+? "結果の先頭でその夜の終電を判定し（過ぎていても表示）、最寄駅が無理でもタクシーで別の駅へ行けば間に合うか、終バスが残っているかまで照会します（1検索16回まで）。"
 : "試作モードのため、終電の時刻判定はGoogleマップで確認します。ここでは最寄駅ペア、タクシーで別の駅へ行く代替乗車駅、降車駅の候補と、各区間の徒歩・シェアモビリティ・タクシー概算を比べます。";
 if(googleMode){
 $("explainTrain").textContent=
-"Google（Maps JavaScript API）でその夜の終電（深夜2:30到着指定が主手段）を出し、駅までの徒歩と3分の余裕から判定します。最寄駅がアウトでも、代替乗車駅までタクシー等で行って終電に間に合えば黄色の救済表示、代替でも無理でも終バスが残っていれば「電車はアウト、でもバスなら間に合う」救済表示、全部アウトのときだけ赤いアラートになります。バス候補は電車より有利な場合だけ出します。照会は1検索合計16回までです。";
-$("creditGoogle").textContent="／電車・バス経路 Google Maps Platform";
+"Transit API（非公式・GTFS／ODPT等の公開データに基づく経路探索）でその夜の終電（深夜2:30到着指定が主手段）を出し、駅までの徒歩と3分の余裕から判定します。Google Routes APIの公共交通は日本が対象外で電車経路が返らないため、Google照会は診断用に1回だけ行い、応答を終電チェックの診断表示に出します。最寄駅がアウトでも、代替乗車駅までタクシー等で行って終電に間に合えば黄色の救済表示、代替でも無理でも終バスが残っていれば「電車はアウト、でもバスなら間に合う」救済表示、全部アウトのときだけ赤いアラートになります。バス候補は電車より有利な場合だけ出します。照会は1検索合計16回までです。";
+$("creditGoogle").textContent="／電車・バス経路 Transit API（非公式・無保証）";
 }
 document.querySelectorAll("#offsetChips .chip").forEach(function(btn){
 btn.addEventListener("click",function(){
@@ -8350,7 +8639,7 @@ function autoRouteSignature(legs,manifest){
 /* Googleの代替経路（複数）から候補を最大4件作る。同一構成は除く */
 function buildAutoCandidates(routes,stations,manifest,origin,dest){
   if(!routes||!routes.length){
-    return {candidates:[],error:"Google経路検索で電車の経路が"+
+    return {candidates:[],error:"経路検索で電車の経路が"+
       "見つかりませんでした（深夜でも作れるよう、昼間の時刻で"+
       "照会しています）。駅名・駅の組合せを確認するか、下の"+
       "「詳細を手動で編集」から登録してください。"};
@@ -8365,7 +8654,7 @@ function buildAutoCandidates(routes,stations,manifest,origin,dest){
   });
   out=out.slice(0,4);
   if(!out.length){
-    return {candidates:[],error:"Google経路検索の結果から区間を"+
+    return {candidates:[],error:"経路検索の結果から区間を"+
       "取り出せませんでした（バスのみの経路や、駅情報が不足している"+
       "可能性があります）。下の「詳細を手動で編集」から登録してください。"};
   }
@@ -8390,19 +8679,19 @@ function autoRouteErrorMessage(err){
       "下の「詳細を手動で編集」から登録してください。";
   }
   if(/ZERO_RESULTS|NOT_FOUND/i.test(text)){
-    return "Google経路検索で電車の経路が見つかりませんでした"+
+    return "経路検索で電車の経路が見つかりませんでした"+
       "（昼間の時刻で照会しています）。駅名・駅の組合せを確認するか、"+
       "下の「詳細を手動で編集」から登録してください。";
   }
   if(/PERMISSION|REQUEST_DENIED|API key|referer|quota|OVER_QUERY/i
       .test(text)){
-    return "Google経路検索がキー・制限のエラーで使えませんでした"+
+    return "経路検索がエラーで使えませんでした"+
       (msg?"（理由: "+msg.slice(0,160)+"）":"")+
-      "。Googleキーの制限・上限を確認するか、下の"+
+      "。通信環境を確認するか、下の"+
       "「詳細を手動で編集」から登録してください。";
   }
   var reason=msg?"（理由: "+msg.slice(0,160)+"）":"";
-  return "Google経路検索に失敗しました"+reason+"。通信環境を確認して"+
+  return "経路検索に失敗しました"+reason+"。通信環境を確認して"+
     "もう一度試すか、下の「詳細を手動で編集」から登録してください。";
 }
 /* ==COUNTDOWN-LOGIC-END== */
@@ -10178,23 +10467,29 @@ function bindCdRouteForm(box){
    照会時刻は経路構造を取るため昼間12:00に固定する
    （深夜に現在時刻で照会すると経路が返らないため）。 */
 function queryGoogleAutoRoutes(origin,dest){
-  if(!GOOGLE_MAPS_API_KEY){
-    return Promise.reject(new Error("Google接続が未設定です"));
-  }
-  return loadGoogleRoutes().then(function(lib){
-    if(!lib||!lib.Route) throw new Error("routes ライブラリなし");
-    return lib.Route.computeRoutes({
-      origin:{lat:origin.lat,lng:origin.lon},
-      destination:{lat:dest.lat,lng:dest.lon},
-      travelMode:"TRANSIT",
-      computeAlternativeRoutes:true,
-      language:"ja",
-      region:"jp",
-      departureTime:autoRouteQueryTime(new Date()),
-      fields:["durationMillis","distanceMeters","legs"]
+  /* Google Routes APIの公共交通は日本対象外のため、Transit APIで照会し、
+     区間抽出（extractAutoRouteCandidate）が読める形へ変換して返す */
+  return queryTransitApiRoutes(origin,dest,{
+    departureTime:autoRouteQueryTime(new Date()),trainOnly:true
+  }).then(function(routes){
+    return (routes||[]).filter(function(r){ return !r.hasBus; })
+    .map(function(r){
+      return {legs:[{steps:(r.segments||[]).map(function(sg){
+        if(sg.kind!=="transit"){
+          return {durationMillis:sg.durationMs||0};
+        }
+        return {durationMillis:Math.max(0,
+            sg.arrivalTime-sg.departureTime),
+          transitDetails:{
+            departureStop:{name:sg.departureStop},
+            arrivalStop:{name:sg.arrivalStop},
+            departureTime:sg.departureTime,
+            arrivalTime:sg.arrivalTime,
+            headsign:sg.headsign,
+            transitLine:{name:sg.lineName,shortName:sg.lineName,
+              vehicle:{vehicleType:sg.vehicleType}}}};
+      })}]};
     });
-  }).then(function(res){
-    return (res&&res.routes)||[];
   });
 }
 /* 自動作成に失敗したとき、手動フォームへ出発駅・到着駅だけ入れておく
