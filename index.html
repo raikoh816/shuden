@@ -331,6 +331,13 @@
     line-height:1.65;color:var(--dim);overflow-wrap:anywhere}
   .cand-ketsu.unknown{background:rgba(255,255,255,.03);
     border-color:var(--border-soft);font-size:14px}
+  /* 出発地から候補の駅までの道なり距離（短縮表示でも出す） */
+  .cand-dist{margin:8px 0 0;font-size:14px;font-weight:800;
+    line-height:1.6;color:var(--cyan);overflow-wrap:anywhere}
+  .result-head-row{display:flex;align-items:center;gap:10px}
+  .result-head-row .result-head{flex:1 1 auto;min-width:0}
+  .afterlast-head-row{display:flex;align-items:center;gap:10px}
+  .afterlast-head-row h3{flex:1 1 auto;min-width:0}
   .card.out{opacity:.72;border-color:#5a2b26}
   .feas{display:inline-flex;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900;margin-bottom:10px}
   .feas.ok{background:rgba(61,220,151,.16);color:var(--green);border:1px solid #2c6b52}
@@ -530,6 +537,8 @@
   .cd-last-time{font-size:clamp(26px,8vw,34px);font-weight:700;line-height:1;color:var(--accent)}
   .cd-card.done .cd-last-time{color:var(--warn)}
   .cd-last-dest{font-size:14px;font-weight:800;color:var(--dim);overflow-wrap:anywhere}
+  .cd-dist-line{margin:4px 0 0;font-size:13.5px;font-weight:800;
+    line-height:1.6;color:var(--dim);overflow-wrap:anywhere}
   .cd-status{margin:8px 0 0;font-size:16px;font-weight:900;line-height:1.6;overflow-wrap:anywhere}
   .cd-status .remain{color:var(--accent2)}
   .cd-status.out{color:var(--warn)}
@@ -730,6 +739,19 @@
     gap:6px 10px}
   .nomikai-cand-title{flex:1 1 230px;min-width:0;font-size:17.5px;
     font-weight:900;line-height:1.5;overflow-wrap:anywhere}
+  /* ルート1行表現: 駅名は太く大きく、路線名・手段は弱く小さく、
+     矢印は区切りとして控えめに。説明文の中では独立した行にする */
+  .route-line{overflow-wrap:anywhere}
+  .route-station{font-weight:900;color:var(--text)}
+  .route-leg{font-weight:800;font-size:.86em;color:var(--dim)}
+  .route-arrow{margin:0 .28em;font-weight:700;font-size:.82em;
+    color:var(--cyan)}
+  .route-suffix{margin-left:.45em;font-weight:800;font-size:.86em;
+    color:var(--dim)}
+  .route-block{display:block;margin:6px 0;padding:9px 12px;
+    border-radius:12px;background:rgba(28,44,74,.55);
+    border:1px solid var(--border-soft);font-size:1.02em;
+    line-height:1.65;text-align:left}
   .nomikai-cand-chip{margin-left:auto;flex:0 0 auto;display:inline-flex;
     align-items:center;min-height:28px;padding:2px 11px;border-radius:999px;
     font-size:13px;font-weight:900;white-space:nowrap;
@@ -1099,6 +1121,7 @@
     margin-bottom:8px}
   .al-card-head h4{margin:0;font-size:19px;font-weight:900;color:var(--accent2)}
   .al-card-sub{font-size:13.5px;font-weight:800;color:var(--dim)}
+  .al-card-head .info-btn{margin-left:auto}
   .al-badge{display:inline-flex;align-items:center;min-height:26px;
     padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:900;
     vertical-align:middle;white-space:nowrap}
@@ -1295,14 +1318,14 @@
       <ul>
         <li><b>タクシー概算</b>：東京23区・武蔵野・三鷹の上限運賃（初乗り1.0kmまで¥500、以降232mごと¥100、22時〜5時は深夜割増2割増）で計算し、信号待ちなどを見込んで上限側も範囲で出します。東京以外では目安として見てください。実際の料金は乗車時にご確認ください。</li>
         <li><b>シェアモビリティ</b>：事業者ごとに出します。HELLO CYCLING・ドコモ・バイクシェア（NOLL）・シクロシティ（富山）は公開データ（GBFS）から、出発地・乗車駅・降車駅・帰る場所の近くで「今借りられる台数／今返せる空き」を出します。<b>空きは検索した瞬間の数で、到着時に残っている保証はありません。</b>LUUP（電動キックボード中心）・チャリチャリ・PiPPA・COGICOGI・Ecobikeなど、空き台数の公開データが確認できない事業者は、OpenStreetMapに登録されたポート位置だけを出し、「空きはアプリで確認」と明示します（台数は作りません。ポートが登録されていない地域では出しません）。京都・大津のkotobikeはチャリチャリに承継されたため、チャリチャリとしてポート位置で表示します。料金は事業者ごとの<b>概算レンジ</b>で、正確な料金体系ではありません（HELLO CYCLING／ドコモは東京目安）。LUUPは16歳以上が対象で、免許や年齢などの利用条件が自転車と違うため、利用前に公式アプリで確認してください。</li>
-        <li><b>徒歩・自転車・車の距離と時間</b>：OpenStreetMapの道路データ（OSRM）で計算します。取得できないときは直線距離×1.3で推定し、その旨を表示します。</li>
+        <li><b>徒歩・自転車・車の距離と時間</b>：OpenStreetMapの道路データ（OSRM）で計算します。取得できないときは直線距離×1.3で推定し、その旨を表示します。候補カードには、出発地（現在地・登録選択・直接入力のいずれか）から乗車駅・降車駅までの<b>道なり距離</b>を短縮表示でも出します（乗車駅はアクセス手段に応じた徒歩／車／自転車ルート、降車駅は車ルートが代表値。ルート距離が取れない場合は「推定」と明示）。待ちカードの始発駅・「進む」の主要駅・施設候補にも同じ考え方で道なり距離を出します。</li>
         <li><b>終電チェック</b>：結果の先頭に、出発地の最寄駅→帰る場所の最寄駅を出します。昼間・夕方に検索しても<b>今夜の終電</b>を表示し、深夜0時〜朝4時前は前夜の終電を対象にします（終電の照会はバス含み経路に埋もれないよう電車のみで調べます）。あわせて<b>徒歩乗り換え</b>（銀座⇔銀座一丁目、有楽町⇔銀座一丁目、日比谷⇔有楽町、大手町⇔東京など東京圏の主要な駅ペア）も最大2パターン照会し、各区間の電車時刻はTransit API・徒歩区間は駅間距離からの推定で組み合わせて、<b>直行より遅く店を出られる場合だけ</b>終電として採用します（「渋谷→銀座線→銀座→徒歩→銀座一丁目→有楽町線→豊洲へ帰る場合の終電」のように1行で示します。Transit APIが既に同じ徒歩乗り換えを返している場合は重ねて照会しません）。<span id="explainTrain">試作モードでは最寄駅ペアと行けるだけ行く候補のペアだけを出し、終電の時刻判定はGoogleマップで確認します。このページでは電車の時刻・運賃を作っていません。</span>出発地が帰る場所まで<b>徒歩10分以内</b>（直線ではなく<b>道なり距離</b>で判定・表示し、ルート距離が取れない場合は推定と明示）の場合は、終電チェックも候補も出さず<b>「もう帰る場所にいます（徒歩約◯分・道なり約◯m）」</b>だけを表示します。道なり<b>200m以内</b>はGPS誤差を考慮して到着済みとみなし「徒歩約1分」と出します。</li>
         <li><b>経路照会の上限</b>：1回の検索で経路の照会を<b>合計16回まで</b>に抑えます（終電チェック最大5回＋徒歩乗り換え最大4回＋行けるだけ行く候補の乗車駅×降車駅ペア最大9件＋バス活用1回（終バスの到着指定のみ）を、残り回数の中で配分。同じ照会はキャッシュして数え直しません）。候補ペアは、降りる駅が家に近い順・乗車駅までの近さ・路線の重なりを避けて優先照会し、照会しなかったペアや正規終電より早い候補は表示せず、件数と優先順位を要約に示します。<b>終バス救済</b>（終電チェックのアウト表示付近）はバス活用の照会結果をそのまま使うので、追加の照会はしません。バス停を一覧に並べず、バスが最初の公共交通区間になる経路のうちその夜の最終バスを1件だけ拾い、<b>終電より遅く出る場合だけ</b>、バス停名・終バス発車時刻・降りるバス停・そこからの徒歩／タクシー概算を出します。</li>
         <li><b>行けるだけ行く候補と間に合う判定</b>：出発地近くの乗車駅（徒歩・タクシー・シェアモビリティで届く範囲）から家方向へ向かう路線を洗い、各路線で降りる駅を家に近い順に候補化して、その駅まで行けるその夜の最終便と店を出るケツを出します。降りた駅から家までは徒歩・シェアモビリティ・タクシーの仕上げ手段と合計到着・合計概算料金を出し、正規終電よりケツが遅い候補だけを遅い順・安い順・到着のバランスで上位表示します（飲み会モードの保険候補も同じ作り方で上位3件）。乗車駅に着く時刻が終電発車の<b>3分前まで</b>に入る場合だけ「間に合う」とし、着くのが遅ければ「時間切れです（あと◯分早ければ）」と表示して候補一覧一番下の「時間切れの候補」アコーディオンへ移します。最寄駅がアウトでも行けるだけ行く候補で間に合えば、終電チェックは黄色の救済表示になります。それでも無理でも終バスが残っていれば「電車はアウト、でもバスなら◯時◯分発で間に合う」という黄色の救済表示になり、全部アウトのときだけ赤いアラートになります。</li>
         <li><b>住所の解決</b>：「○○町3-6-8」のような略式でも、国土地理院・CSIS・OpenStreetMapの住所検索を順に試して場所を特定し、正式表記を結果に表示します。丁目までしか特定できない場合は「付近」と表示します。</li>
-        <li><b>飲み会モード</b>：開くとまず<b>場所の確定画面</b>になり、<b>出発地（デフォルトはGPSの現在地。プルダウンで登録済みの出発地を選ぶか、直接入力ではしご先などに差し替えできます）</b>と<b>帰る場所（プルダウンで登録済みの場所を選ぶか直接入力）</b>を確認・変更できます。開いただけ・場所を変えただけでは調べず、<b>「OK」ボタンを押してから終電を調べ始めます</b>（現在地はOKのときに取得します。確定画面の「現在地を更新」はGPS取得だけです）。OK後は入力欄（プルダウン）が消え、最上部の固定バーに<b>出発地と帰る場所を1行ずつ大きく</b>表示するだけになります（現在地は取得時刻つき）。場所を変えたいときは固定バーの<b>「場所を変える」</b>で確定画面へ戻れます（選択は保持）。現在地のときは<b>「場所を変えたら『現在地を更新』を押してください」</b>の一言と<b>「現在地を更新」ボタン</b>も固定バーに置き、OK後に押すとGPSを再取得して再検索します（右下のページ更新ボタンとは別物です。開きっぱなしで現在地を追跡はしません）。場所の登録・名前編集・削除は右上の歯車マークの登録・設定画面で行います（帰宅候補タブでも同じプルダウン方式です）。出発地が帰る場所まで<b>徒歩10分以内</b>（直線ではなく<b>道なり距離</b>で判定・表示し、取れない場合は推定と明示。道なり<b>200m以内</b>はGPS誤差を考慮して「徒歩約1分」）の場合は電車に乗る必要がないので、終電・始発カウントダウンは出さず<b>「もう帰る場所にいます（徒歩約◯分・道なり約◯m）」</b>と表示します（帰宅候補でも同じです）。主役は<b>正規終電</b>で、出発地から帰る場所までラストワンマイルなしで最寄り駅まで帰れるルートの中で一番遅い終電です（乗り換え経路が複数あれば徒歩乗り換えパターン（銀座→徒歩→銀座一丁目など）も含めて全部の中で一番遅いものを採用し、「Bar Next→徒歩→渋谷→半蔵門線→永田町→有楽町線→豊洲へ帰る場合の終電」のように、出発地（登録名・住所表記。現在地のときだけ「現在地」）から1行で経路を示します）。大きなカウントダウンは、終電発車から出発駅までの徒歩と乗車バッファ3分を引いた<b>店を出るケツ</b>基準で、残り1時間以上は◯時間◯分、1時間を切ると◯分◯秒で秒まで刻みます。時刻はTransit API照会で取得し、作りません（照会は1検索合計16回まで）。下部は<b>保険候補を最大3件</b>で、正規終電より遅く店を出られて、降車駅・バス停から帰る場所までの道路距離が出発地からより近づく候補だけを出します（正規終電より早く店を出なければならない候補は出しません）。保険候補は1行表現・ケツ・店を出るケツ・概算料金・到着時刻つきで、降車後は徒歩・シェアモビリティ・タクシーです。店を出るケツを過ぎた主役・保険候補は通常表示から外して画面一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）へ移します。全部時間切れになったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、駅までの徒歩を引いた出発目安も併記）と、待ちカード（休む／時間を潰す／進む）＋タクシー直帰・シェアモビリティ直帰へ切り替わります。登録ルートは主役ではなく、「他の登録ルートを見る」折りたたみの中に参考表示として残します。開き直すと再び場所の確定画面から始まります。同じ夜・同じ出発地と帰る場所でOKした場合は再検索せず前回の結果を使い、「現在地を更新」（OK後）では再検索します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は直接入力するか、登録・設定画面での登録を促します。帰る場所の初期選択は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所は保存から48時間以内ならそちらを優先します。</li>
+        <li><b>飲み会モード</b>：開くとまず<b>場所の確定画面</b>になり、<b>出発地（デフォルトはGPSの現在地。プルダウンで登録済みの出発地を選ぶか、直接入力ではしご先などに差し替えできます）</b>と<b>帰る場所（プルダウンで登録済みの場所を選ぶか直接入力）</b>を確認・変更できます。開いただけ・場所を変えただけでは調べず、<b>「OK」ボタンを押してから終電を調べ始めます</b>（現在地はOKのときに取得します。確定画面の「現在地を更新」はGPS取得だけです）。OK後は入力欄（プルダウン）が消え、最上部の固定バーに<b>出発地と帰る場所を1行ずつ大きく</b>表示するだけになります（現在地は取得時刻つき）。場所を変えたいときは固定バーの<b>「場所を変える」</b>で確定画面へ戻れます（選択は保持）。現在地のときは<b>「場所を変えたら『現在地を更新』を押してください」</b>の一言と<b>「現在地を更新」ボタン</b>も固定バーに置き、OK後に押すとGPSを再取得して再検索します（右下のページ更新ボタンとは別物です。開きっぱなしで現在地を追跡はしません）。場所の登録・名前編集・削除は右上の歯車マークの登録・設定画面で行います（帰宅候補タブでも同じプルダウン方式です）。出発地が帰る場所まで<b>徒歩10分以内</b>（直線ではなく<b>道なり距離</b>で判定・表示し、取れない場合は推定と明示。道なり<b>200m以内</b>はGPS誤差を考慮して「徒歩約1分」）の場合は電車に乗る必要がないので、終電・始発カウントダウンは出さず<b>「もう帰る場所にいます（徒歩約◯分・道なり約◯m）」</b>と表示します（帰宅候補でも同じです）。主役は<b>正規終電</b>で、出発地から帰る場所までラストワンマイルなしで<b>帰る場所の最寄り駅まで電車で帰れる</b>ルートの中で一番遅い終電です（途中の駅で降りて長く歩く便は正規終電ではなく保険候補の扱いです。始発も同じく最寄り駅まで帰れる便だけを出します）（乗り換え経路が複数あれば徒歩乗り換えパターン（銀座→徒歩→銀座一丁目など）も含めて全部の中で一番遅いものを採用し、「Bar Next→徒歩→渋谷→半蔵門線→永田町→有楽町線→豊洲へ帰る場合の終電」のように、出発地（登録名・住所表記。現在地のときだけ「現在地」）から1行で経路を示します）。大きなカウントダウンは、終電発車から出発駅までの徒歩と乗車バッファ3分を引いた<b>店を出るケツ</b>基準で、残り1時間以上は◯時間◯分、1時間を切ると◯分◯秒で秒まで刻みます。時刻はTransit API照会で取得し、作りません（照会は1検索合計16回まで）。下部は<b>保険候補を最大3件</b>で、正規終電より遅く店を出られて、降車駅・バス停から帰る場所までの道路距離が出発地からより近づく候補だけを出します（正規終電より早く店を出なければならない候補は出しません）。保険候補は1行表現・ケツ・店を出るケツ・概算料金・到着時刻つきで、降車後は徒歩・シェアモビリティ・タクシーです。店を出るケツを過ぎた主役・保険候補は通常表示から外して画面一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）へ移します。全部時間切れになったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、駅までの徒歩を引いた出発目安も併記）と、待ちカード（休む／時間を潰す／進む）＋タクシー直帰・シェアモビリティ直帰へ切り替わります。登録ルートは主役ではなく、「他の登録ルートを見る」折りたたみの中に参考表示として残します。開き直すと再び場所の確定画面から始まります。同じ夜・同じ出発地と帰る場所でOKした場合は再検索せず前回の結果を使い、「現在地を更新」（OK後）では再検索します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は直接入力するか、登録・設定画面での登録を促します。帰る場所の初期選択は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所は保存から48時間以内ならそちらを優先します。</li>
         <li><b>候補の表示</b>：候補カードは<b>短縮表示がデフォルト</b>で、「Bar Next→徒歩→渋谷駅→山手線→東京駅→タクシーで帰る場合」のような<b>1行表現</b>（どこからどこまで行って次に何をするか）＋<b>ケツ時刻</b>（その夜の最終便に乗る場合に出発地を出られる最終時刻。深夜は24時表記）＋<b>合計到着・合計概算料金</b>だけを出します。タップするとアコーディオンが開いて、区間・手段・ポート・出発目安（ケツの3分前・乗車バッファ3分込み）などの詳細を表示します。候補はすべてその夜の最終便基準で、正規終電よりケツが遅い保険候補だけを表示します（早い候補は出しません）。ケツを過ぎた保険候補は通常表示から外し、候補一覧一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）に分けます。開閉した状態は、照会の途中表示などで再描画されてもリセットされません（新しい検索では初期状態に戻ります）。</li>
-        <li><b>待ちカード</b>：終電・終バスが行けるだけ行く候補も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（路線数の多い近隣の主要駅までタクシー・シェアサイクルで移動して待つ。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は終電DB／経路照会で分かる場合だけ出し（分からないときは時刻を作りません）、施設検索に失敗したときは理由と検索リンクを出します。施設検索はOpenStreetMapを使うため、経路照会の上限16回には数えません。</li>
+        <li><b>待ちカード</b>：終電・終バスが行けるだけ行く候補も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（近くの繁華街など、ホテル・漫画喫茶・24時間飲食がありそうな主要駅までタクシー・シェアサイクルで移動して待つ。主要駅は距離の近さを強く重み付けし、繁華街らしさと駅周辺800mの施設登録件数（OpenStreetMap）で選んで、選定理由も表示します。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は帰る場所の最寄り駅まで電車で帰れる便だけを、終電DB／経路照会で分かる場合に出し（分からないときは時刻を作りません。途中駅止まりの便は始発にしません）、施設検索に失敗したときは理由と検索リンクを出します。施設検索はOpenStreetMapを使うため、経路照会の上限16回には数えません。</li>
         <li><b>カレンダー連携</b>：.icsファイル／ICSテキストをこの端末内で解析し、今日18時以降に終わる予定がある日にバナーを出します。予定は端末内だけに保存され、Googleカレンダーとの自動同期はWeb版には入っていません。</li>
       </ul>
       <p>深夜の移動は無理のない範囲で。終電を逃したら、全区間タクシーや始発待ちも立派な選択肢です。</p>
@@ -1398,7 +1421,7 @@
           <li>深夜0時〜朝4時前は<b>前夜の営業日</b>として扱います。終電を過ぎたら「終電終了」と始発までのカウントダウンに切り替わります。</li>
           <li><b>終電データ未登録の駅</b>は、Google接続後に経路検索を応用して次の電車と終電を推定します（照会は発車時刻の取得時だけ、詳細表示中でも最大5分に1回）。月10,000回まで無料枠の目安で、1日の上限クォータもかける想定です。Googleには駅の発車標データがないため推定であり、最終確認は駅の発車標や運行情報でお願いします。</li>
           <li>DBはこのページ自体に内蔵してあり、外部ファイルを読み込まないので開いた瞬間から使えます。出張先や友人の駅も、終電だけなら全国分でも軽く追加できる設計です。</li>
-          <li><b>現在地の最寄り駅</b>：GPSで近い順に駅候補（直線距離・徒歩目安付き）を出し、路線→方向を選ぶだけで登録なしにその場でカウントダウンします。終電DB一致なら照会なしで即表示、未登録ならGoogle照会で補い、どちらも無ければ時刻を作らず未登録と表示します。「この駅を登録」で一覧に追加もできます。現在地の座標は端末内だけで使い、駅候補の判定も端末内の駅データで行います（未登録区間の照会時だけ駅名・位置をGoogleへ送ります）。<b>終バス救済</b>：現在地を取得していて保存済みの帰る場所（自宅等）がある場合だけ、現在地から帰る場所の方向へ行くバス（バスが最初の公共交通区間の経路）をGoogleで<b>1回だけ</b>照会して結果をキャッシュし、その夜の最終バスが終電より遅く出る場合だけ、現在地の最寄り駅カードの中に1件表示します（バス停名・終バス発車時刻・降りるバス停・そこからの徒歩／タクシー概算）。帰る場所が未登録の場合は照会も表示もしません。</li>
+          <li><b>現在地の最寄り駅</b>：GPSで近い順に駅候補（現在地からの道なり距離・徒歩分数付き。ルート距離が取れない場合は推定と明示）を出し、路線→方向を選ぶだけで登録なしにその場でカウントダウンします。終電DB一致なら照会なしで即表示、未登録ならGoogle照会で補い、どちらも無ければ時刻を作らず未登録と表示します。「この駅を登録」で一覧に追加もできます。現在地の座標は端末内だけで使い、駅候補の判定も端末内の駅データで行います（未登録区間の照会時だけ駅名・位置をGoogleへ送ります）。<b>終バス救済</b>：現在地を取得していて保存済みの帰る場所（自宅等）がある場合だけ、現在地から帰る場所の方向へ行くバス（バスが最初の公共交通区間の経路）をGoogleで<b>1回だけ</b>照会して結果をキャッシュし、その夜の最終バスが終電より遅く出る場合だけ、現在地の最寄り駅カードの中に1件表示します（バス停名・終バス発車時刻・降りるバス停・そこからの徒歩／タクシー概算）。帰る場所が未登録の場合は照会も表示もしません。</li>
           <li>登録した駅はこの端末内だけに保存されます。キャッシュやサイトデータを消すと消えるので、その際は再度登録をお願いします。最初から入っている8件も削除でき、削除後に勝手に戻ることはありません。</li>
           <li><b>終電アラーム</b>：登録ごとに終電の30分前／15分前／5分前を設定できます。ページを開いている間に全画面表示＋音＋バイブ（対応端末）で知らせ、通知を許可していればブラウザ通知も出します。ページを閉じている間の通知はWeb版では保証できません。</li>
           <li><b>終電を過ぎたら</b>：詳細画面に、その駅から保存した帰る場所までのタクシー概算と、駅近くのシェアモビリティ（HELLO CYCLING／ドコモ／シクロシティの空き台数、LUUP等の近くのポート）を出します。</li>
@@ -2938,7 +2961,7 @@ function classifyLastTrain(train, walkMinutes, base){
   return {state:state,leaveBy:leaveBy,slackMin:slackMin,
     missedMin:Math.max(0,Math.floor((base.getTime()-train.departureTime.getTime())/60000))};
 }
-function findLastTrain(queryFn, origin, destination, base, walkMinutes){
+function findLastTrain(queryFn, origin, destination, base, walkMinutes, filterOpts){
   var cutoff=serviceNightCutoff(base);
   var MAX_QUERIES=5;
   var queries=0, sawError=false, sawResponse=false;
@@ -2950,7 +2973,15 @@ function findLastTrain(queryFn, origin, destination, base, walkMinutes){
     return Promise.resolve().then(function(){
       return queryFn(origin,destination,o);
     }).then(function(routes){ sawResponse=true;
-      return (routes||[]).filter(function(r){ return !r.hasBus; }); },
+      return (routes||[]).filter(function(r){
+        if(r.hasBus) return false;
+        /* 正規終電・始発は帰る場所の最寄り駅まで電車で帰れる
+           便だけ。途中の駅で降りて長く歩く便は保険候補側 */
+        if(filterOpts&&filterOpts.destStation&&
+           !routeArrivesHomeStation(r,filterOpts.destStation,
+             filterOpts.destWalkMinutes)) return false;
+        return true;
+      }); },
       function(){ sawError=true; return null; });
   }
   function absorb(routes,how){
@@ -3085,6 +3116,60 @@ var WALK_TRANSFER_PAIRS=[
 ];
 function stationCoreName(name){
   return String(name||"").replace(/駅$/,"").trim();
+}
+/* 正規終電・始発の必須条件: 電車の降車駅が帰る場所の最寄り駅で
+   あること。末尾徒歩が最寄り駅→帰る場所の徒歩とほぼ同じ経路
+   （同名駅の表記ゆれ等）も認める。汐留で降りて長く歩くような
+   経路は正規終電ではなく、行けるだけ行く保険候補の扱いにする */
+function routeArrivesHomeStation(route,destStation,destWalkMinutes){
+  if(!route) return false;
+  if(!destStation) return true;
+  if(stationCoreName(route.arrivalStop)===
+     stationCoreName(destStation.name)) return true;
+  var destWalk=(typeof destWalkMinutes==="number")
+    ? destWalkMinutes:5;
+  return (route.trailingWalkMinutes||0)<=destWalk+3;
+}
+/* 経路の1行ラベル（乗車駅→路線→降車駅→…）。始発の行き先表示で
+   「大崎行き」のような途中駅の行き先だけを出さず、帰る場所の
+   最寄り駅までつながる経路として示すために使う */
+function routeSegmentsLabel(route){
+  var segs=(route&&route.transitSegments)||[];
+  if(!segs.length) return "";
+  var parts=[];
+  segs.forEach(function(sg,i){
+    if(i>0&&stationCoreName(segs[i-1].arrivalStop)&&
+       stationCoreName(sg.departureStop)&&
+       stationCoreName(segs[i-1].arrivalStop)!==
+         stationCoreName(sg.departureStop)){
+      parts.push("徒歩");
+    }
+    parts.push(stationCoreName(sg.departureStop));
+    parts.push(sg.isBus?"バス"
+      :(shortLineName(sg.lineName)||sg.modeLabel||"電車"));
+    parts.push(stationCoreName(sg.arrivalStop));
+  });
+  return parts.filter(Boolean).join("→");
+}
+/* 1行表現（駅→路線→駅→手段…）を読みやすく整形したHTML。
+   駅名・場所名は太く、路線名・手段は弱く、矢印は区切りとして
+   小さく出す。末尾の「へ帰る場合の終電」等は弱い注記にする */
+function oneLineHtml(text){
+  var t=String(text||"");
+  var suffix="";
+  var m=t.match(/^(.*?)(へ帰る場合の終電|で帰る場合)$/);
+  if(m){ t=m[1]; suffix=m[2]; }
+  var parts=t.split("→").filter(function(x){ return x!==""; });
+  var html=parts.map(function(part){
+    var isLeg=/^(徒歩|バス|電車|タクシー.*|シェア.*|自転車.*)$/.test(part)||
+      (part.indexOf("線")>=0&&part.length<=14);
+    return '<span class="'+(isLeg?"route-leg":"route-station")+'">'+
+      esc(part)+"</span>";
+  }).join('<span class="route-arrow" aria-hidden="true">→</span>');
+  if(suffix){
+    html+='<span class="route-suffix">'+esc(suffix)+"</span>";
+  }
+  return '<span class="route-line">'+html+"</span>";
 }
 /* 同名駅（大手町は愛媛にもある等）を東京圏に絞り、相手駅に
    近い方・路線数が多い方を選ぶ。駅名索引は検索ごとに作り直さない */
@@ -4272,6 +4357,7 @@ function buildBusCandidates(routes,dep,destination,destStation,
       outRoute:out.length?out[out.length-1].route:null,
       boardStop:firstBusSeg?firstBusSeg.departureStop:null,
       alightStop:lastBusSeg?lastBusSeg.arrivalStop:null,
+      boardLatLon:firstBusSeg?firstBusSeg.departureLatLon:null,
       alightLatLon:alightLatLon,alightKm:alightKm,
       destStationKm:destStationKm,closerThanStation:closer,
       laterThanTrain:later,reasons:reasons,
@@ -4329,7 +4415,7 @@ function busRescueRemainingEstimate(alightLatLon,destination,dep,route){
   }
   return out;
 }
-function pickBusRescue(routes,dep,destination){
+function pickBusRescue(routes,dep,destination,origin){
   var usable=(routes||[]).filter(function(route){
     if(!route||route.sourceQuery!=="arrival") return false;
     var segs=route.transitSegments;
@@ -4351,8 +4437,25 @@ function pickBusRescue(routes,dep,destination){
   var lastSeg=route.busLegs[route.busLegs.length-1];
   var remain=busRescueRemainingEstimate(lastSeg.arrivalLatLon,
     destination,dep,route);
+  var boardDistM=null, boardDistEstimated=true;
+  var leadingMeters=(typeof nomikaiLeadingWalkMeters==="function")
+    ? nomikaiLeadingWalkMeters(route) : null;
+  if(leadingMeters){ boardDistM=leadingMeters; boardDistEstimated=false; }
+  else if(route.leadingWalkMinutes>0){
+    boardDistM=route.leadingWalkMinutes*80;
+  }
+  var alightDistM=null, alightDistEstimated=true;
+  if(origin&&lastSeg.arrivalLatLon){
+    alightDistM=Math.round(haversineKm(origin.lat,origin.lon,
+      lastSeg.arrivalLatLon.lat,lastSeg.arrivalLatLon.lon)*1300);
+  }
   return {route:route,
     boardStop:firstSeg.departureStop||null,
+    boardLatLon:firstSeg.departureLatLon||null,
+    boardOriginRoadM:boardDistM,
+    boardOriginRoadEstimated:boardDistEstimated,
+    alightOriginRoadM:alightDistM,
+    alightOriginRoadEstimated:alightDistEstimated,
     lineName:firstSeg.lineName||"",headsign:firstSeg.headsign||null,
     departureTime:firstSeg.departureTime,
     startTime:route.startTime||firstSeg.departureTime,
@@ -4375,14 +4478,53 @@ function fmtBusRescueTime(date){
   if(h<4) h+=24; /* 深夜は営業日表記（0:20→24:20）で終電と比べやすく */
   return h+":"+String(date.getMinutes()).padStart(2,"0");
 }
-function busRescueHtml(rescue,trainDate,homeLabel){
+/* 終バス救済のバス停までの道なり距離をOSRMで実測に更新する */
+function enrichBusRescueDistances(rescue,origin){
+  if(!rescue||!origin) return Promise.resolve(rescue);
+  var jobs=[];
+  if(rescue.boardLatLon){
+    jobs.push(osrmFromOne("routed-foot",origin,[rescue.boardLatLon])
+    .then(function(t){
+      if(t&&t.distances[0]&&t.distances[0][0]!=null){
+        rescue.boardOriginRoadM=Math.round(t.distances[0][0]);
+        rescue.boardOriginRoadEstimated=false;
+      }
+    }).catch(function(){}));
+  }
+  if(rescue.alightLatLon){
+    jobs.push(osrmFromOne("routed-car",origin,[rescue.alightLatLon])
+    .then(function(t){
+      if(t&&t.distances[0]&&t.distances[0][0]!=null){
+        rescue.alightOriginRoadM=Math.round(t.distances[0][0]);
+        rescue.alightOriginRoadEstimated=false;
+      }
+    }).catch(function(){}));
+  }
+  return Promise.all(jobs).then(function(){ return rescue; });
+}
+function busRescueHtml(rescue,trainDate,homeLabel,originLabel){
   if(!busRescueIsLater(rescue,trainDate)) return "";
   var remainParts=[];
   if(rescue.walkMinutes!==null&&rescue.walkMinutes!==undefined){
     remainParts.push("徒歩約"+rescue.walkMinutes+"分"+
       (rescue.walkKm!==null&&rescue.walkKm!==undefined
-        ?"（直線約"+rescue.walkKm+"km）":""));
+        ?"（"+roadDistText(estimatedRoadDist(rescue.walkKm,1.25))+"）"
+        :""));
   }
+  var distTexts=[
+    originDistText(originLabel||"現在地",
+      placeSuffixLabel(rescue.boardStop||"近くの","バス停"),
+      typeof rescue.boardOriginRoadM==="number"
+        ? {m:rescue.boardOriginRoadM,
+           estimated:!!rescue.boardOriginRoadEstimated,
+           kind:"徒歩ルート"} : null),
+    originDistText(originLabel||"現在地",
+      placeSuffixLabel(rescue.alightStop||"","バス停"),
+      typeof rescue.alightOriginRoadM==="number"
+        ? {m:rescue.alightOriginRoadM,
+           estimated:!!rescue.alightOriginRoadEstimated,
+           kind:"車ルート"} : null)
+  ].filter(Boolean).join("／");
   if(rescue.taxiFareLow!==null&&rescue.taxiFareLow!==undefined){
     remainParts.push("タクシー約"+yen(rescue.taxiFareLow)+
       (rescue.taxiFareHigh>rescue.taxiFareLow
@@ -4404,7 +4546,8 @@ function busRescueHtml(rescue,trainDate,homeLabel){
     (rescue.lineName?"（"+esc(rescue.lineName)+
       (rescue.headsign?"・"+esc(rescue.headsign)+"行き":"")+"）":"")+
     'に乗り、'+(rescue.alightTime?fmtBusRescueTime(rescue.alightTime)+"に":"")+
-    esc(rescue.alightStop||"バス停")+'バス停で降ります。'+remainText+
+    esc(rescue.alightStop||"バス停")+'バス停で降ります。'+
+    (distTexts?esc(distTexts)+"。":"")+remainText+
     (rescue.fareYen!==null&&rescue.fareYen!==undefined
       ?"バス運賃は約"+yen(rescue.fareYen)+"です。":"")+'</p>'+
     '<p class="bus-rescue-note">Google経路検索で見つかったその夜の最終バスです。'+
@@ -4436,14 +4579,16 @@ function modeLabel(o){
 /* シェアモビリティ行。事業者ごとのプラン（GBFS空きあり／OSMポートのみ）を
    plans に持ち、先頭プランの時間・概算料金を行の代表値にする。 */
 function makeBikeOption(bikeKm,bikeSec,settings,gbfs,osm,
-    rentPoint,dockPoint,rentLabel,dockLabel,rentNearLabel,dockNearLabel){
+    rentPoint,dockPoint,rentLabel,dockLabel,rentNearLabel,dockNearLabel,
+    estimated){
   /* 制限なし（null）のときは距離で候補を除外しない */
   if(settings.bikeMaxKm!==null&&settings.bikeMaxKm!==undefined&&
      bikeKm>settings.bikeMaxKm){
     return {mode:"bike",available:false,
       reason:"シェアモビリティの上限"+settings.bikeMaxKm+
         "km超え（約"+round1(bikeKm)+"km）",
-      distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
+      distanceKm:round1(bikeKm),distanceM:Math.round(bikeKm*1000),
+      estimated:!!estimated,minutes:null,minutesHigh:null,
       fareYen:null,fareHighYen:null,detail:null,plans:[]};
   }
   var anyGbfsOk=GBFS_OPERATORS.some(function(op){
@@ -4451,7 +4596,8 @@ function makeBikeOption(bikeKm,bikeSec,settings,gbfs,osm,
   if(!anyGbfsOk&&!osm.ok){
     return {mode:"bike",available:false,
       reason:"空き・ポート情報を取得できませんでした",
-      distanceKm:round1(bikeKm),minutes:null,minutesHigh:null,
+      distanceKm:round1(bikeKm),distanceM:Math.round(bikeKm*1000),
+      estimated:!!estimated,minutes:null,minutesHigh:null,
       fareYen:null,fareHighYen:null,detail:null,plans:[]};
   }
   var built=buildMobilityPlans({gbfs:gbfs,osmPorts:osm.ports,
@@ -4462,7 +4608,8 @@ function makeBikeOption(bikeKm,bikeSec,settings,gbfs,osm,
   if(built.plans.length){
     var plan=built.plans[0];
     return {mode:"bike",available:true,reason:null,
-      distanceKm:round1(bikeKm),minutes:plan.minutes,minutesHigh:null,
+      distanceKm:round1(bikeKm),distanceM:Math.round(bikeKm*1000),
+      estimated:!!estimated,minutes:plan.minutes,minutesHigh:null,
       fareYen:plan.fareLow,
       fareHighYen:plan.fareHigh>plan.fareLow?plan.fareHigh:null,
       plans:built.plans,detail:mobilityPlanSummaryText(plan)};
@@ -4488,11 +4635,14 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
     /* 代替乗車駅までは出発地→駅の正方向で道路距離を取る */
     originPicked.length?osrmFromOne("routed-car",origin,originPicked):Promise.resolve(null),
     originPicked.length?osrmFromOne("routed-foot",origin,originPicked):Promise.resolve(null),
-    originPicked.length?osrmFromOne("routed-bike",origin,originPicked):Promise.resolve(null)
+    originPicked.length?osrmFromOne("routed-bike",origin,originPicked):Promise.resolve(null),
+    /* 降りる駅候補: 出発地からその駅までの道なり距離（車ルート） */
+    picked.length?osrmFromOne("routed-car",origin,picked):Promise.resolve(null)
   ]).then(function(pair){
     var carTable=pair[0], footTable=pair[1], bikeTable=pair[2];
     var gbfs=pair[3], osm=pair[4];
     var oCarTable=pair[5], oFootTable=pair[6], oBikeTable=pair[7];
+    var aOriginCarTable=pair[8];
     var notes=[];
     if(!carTable||(originPicked.length&&!oCarTable)){
       notes.push("道路距離の取得に失敗したため、直線距離×1.3で推定しています。");
@@ -4527,25 +4677,36 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
       var options=[];
 
       options.push({mode:"walk",available:footM<=2500,
-        reason:footM<=2500?null:"徒歩には遠い（約"+round1(footM/1000)+"km）",
-        distanceKm:round1(footM/1000),
+        reason:footM<=2500?null:"徒歩には遠い（道なり約"+round1(footM/1000)+"km）",
+        distanceKm:round1(footM/1000),distanceM:Math.round(footM),
+        estimated:!(footTable&&footTable.distances[i]&&footTable.distances[i][0]!=null),
         minutes:Math.max(1,Math.round(footSec/60)),minutesHigh:null,
         fareYen:0,fareHighYen:0,detail:null});
 
       options.push(makeBikeOption(bikeM/1000,bikeSec,settings,gbfs,osm,
-        s,destination,"駅から","目的地から","駅近く","帰る場所の近く"));
+        s,destination,"駅から","目的地から","駅近く","帰る場所の近く",
+        !(bikeTable&&bikeTable.distances[i]&&bikeTable.distances[i][0]!=null)));
 
       var fare=taxiFare(carM,night);
       var taxiMinutes=Math.max(2,Math.round((carSec/60)*1.15+3));
       var overCap=settings.taxiCapYen!==null&&fare.low>settings.taxiCapYen;
       options.push({mode:"taxi",available:!overCap,
         reason:overCap?"上限"+yen(settings.taxiCapYen)+"超え":null,
-        distanceKm:round1(carM/1000),minutes:taxiMinutes,
+        distanceKm:round1(carM/1000),distanceM:Math.round(carM),
+        estimated:!(carTable&&carTable.distances[i]&&carTable.distances[i][0]!=null),
+        minutes:taxiMinutes,
         minutesHigh:Math.round(taxiMinutes*1.4),
         fareYen:fare.low,fareHighYen:fare.high,
         detail:night?"深夜割増込み概算":"概算"});
 
+      var originStraightKm=haversineKm(origin.lat,origin.lon,s.lat,s.lon);
+      var originCarM=(aOriginCarTable&&aOriginCarTable.distances[0]&&
+        aOriginCarTable.distances[0][i]!=null)
+        ? aOriginCarTable.distances[0][i] : originStraightKm*1300;
       return {stationName:s.name,lines:s.lines,lat:s.lat,lon:s.lon,pattern:"A",
+        originRoadM:Math.round(originCarM),
+        originRoadEstimated:!(aOriginCarTable&&aOriginCarTable.distances[0]&&
+          aOriginCarTable.distances[0][i]!=null),
         straightKm:round1(s.straightKm),badge:null,badgeReason:null,
         isPrimaryDest:!!s.isPrimaryDest,isNearbyDest:!!s.isNearbyDest,
         nearbyKm:(typeof s.nearbyKm==="number"?s.nearbyKm:null),
@@ -4576,18 +4737,22 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
         ? oBikeTable.durations[0][i] : (bikeM/1000/13)*3600;
       var options=[];
       options.push({mode:"walk",available:footM<=2500,
-        reason:footM<=2500?null:"徒歩には遠い（約"+round1(footM/1000)+"km）",
-        distanceKm:round1(footM/1000),
+        reason:footM<=2500?null:"徒歩には遠い（道なり約"+round1(footM/1000)+"km）",
+        distanceKm:round1(footM/1000),distanceM:Math.round(footM),
+        estimated:!(oFootTable&&oFootTable.distances[0]&&oFootTable.distances[0][i]!=null),
         minutes:Math.max(1,Math.round(footSec/60)),minutesHigh:null,
         fareYen:0,fareHighYen:0,detail:null});
       options.push(makeBikeOption(bikeM/1000,bikeSec,settings,gbfs,osm,
-        origin,s,"出発地から","駅から","出発地近く","駅近く"));
+        origin,s,"出発地から","駅から","出発地近く","駅近く",
+        !(oBikeTable&&oBikeTable.distances[0]&&oBikeTable.distances[0][i]!=null)));
       var fare=taxiFare(carM,night);
       var taxiMinutes=Math.max(2,Math.round((carSec/60)*1.15+3));
       var overCap=settings.taxiCapYen!==null&&fare.low>settings.taxiCapYen;
       options.push({mode:"taxi",available:!overCap,
         reason:overCap?"上限"+yen(settings.taxiCapYen)+"超え":null,
-        distanceKm:round1(carM/1000),minutes:taxiMinutes,
+        distanceKm:round1(carM/1000),distanceM:Math.round(carM),
+        estimated:!(oCarTable&&oCarTable.distances[0]&&oCarTable.distances[0][i]!=null),
+        minutes:taxiMinutes,
         minutesHigh:Math.round(taxiMinutes*1.4),
         fareYen:fare.low,fareHighYen:fare.high,
         detail:night?"深夜割増込み概算":"概算"});
@@ -4616,7 +4781,11 @@ function buildCandidates(picked, destination, origin, departureDate, settings, o
         acc[id]={ok:gbfs[id].ok,updatedAt:gbfs[id].updatedAt};
         return acc;
       },{}),
-      allTaxi:{distanceKm:round1(allCarM/1000),minutes:allMinutes,
+      allTaxi:{distanceKm:round1(allCarM/1000),
+        distanceM:Math.round(allCarM),
+        estimated:!(carTable&&carTable.distances[picked.length]&&
+          carTable.distances[picked.length][0]!=null),
+        minutes:allMinutes,
         minutesHigh:Math.round(allMinutes*1.4),
         fareYen:allFare.low,fareHighYen:allFare.high}
     };
@@ -5190,15 +5359,21 @@ function runSearch(args){
       var extraNotes=[];
       /* 終電チェック用の最寄駅ペアと、出発側最寄駅までの徒歩（道路距離）。 */
       var nearestPromise=originNearest
-        ? osrmTable("routed-foot",[originNearest],origin).then(function(t){
+        ? osrmFromOne("routed-foot",origin,[originNearest]).then(function(t){
             var sec=(t&&t.durations[0]&&t.durations[0][0]!=null)?t.durations[0][0]:null;
+            var distM=(t&&t.distances[0]&&t.distances[0][0]!=null)
+              ? t.distances[0][0] : null;
             return {originStation:originNearest,destStation:destNearest,
               originWalkMinutes:sec!==null?Math.max(1,Math.ceil(sec/60))
                 :walkMinutesEstimate(originNearest.straightKm),
-              originWalkEstimated:sec===null};
+              originWalkEstimated:sec===null,
+              originWalkDistanceM:distM!==null?Math.round(distM)
+                :Math.round(originNearest.straightKm*1250),
+              originWalkDistanceEstimated:distM===null};
           })
         : Promise.resolve({originStation:null,destStation:destNearest,
-            originWalkMinutes:null,originWalkEstimated:true});
+            originWalkMinutes:null,originWalkEstimated:true,
+            originWalkDistanceM:null,originWalkDistanceEstimated:true});
       /* 行けるだけ行く候補の駅選定:
          出発地近くの乗車駅（最大12駅）× 家方向の路線で降りる駅
          （家に近い順・最大18駅）。ペアの優先順位と照会は
@@ -5246,6 +5421,12 @@ function runSearch(args){
               :(walkOpt&&walkOpt.minutes!==null
               ? walkOpt.minutes
               : walkMinutesEstimate(nearest.destStation.straightKm));
+            nearest.destWalkDistanceM=destStationMatch?0
+              :(walkOpt&&typeof walkOpt.distanceM==="number"
+              ? walkOpt.distanceM
+              : Math.round(nearest.destStation.straightKm*1250));
+            nearest.destWalkDistanceEstimated=destStationMatch?false
+              :(walkOpt?!!walkOpt.estimated:true);
           }
           var result={ok:true,origin:origin,destination:destination,
             destStation:destStationMatch,
@@ -5383,18 +5564,21 @@ function buildBusRemainingOptions(point,destination,settings,gbfs,osm,
   var bikeSec=bikeRow?bikeRow.sec:(bikeM/1000/13)*3600;
   var options=[];
   options.push({mode:"walk",available:footM<=2500,
-    reason:footM<=2500?null:"徒歩には遠い（約"+round1(footM/1000)+"km）",
-    distanceKm:round1(footM/1000),
+    reason:footM<=2500?null:"徒歩には遠い（道なり約"+round1(footM/1000)+"km）",
+    distanceKm:round1(footM/1000),distanceM:Math.round(footM),
+    estimated:!footRow,
     minutes:Math.max(1,Math.round(footSec/60)),minutesHigh:null,
     fareYen:0,fareHighYen:0,detail:null});
   options.push(makeBikeOption(bikeM/1000,bikeSec,settings,gbfs,osm,
-    point,destination,"バス停から","目的地から","バス停近く","帰る場所の近く"));
+    point,destination,"バス停から","目的地から","バス停近く","帰る場所の近く",
+    !bikeRow));
   var fare=taxiFare(carM,night);
   var taxiMinutes=Math.max(2,Math.round((carSec/60)*1.15+3));
   var overCap=settings.taxiCapYen!==null&&fare.low>settings.taxiCapYen;
   options.push({mode:"taxi",available:!overCap,
     reason:overCap?"上限"+yen(settings.taxiCapYen)+"超え":null,
-    distanceKm:round1(carM/1000),minutes:taxiMinutes,
+    distanceKm:round1(carM/1000),distanceM:Math.round(carM),
+    estimated:!carRow,minutes:taxiMinutes,
     minutesHigh:Math.round(taxiMinutes*1.4),
     fareYen:fare.low,fareHighYen:fare.high,
     detail:night?"深夜割増込み概算":"概算"});
@@ -5422,12 +5606,52 @@ function enrichBusCandidates(result,destination,dep){
   (result.busCandidates||[]).forEach(function(c){
     if(c.state==="viable"&&!c.alightLatLon) finish(c,[]);
   });
+  /* 出発地から乗車・降車バス停までの道なり距離（座標が取れた場合だけ。
+     取れない場合は表示側で徒歩分数からの推定と明示する） */
+  var origin=result.origin;
+  var distPromise=Promise.resolve();
+  if(origin&&typeof origin.lat==="number"){
+    var boardPts=[], boardCands=[], alightPts=[], alightCands=[];
+    (result.busCandidates||[]).forEach(function(c){
+      if(c.boardLatLon){ boardPts.push(c.boardLatLon); boardCands.push(c); }
+      if(c.alightLatLon){ alightPts.push(c.alightLatLon); alightCands.push(c); }
+    });
+    if(boardPts.length||alightPts.length){
+      distPromise=Promise.all([
+        boardPts.length?osrmFromOne("routed-foot",origin,boardPts)
+          :Promise.resolve(null),
+        alightPts.length?osrmFromOne("routed-car",origin,alightPts)
+          :Promise.resolve(null)
+      ]).then(function(tables){
+        boardCands.forEach(function(c,i){
+          var m=(tables[0]&&tables[0].distances[0]&&
+            tables[0].distances[0][i]!=null)
+            ? tables[0].distances[0][i]
+            : haversineKm(origin.lat,origin.lon,
+                c.boardLatLon.lat,c.boardLatLon.lon)*1250;
+          c.boardOriginRoadM=Math.round(m);
+          c.boardOriginRoadEstimated=!(tables[0]&&tables[0].distances[0]&&
+            tables[0].distances[0][i]!=null);
+        });
+        alightCands.forEach(function(c,i){
+          var m=(tables[1]&&tables[1].distances[0]&&
+            tables[1].distances[0][i]!=null)
+            ? tables[1].distances[0][i]
+            : haversineKm(origin.lat,origin.lon,
+                c.alightLatLon.lat,c.alightLatLon.lon)*1300;
+          c.alightOriginRoadM=Math.round(m);
+          c.alightOriginRoadEstimated=!(tables[1]&&tables[1].distances[0]&&
+            tables[1].distances[0][i]!=null);
+        });
+      }).catch(function(){});
+    }
+  }
   var list=(result.busCandidates||[]).filter(function(c){
     return c.state==="viable"&&c.alightLatLon; });
-  if(!list.length) return Promise.resolve();
+  if(!list.length) return distPromise;
   var points=list.map(function(c){ return c.alightLatLon; });
   var mobility=result.mobilityData||{gbfs:{},osm:{ok:false,ports:[]}};
-  return Promise.all([
+  return distPromise.then(function(){ return Promise.all([
     osrmTable("routed-car",points,destination),
     osrmTable("routed-foot",points,destination),
     osrmTable("routed-bike",points,destination),
@@ -5462,7 +5686,7 @@ function enrichBusCandidates(result,destination,dep){
         settings,mobility.gbfs||{},mobility.osm||{ok:false,ports:[]},
         night,null,null,null,c.alightKm));
     });
-  });
+  }); });
 }
 /* 行けるだけ行く候補の区間手段（徒歩・シェアモビリティ・タクシー）。
    乗車駅までのアクセスと、降りた駅から帰る場所までの仕上げで共通。
@@ -5483,18 +5707,21 @@ function buildLegOptions(fromPoint,toPoint,settings,gbfs,osm,night,
   var bikeSec=bikeRow?bikeRow.sec:(bikeM/1000/13)*3600;
   var options=[];
   options.push({mode:"walk",available:footM<=2500,
-    reason:footM<=2500?null:"徒歩には遠い（約"+round1(footM/1000)+"km）",
-    distanceKm:round1(footM/1000),
+    reason:footM<=2500?null:"徒歩には遠い（道なり約"+round1(footM/1000)+"km）",
+    distanceKm:round1(footM/1000),distanceM:Math.round(footM),
+    estimated:!footRow,
     minutes:Math.max(1,Math.round(footSec/60)),minutesHigh:null,
     fareYen:0,fareHighYen:0,detail:null});
   options.push(makeBikeOption(bikeM/1000,bikeSec,settings,gbfs,osm,
-    fromPoint,toPoint,rentLabel,dockLabel,rentNearLabel,dockNearLabel));
+    fromPoint,toPoint,rentLabel,dockLabel,rentNearLabel,dockNearLabel,
+    !bikeRow));
   var fare=taxiFare(carM,night);
   var taxiMinutes=Math.max(2,Math.round((carSec/60)*1.15+3));
   var overCap=settings.taxiCapYen!==null&&fare.low>settings.taxiCapYen;
   options.push({mode:"taxi",available:!overCap,
     reason:overCap?"上限"+yen(settings.taxiCapYen)+"超え":null,
-    distanceKm:round1(carM/1000),minutes:taxiMinutes,
+    distanceKm:round1(carM/1000),distanceM:Math.round(carM),
+    estimated:!carRow,minutes:taxiMinutes,
     minutesHigh:Math.round(taxiMinutes*1.4),
     fareYen:fare.low,fareHighYen:fare.high,
     detail:night?"深夜割増込み概算":"概算"});
@@ -5522,7 +5749,9 @@ function enrichAdvanceCandidates(result,probes,origin,destination,dep){
     osrmTable("routed-foot",alightPoints,destination),
     osrmTable("routed-bike",alightPoints,destination),
     loadOsmPorts([boardPoints.concat([origin]),
-                  alightPoints.concat([destination])])
+                  alightPoints.concat([destination])]),
+    /* 降りる駅まで出発地から道なり何kmか（車ルート・表示用） */
+    osrmFromOne("routed-car",origin,alightPoints)
   ]).then(function(tables){
     var osm=mobility.osm||{ok:false,ports:[]};
     if(tables[6]&&tables[6].ok){
@@ -5578,6 +5807,14 @@ function enrichAdvanceCandidates(result,probes,origin,destination,dep){
         sharedLines:probe.pair.sharedLines,
         queryRank:probe.pair.rank,
         alightHomeKm:round1(probe.stops.alightHomeKm),
+        alightOriginRoadM:Math.round(
+          (tables[7]&&tables[7].distances[0]&&
+           tables[7].distances[0][i]!=null)
+            ? tables[7].distances[0][i]
+            : haversineKm(origin.lat,origin.lon,
+                alight.lat,alight.lon)*1300),
+        alightOriginRoadEstimated:!(tables[7]&&tables[7].distances[0]&&
+          tables[7].distances[0][i]!=null),
         route:route,feasibility:feas,
         accessOptions:accessOptions,lastOptions:lastOptions,
         lastOption:lastOption,
@@ -5663,7 +5900,16 @@ function maybeGoogleAll(result,origin,destination,dep){
     if(at.getTime()<dep.getTime()) at=dep;
     return {departureTime:at,trainOnly:true};
   };
-  return findLastTrain(countingQuery,origin,destination,dep,walk)
+  /* 正規終電の照会先は帰る場所の最寄り駅。帰る場所の座標で
+     照会すると、途中の駅で降りて長く歩く便（例: 六本木→汐留
+     →徒歩約1時間）が最新便として混ざるため */
+  var lastTrainDest=destStation
+    ? {lat:destStation.lat,lon:destStation.lon} : destination;
+  return findLastTrain(countingQuery,origin,lastTrainDest,dep,walk,
+    {destStation:destStation,
+     destWalkMinutes:(result.nearest&&
+       typeof result.nearest.destWalkMinutes==="number")
+       ? result.nearest.destWalkMinutes:null})
   .then(function(found){
     result.lastTrain=found;
     if(found.status==="ok"||found.status==="noroute"){
@@ -5742,12 +5988,14 @@ function maybeGoogleAll(result,origin,destination,dep){
       var built=buildBusCandidates(collected,dep,destination,destStation,
         trainLeaveByInfo(result),existingRouteSignatures(result));
       result.busCandidates=built.candidates;
-      result.busRescue=pickBusRescue(collected,dep,destination);
+      result.busRescue=pickBusRescue(collected,dep,destination,origin);
       result.busHiddenCount=built.hiddenCount;
       result.busStatus=anyResponse?"done":"error";
       rerender();
-      return enrichBusCandidates(result,destination,dep)
-        .then(function(){ rerender(); });
+      return Promise.all([
+        enrichBusCandidates(result,destination,dep),
+        enrichBusRescueDistances(result.busRescue,origin)
+      ]).then(function(){ rerender(); });
     });
   }).then(function(){
     if(result.busStatus==="pending") result.busStatus="done";
@@ -5814,10 +6062,12 @@ return fieldName+"「"+esc(place.label)+"」付近として検索しました。
 }
 return "";
 }
-function figuresHtml(distanceKm,minutes,minutesHigh,fareYen,fareHighYen){
+function figuresHtml(distanceKm,minutes,minutesHigh,fareYen,fareHighYen,dist){
 var parts=[];
 if(distanceKm!==null&&distanceKm!==undefined)
-parts.push('<span class="fig dist">約'+distanceKm+'km</span>');
+parts.push('<span class="fig dist">'+
+esc(dist?roadDistText(dist)
+  :routeDistanceLabel(distanceKm*1000,false))+'</span>');
 if(minutes!==null&&minutes!==undefined)
 parts.push('<span class="fig min">約'+minutes+
 (minutesHigh?"〜<wbr>"+minutesHigh:"")+'分</span>');
@@ -5832,12 +6082,13 @@ parts.join('<span class="fig-sep" aria-hidden="true">・</span>')+'</div>';
 function optionHtml(o){
 var figures="", body="";
 if(o.available){
-figures=figuresHtml(o.distanceKm,o.minutes,o.minutesHigh,o.fareYen,o.fareHighYen);
+figures=figuresHtml(o.distanceKm,o.minutes,o.minutesHigh,o.fareYen,o.fareHighYen,
+distFromOption(o));
 if(o.plans&&o.plans.length){
 body=o.plans.map(mobilityPlanHtml).join("");
 }else if(o.detail) body='<div class="opt-detail">'+esc(o.detail)+'</div>';
 }else{
-figures=figuresHtml(o.distanceKm,null,null,null,null);
+figures=figuresHtml(o.distanceKm,null,null,null,null,distFromOption(o));
 body='<div class="opt-reason">'+esc(o.reason||"利用できません")+'</div>';
 }
 return '<div class="opt'+(o.available?"":" unavailable")+'">'+
@@ -5851,6 +6102,55 @@ figures+body+'</div></div>';
    分からない路線は「電車」とだけ書いて作らない。
    ケツ＝現在地を出られる最終時刻（hardDeadline）。出発目安は
    ケツの3分前（乗車バッファ3分込み）で、関係を併記する。 */
+/* 候補カード短縮表示の距離行。出発地から乗車駅・降車駅までの
+   道なり距離を、詳細を開かなくても見える位置に出す */
+function candDistHtml(texts){
+  var list=(texts||[]).filter(Boolean);
+  if(!list.length) return "";
+  return '<p class="cand-dist">'+esc(list.join("／"))+"</p>";
+}
+/* 行けるだけ行く候補: 出発地→乗車駅（アクセス手段のルート）と
+   出発地→降りる駅（車ルート）の道なり距離 */
+function advanceCandDistText(c,result){
+  var from=originShortLabel(result&&result.origin);
+  var access=c.feasibility&&c.feasibility.option
+    ? c.feasibility.option : null;
+  var boardDist=distFromOption(access)||
+    distFromOptions(c.accessOptions,"walk");
+  var texts=[
+    originDistText(from,placeSuffixLabel(c.boardName,"駅"),boardDist),
+    originDistText(from,placeSuffixLabel(c.alightName,"駅"),
+      typeof c.alightOriginRoadM==="number"
+        ? {m:c.alightOriginRoadM,
+           estimated:!!c.alightOriginRoadEstimated,kind:"車ルート"}
+        : null)
+  ].filter(Boolean);
+  return texts.join("／");
+}
+/* バス活用候補: 出発地→乗車バス停（徒歩ルート）と
+   出発地→降車バス停（車ルート）。バス停座標が取れない場合は
+   乗車側だけ徒歩分数×80mの推定として明示する */
+function busCandDistText(c,result){
+  var from=originShortLabel(result&&result.origin);
+  var route=c.nextRoute||c.lastRoute||c.outRoute;
+  var boardDist=(typeof c.boardOriginRoadM==="number")
+    ? {m:c.boardOriginRoadM,
+       estimated:!!c.boardOriginRoadEstimated,kind:"徒歩ルート"}
+    : (route&&route.leadingWalkMinutes>0
+        ? {m:route.leadingWalkMinutes*80,estimated:true,kind:null}
+        : null);
+  var texts=[
+    originDistText(from,
+      placeSuffixLabel(c.boardStop||"近くの","バス停"),boardDist),
+    originDistText(from,
+      placeSuffixLabel(c.alightStop||"","バス停"),
+      typeof c.alightOriginRoadM==="number"
+        ? {m:c.alightOriginRoadM,
+           estimated:!!c.alightOriginRoadEstimated,kind:"車ルート"}
+        : null)
+  ].filter(Boolean);
+  return texts.join("／");
+}
 function genericModePhrase(o){
   if(!o) return null;
   if(o.mode==="walk") return "徒歩";
@@ -6214,18 +6514,25 @@ function lastTrainHtmlBody(result){
     result.busStatus,!!busCand);
   var fromName=(train&&train.departureStop)?train.departureStop:oSt.name;
   var toName=(train&&train.arrivalStop)?train.arrivalStop:dSt.name;
-  var walkLine="出発地から"+esc(oSt.name)+"駅まで徒歩約"+
-    nearest.originWalkMinutes+"分（約"+round1(oSt.straightKm)+"km"+
-    (nearest.originWalkEstimated?"・推定":"")+"）";
+  var originLabel=originShortLabel(result.origin);
+  var walkLine=esc(originLabel)+"から"+esc(oSt.name)+"駅まで徒歩約"+
+    nearest.originWalkMinutes+"分（"+
+    esc(roadDistText({m:nearest.originWalkDistanceM,
+      estimated:nearest.originWalkDistanceEstimated,
+      kind:"徒歩ルート"}))+"）";
   if(nearest.destWalkMinutes){
     walkLine+="／"+esc(dSt.name)+"駅から帰る場所まで徒歩約"+
-      nearest.destWalkMinutes+"分";
+      nearest.destWalkMinutes+"分（"+
+      esc(roadDistText({m:nearest.destWalkDistanceM,
+        estimated:nearest.destWalkDistanceEstimated,
+        kind:"徒歩ルート"}))+"）";
   }
   var head='<p class="lt-kicker">終電チェック</p>'+
     '<p class="lt-route">'+esc(fromName)+'駅<span class="arrow">→</span>'+
     esc(toName)+'駅</p><p class="lt-walk">'+walkLine+"</p>";
   var busRescueBlock=(train&&result.busRescue)
-    ? busRescueHtml(result.busRescue,train.departureTime,"帰る場所") : "";
+    ? busRescueHtml(result.busRescue,train.departureTime,"帰る場所",
+        originShortLabel(result.origin)) : "";
   var originForMaps=result.origin.lat+","+result.origin.lon;
   var destForMaps=result.destination.lat+","+result.destination.lon;
   var mapsLink='<a class="maps-btn lt-maps" target="_blank" rel="noopener" href="'+
@@ -6234,7 +6541,7 @@ function lastTrainHtmlBody(result){
   /* 徒歩乗り換えパターンが終電として採用された場合は、1行表現で
      乗り換えの形と徒歩分数（距離からの推定）を明示する */
   var walkDetail=(train&&train.walkTransfer)
-    ? '<p class="lt-detail">'+esc(routeOneLine(train,{
+    ? '<p class="lt-detail">'+oneLineHtml(routeOneLine(train,{
         prefixParts:originOneLinePrefix(result.origin,"徒歩",
           train.departureStop)}))+
       "（"+esc(train.walkTransfer.fromName)+"駅→"+
@@ -6298,7 +6605,8 @@ function lastTrainHtmlBody(result){
       (busCand.totalFare!==null&&busCand.totalFare!==undefined
         ? "・合計約"+yen(busCand.totalFare) : "")+"です。"+lastBusNote+"</p>"+
       '<p class="lt-detail">詳しくは下のバス活用候補を見てください。'+
-      "バス停までは徒歩約"+busRoute.leadingWalkMinutes+"分です。</p>";
+      "バス停までは徒歩約"+busRoute.leadingWalkMinutes+"分です。"+
+      esc(busCandDistText(busCand,result))+"</p>";
     return '<section class="lasttrain rescue" role="alert" aria-label="終電・終バスチェック">'+
       head+busBody+walkDetail+busRescueBlock+mapsLink+"</section>";
   }
@@ -6323,7 +6631,9 @@ function lastTrainHtmlBody(result){
       fmtTime(feas.train.arrivalTime)+"に"+esc(rescue.alightName)+"駅着、そこから"+
       modeLabel(rescue.lastOption)+"で"+fmtTime(rescue.totalArrival)+
       "帰宅見込み・"+advanceFareText(rescue)+
-      "。出発目安は"+fmtTime(feas.leaveBy)+"です。詳しくは下の行けるだけ行く候補カードを見てください。</p>";
+      "。出発目安は"+fmtTime(feas.leaveBy)+"です。"+
+      esc(advanceCandDistText(rescue,result))+
+      "。詳しくは下の行けるだけ行く候補カードを見てください。</p>";
     return '<section class="lasttrain rescue" role="alert" aria-label="終電チェック">'+
       head+body+walkDetail+busRescueBlock+mapsLink+"</section>";
   }
@@ -6403,6 +6713,7 @@ function overallEntries(result){
         "駅で降りて"+modeLabel(c.lastOption),
       arrival:c.totalArrival,fare:c.totalFare,
       fareKnown:c.totalFareKnown,trainFareKnown:c.trainFareKnown,
+      distText:advanceCandDistText(c,result),
       score:c.score});
   });
   (result.busCandidates||[]).forEach(function(c){
@@ -6412,6 +6723,7 @@ function overallEntries(result){
         (c.bestOption?modeLabel(c.bestOption):"徒歩"),
         arrival:c.totalArrival,fare:c.totalFare,
         fareKnown:c.totalFare,trainFareKnown:true,
+        distText:busCandDistText(c,result),
         score:c.totalArrival.getTime()/60000*0.4+
           ((c.totalFare||0)/50)-
           ((busHardMs(c)||0)/60000)});
@@ -6427,7 +6739,10 @@ function overallHtml(result){
   return '<section class="overall" aria-label="保険候補の比較">'+
     "<h3>保険候補の比較（遅い順・安い順・到着のバランス順）</h3><ol>"+
     entries.map(function(e){
-      return "<li>"+esc(e.label)+' <span class="ov-fig">'+fmtTime(e.arrival)+
+      return "<li>"+esc(e.label)+
+        (e.distText?'<br><span class="cand-dist">'+esc(e.distText)+
+          "</span>":"")+
+        ' <span class="ov-fig">'+fmtTime(e.arrival)+
         "着見込み"+(e.fare!==null&&e.fare!==undefined
           ?"・合計約"+yen(e.fare)
           :(e.fareKnown!==null&&e.fareKnown!==undefined
@@ -6635,8 +6950,13 @@ function originCandidateHtml(c,result,defaultOpen){
   var originForMaps=result.origin.lat+","+result.origin.lon;
   /* 短縮表示は1行表現＋ケツ＋合計到着・合計概算料金だけ。
      バッジ・路線・距離・区間・手段・ポート等は詳細側に出す */
+  var boardDistText=originDistText(originShortLabel(result.origin),
+    placeSuffixLabel(c.stationName,"駅"),
+    distFromOption(accessOption)||
+      distFromOptions(c.options,"walk")||
+      estimatedRoadDist(c.straightKm,1.25));
   var detail=badge+ketsuDetailHtml+
-    '<p class="badge-reason">出発地まで直線'+c.straightKm+"km</p>"+
+    '<p class="badge-reason">'+esc(boardDistText)+"</p>"+
     lineChipsHtml(c.lines)+pattern+
     boardingTrainHtml(c,result)+
     '<div class="options">'+c.options.map(optionHtml).join("")+"</div>"+
@@ -6653,8 +6973,8 @@ function originCandidateHtml(c,result,defaultOpen){
   return '<article class="card'+(rescue===c?" top":"")+
     (feas&&(feas.state==="out"||feas.state==="noroute")?" out":"")+
     (chosen?" chosen":"")+'">'+
-    '<div class="cand-head"><h3 class="cand-oneline">'+esc(oneLine)+
-    "</h3></div>"+ketsuHtml+
+    '<div class="cand-head"><h3 class="cand-oneline">'+oneLineHtml(oneLine)+
+    "</h3></div>"+candDistHtml([boardDistText])+ketsuHtml+
     originSummaryHtml(c,result,accKey,open)+
     accBodyHtml(accKey,open,detail)+
     "</article>";
@@ -6763,9 +7083,23 @@ function comboSectionHtml(result){
       '<div class="card-actions">'+
       '<button type="button" class="choose-btn" data-choose="'+esc(key)+'">'+
       (chosen?"✓ これに決めた":"これにする")+"</button></div>";
+    var comboDistText=[
+      originDistText(originShortLabel(result.origin),
+        placeSuffixLabel(oc.stationName,"駅"),
+        distFromOption(feas.option)||
+          distFromOptions(oc.options,"walk")),
+      originDistText(originShortLabel(result.origin),
+        placeSuffixLabel(ac.stationName,"駅"),
+        typeof ac.originRoadM==="number"
+          ? {m:ac.originRoadM,estimated:!!ac.originRoadEstimated,
+             kind:"車ルート"}
+          : estimatedRoadDist(
+              haversineKm(result.origin.lat,result.origin.lon,
+                ac.lat,ac.lon),1.3))
+    ].filter(Boolean).join("／");
     return '<article class="card top'+(chosen?" chosen":"")+'">'+
-      '<div class="cand-head"><h3 class="cand-oneline">'+esc(oneLine)+
-      "</h3></div>"+ketsuHtml+
+      '<div class="cand-head"><h3 class="cand-oneline">'+oneLineHtml(oneLine)+
+      "</h3></div>"+candDistHtml([comboDistText])+ketsuHtml+
       summary+accBodyHtml(accKey,open,detail)+"</article>";
   }).join("");
   return html;
@@ -6853,8 +7187,9 @@ function advanceCandidateHtml(c,result,defaultOpen){
       :"／電車運賃は照会で取れなかったため合計に含めていません")+
     "</div>"+
     '<div class="tl-sub">その夜の最後の便（終電）です。'+
-    esc(c.alightName)+"駅から帰る場所まで直線約"+c.alightHomeKm+
-    "kmです。</div>"+
+    esc(c.alightName)+"駅から帰る場所まで"+
+    esc(roadDistText(distFromOptions(c.lastOptions,"taxi")||
+      estimatedRoadDist(c.alightHomeKm,1.3)))+"です。</div>"+
     (feas.state==="viable"
       ? '<div class="tl-total">合計 '+fmtTime(c.totalArrival)+
         "帰宅見込み・"+advanceFareText(c)+"（"+
@@ -6899,8 +7234,9 @@ function advanceCandidateHtml(c,result,defaultOpen){
     "</div>";
   return '<article class="card'+(rescue===c?" top":"")+
     (feas.state==="out"?" out":"")+(chosen?" chosen":"")+'">'+
-    '<div class="cand-head"><h3 class="cand-oneline">'+esc(oneLine)+
-    "</h3></div>"+ketsuHtml+summary+
+    '<div class="cand-head"><h3 class="cand-oneline">'+oneLineHtml(oneLine)+
+    "</h3></div>"+candDistHtml([advanceCandDistText(c,result)])+
+    ketsuHtml+summary+
     accBodyHtml(accKey,open,detail)+"</article>";
 }
 function advanceSectionHtml(result,expiredCollector){
@@ -6997,9 +7333,17 @@ function busReasonText(c,result){
       " は、電車のケツ "+fmtLeaveTime(c.trainLastLeaveBy)+" より遅いです");
   }
   if(c.reasons.indexOf("closer")>=0){
+    var alightDist=distFromOptions(c.options,"taxi")||
+      estimatedRoadDist(c.alightKm,1.3);
+    var destDist=(result.nearest&&
+        typeof result.nearest.destWalkDistanceM==="number")
+      ? {m:result.nearest.destWalkDistanceM,
+         estimated:!!result.nearest.destWalkDistanceEstimated,
+         kind:"徒歩ルート"}
+      : estimatedRoadDist(c.destStationKm,1.25);
     parts.push("降車バス停が"+(destStation?destStation.name+"駅":"最寄り駅")+
-      "より帰る場所に近いです（バス停から直線約"+round1(c.alightKm)+
-      "km／駅から約"+round1(c.destStationKm)+"km）");
+      "より帰る場所に近いです（バス停から帰る場所まで"+
+      roadDistText(alightDist)+"／駅からは"+roadDistText(destDist)+"）");
   }
   return parts.join("。")+(parts.length?"。":"");
 }
@@ -7044,8 +7388,9 @@ function busCandidateHtml(c,result,defaultOpen){
   var detail='<span class="badge bus">バス活用候補</span>'+
     (viable?"":'<span class="badge out">時間切れです</span>')+
     (c.alightKm!==null&&c.alightKm!==undefined
-      ? '<p class="badge-reason">帰る場所まで直線'+
-        round1(c.alightKm)+"km</p>" : "")+chips;
+      ? '<p class="badge-reason">降車バス停から帰る場所まで'+
+        esc(roadDistText(distFromOptions(c.options,"taxi")||
+          estimatedRoadDist(c.alightKm,1.3)))+"</p>" : "")+chips;
   if(viable){
     var reason=busReasonText(c,result);
     if(reason){
@@ -7124,8 +7469,9 @@ function busCandidateHtml(c,result,defaultOpen){
   }
   return '<article class="card bus'+(viable?" top":" out")+
     (chosen?" chosen":"")+'">'+
-    '<div class="cand-head"><h3 class="cand-oneline">'+esc(oneLine)+
-    "</h3></div>"+ketsuHtml+summary+
+    '<div class="cand-head"><h3 class="cand-oneline">'+oneLineHtml(oneLine)+
+    "</h3></div>"+candDistHtml([busCandDistText(c,result)])+
+    ketsuHtml+summary+
     accBodyHtml(accKey,open,detail)+"</article>";
 }
 function busSectionHtml(result,expiredCollector){
@@ -7227,8 +7573,7 @@ var nearbyLine="";
 if(c.isNearbyDest&&walkOpt){
   nearbyLine='<p class="badge-reason nearby-reason">'+
     esc(c.destStationName||"目的地")+"駅まで徒歩約"+walkOpt.minutes+
-    "分・約"+walkOpt.distanceKm+"km（直線約"+
-    round1(c.nearbyKm||c.straightKm)+"km）"+
+    "分（"+esc(roadDistText(distFromOption(walkOpt)))+"）"+
     (clearlyBetter
       ? "。合計がはっきり良いため、主候補より上に表示しています。"
       : "")+"</p>";
@@ -7245,11 +7590,20 @@ var lastLeg=c.isPrimaryDest?"到着"
 var pattern='<p class="pattern-line">'+esc(boarding)+
 '<span class="arrow">→</span>'+esc(c.stationName)+
 '駅で降りる<span class="arrow">→</span>'+lastLeg+"</p>";
-var distHtml=c.isPrimaryDest
-  ? '<p class="badge-reason">目的地の駅</p>'
-  : '<p class="badge-reason">'+
-    (c.isNearbyDest?esc(c.destStationName||"目的地")+"駅まで直線"
-      :"帰る場所まで直線")+c.straightKm+"km</p>";
+var alightDistText=originDistText(originShortLabel(result.origin),
+  placeSuffixLabel(c.stationName,"駅"),
+  typeof c.originRoadM==="number"
+    ? {m:c.originRoadM,estimated:!!c.originRoadEstimated,kind:"車ルート"}
+    : estimatedRoadDist(haversineKm(result.origin.lat,result.origin.lon,
+        c.lat,c.lon),1.3));
+var homeDistText=esc(c.stationName)+"駅から"+
+  (c.isNearbyDest?esc(c.destStationName||"目的地")+"駅"
+    :"帰る場所")+"まで"+
+  roadDistText(distFromOptions(c.options,"taxi")||
+    estimatedRoadDist(c.straightKm,1.3));
+var distHtml='<p class="badge-reason">'+
+  (c.isPrimaryDest?"目的地の駅。":"")+esc(alightDistText)+"／"+
+  esc(homeDistText)+"</p>";
 var headTotals=totalFigures(c);
 var headOption=headTotals?headTotals.option:bestOption(c,"balance");
 var headMode=headOption?genericModePhrase(headOption):null;
@@ -7307,8 +7661,8 @@ esc(mapsDirUrl(stationQuery,destForMaps,"bicycling",null))+'">自転車・徒歩
 return '<article class="card'+(c.badge||c.isPrimaryDest?" top":"")+
 (c.isNearbyDest?" nearby":"")+(chosen?" chosen":"")+
 (alightVerdict(c,result)==="noroute"?" out":"")+'">'+
-'<div class="cand-head"><h3 class="cand-oneline">'+esc(oneLine)+
-"</h3></div>"+ketsuHtml+
+'<div class="cand-head"><h3 class="cand-oneline">'+oneLineHtml(oneLine)+
+"</h3></div>"+candDistHtml([alightDistText])+ketsuHtml+
 alightSummaryHtml(c,result,accKey,open)+
 accBodyHtml(accKey,open,detail)+
 "</article>";
@@ -7386,14 +7740,25 @@ function earliestKnownDeparture(result){
   if(dep.getHours()>=4){
     cutoff=new Date(dep.getFullYear(),dep.getMonth(),dep.getDate(),2,30,0,0);
   }
+  var destStation=result.nearest?result.nearest.destStation:null;
+  var destWalk=(result.nearest&&
+      typeof result.nearest.destWalkMinutes==="number")
+    ? result.nearest.destWalkMinutes:null;
   function consider(route){
     if(!route||!route.departureTime) return;
     var t=route.departureTime.getTime();
     if(t<dep.getTime()-60000||t>dep.getTime()+8*3600*1000) return;
     if(t<=cutoff.getTime()) return;
+    /* 始発は帰る場所の最寄り駅まで電車で帰れる便だけ。
+       行けるだけ行く候補の途中駅止まりの便を始発にしない */
+    if(destStation&&!routeArrivesHomeStation(route,destStation,
+         destWalk)) return;
     found.push({date:route.departureTime,
       stationName:route.departureStop||"",
-      destination:route.headsign||""});
+      destination:route.headsign||"",
+      routeLabel:routeSegmentsLabel(route),
+      walkMinutes:(typeof route.leadingWalkMinutes==="number")
+        ? route.leadingWalkMinutes:null});
   }
   if(result.lastTrain) consider(result.lastTrain.firstTrain);
   (result.candidates||[]).forEach(function(c){
@@ -7525,20 +7890,33 @@ if(scroll) box.scrollIntoView({behavior:"smooth",block:"start"});
 return;
 }
 var dep=result.departure;
-var html='<h2 class="result-head">正規終電と保険候補'+
+/* 照会結果の説明文はⓘインフォで短縮（デフォルト非表示）。
+   照会中のステータスだけはそのまま出す */
+var transitInfoOpen=accIsOpen("info:transit",false);
+var html='<div class="result-head-row"><h2 class="result-head">正規終電と保険候補'+
 '<span style="font-size:14px;color:var(--dim);font-weight:700">（'+fmtTime(dep)+"出発"+
-(result.night?"・深夜割増込み":"")+"）</span></h2>";
+(result.night?"・深夜割増込み":"")+"）</span></h2>"+
+(result.googleChecked
+? '<button type="button" class="info-btn" data-acc="info:transit" '+
+  'data-acc-kind="info" data-info-label="照会結果の説明" '+
+  'aria-expanded="'+(transitInfoOpen?"true":"false")+'" '+
+  'aria-label="照会結果の説明'+(transitInfoOpen?"を閉じる":"を表示")+
+  '">i</button>' : "")+"</div>";
 var resolved=[resolvedLine(result.origin,"出発地"),resolvedLine(result.destination,"帰る場所")]
 .filter(Boolean).join("<br>");
 if(resolved) html+='<p class="resolved-line">'+resolved+"</p>";
+if(result.googleChecked){
+html+=accBodyHtml("info:transit",transitInfoOpen,
+'<p class="resolved-line" id="transitStatus">'+
+"電車・バスの時刻・運賃はTransit API（非公式）の照会結果です（"+
+result.googleQueriesUsed+
+"回照会・上限16回）。候補はすべてその夜の最終便基準です。</p>");
+}else{
 html+='<p class="resolved-line" id="transitStatus">'+
-(result.googleChecked
-? "電車・バスの時刻・運賃はTransit API（非公式）の照会結果です（"+result.googleQueriesUsed+
-  "回照会・上限16回）。候補はすべてその夜の最終便基準です。"
-: (result.altStatus==="pending"
+(result.altStatus==="pending"
   ? "その夜の最終便を照会しています…"
-  : "終電の判定は照会後に出します。"))+
-"</p>";
+  : "終電の判定は照会後に出します。")+"</p>";
+}
 /* 終電・終バスが全部アウトのときと始発待ち時間帯は、候補より先に
    待ちカード（休む／時間を潰す／進む）を結果の上部へ出す */
 var waitDecision=waitingCardsDecision(result);
@@ -7555,9 +7933,24 @@ departure:result.departure,
 reason:waitDecision.reason,
 taxi:result.allTaxi?{fareLow:result.allTaxi.fareYen,
   fareHigh:result.allTaxi.fareHighYen,minutes:result.allTaxi.minutes,
-  distanceKm:result.allTaxi.distanceKm}:null,
+  distanceKm:result.allTaxi.distanceKm,
+  distanceM:result.allTaxi.distanceM,
+  estimated:!!result.allTaxi.estimated}:null,
+firstWalkMinutes:(waitFirst&&result.nearest&&
+  result.nearest.originStation&&
+  waitFirst.stationName===result.nearest.originStation.name)
+  ? result.nearest.originWalkMinutes : null,
 firstTrain:waitFirst?{date:waitFirst.date,
   stationName:waitFirst.stationName||"",
+  routeLabel:waitFirst.routeLabel||"",
+  walkMinutes:(typeof waitFirst.walkMinutes==="number")
+    ? waitFirst.walkMinutes:null,
+  lat:(result.nearest&&result.nearest.originStation&&
+    waitFirst.stationName===result.nearest.originStation.name)
+    ? result.nearest.originStation.lat : null,
+  lon:(result.nearest&&result.nearest.originStation&&
+    waitFirst.stationName===result.nearest.originStation.name)
+    ? result.nearest.originStation.lon : null,
   destination:waitFirst.destination||"",
   sourceLabel:"始発はGoogle照会による参考時刻です"}:null});
 }
@@ -7581,8 +7974,18 @@ html+='<div class="alltaxi">'+
 '<div class="opt-icon" aria-hidden="true">'+MODE_ICON.taxi+'</div>'+
 '<div class="opt-body"><span class="opt-mode">全区間タクシー（比較用）</span>'+
 figuresHtml(result.allTaxi.distanceKm,result.allTaxi.minutes,
-result.allTaxi.minutesHigh,result.allTaxi.fareYen,result.allTaxi.fareHighYen)+
-'<div class="opt-detail">概算'+(result.night?"・深夜割増込み":"")+'</div></div></div>';
+result.allTaxi.minutesHigh,result.allTaxi.fareYen,result.allTaxi.fareHighYen,
+{m:result.allTaxi.distanceM,estimated:!!result.allTaxi.estimated,
+ kind:"車ルート"})+
+'<div class="opt-detail">'+
+esc(originDistText(originShortLabel(result.origin),
+  (result.destination&&
+    (result.destination.displayLabel||result.destination.label)
+    ? shortPlaceLabel(result.destination.displayLabel||
+        result.destination.label) : "帰る場所"),
+  {m:result.allTaxi.distanceM,estimated:!!result.allTaxi.estimated,
+   kind:"車ルート"}))+
+'・概算'+(result.night?"・深夜割増込み":"")+'</div></div></div>';
 }
 if(expiredCandidates.length){
 html+=groupAccHtml("group:expired",
@@ -10330,6 +10733,23 @@ function cdStatusInfo(reg, now){
         "発</span>（"+esc(formatRemainJa(first.departureTime.getTime()-now.getTime()))+"）"
         :"／始発を確認中…")};
 }
+/* 登録駅・登録ルートの起点駅までの距離（現在地が取得済みの
+   ときだけ）。道なり徒歩ルート、取れなければ推定と明示 */
+function cdCardDistHtml(key,stationName,lat,lon){
+  var nb=cdState.nearby;
+  if(!nb||!nb.pos||typeof lat!=="number"||typeof lon!=="number"){
+    return "";
+  }
+  var map=cdRegisteredDistances(cdNearbyRegisteredEntries());
+  var dist=map[key]||{m:Math.round(
+    haversineKm(nb.pos.lat,nb.pos.lon,lat,lon)*1250),
+    estimated:true,minutes:null};
+  var text=originDistText("現在地",
+    placeSuffixLabel(stationName,"駅"),
+    {m:dist.m,estimated:!!dist.estimated,kind:"徒歩ルート"});
+  if(dist.minutes) text+="・徒歩約"+dist.minutes+"分";
+  return '<p class="cd-dist-line">'+esc(text)+"</p>";
+}
 function cdCardHtml(reg, index, now){
   var e=cdState.data[reg.id];
   var status=cdStatusInfo(reg,now);
@@ -10363,6 +10783,7 @@ function cdCardHtml(reg, index, now){
     '" aria-label="'+esc(cdRegOneLine(reg))+'のカウントダウンを開く">'+
     (dbBadge?'<p class="cd-line">'+dbBadge+"</p>":"")+
     '<h3 class="cd-station cd-oneline">'+esc(cdRegOneLine(reg))+"</h3>"+
+    cdCardDistHtml("reg:"+reg.id,reg.stationName,reg.lat,reg.lon)+
     lastRow+
     '<p class="cd-status'+(status.kind==="done"||status.kind==="error"?" out":
       status.kind==="keyless"||status.kind==="loading"||status.kind==="noroute"
@@ -10684,6 +11105,8 @@ function transferRouteCardHtml(route,index,now){
       "</span>":"")+"</p>"+
     '<h3 class="tr-route-name">'+esc(transferRouteOneLine(route))+"</h3>"+
     '<p class="tr-legs-line">'+esc(legsLine)+"</p>"+
+    cdCardDistHtml("route:"+route.id,route.legs[0].stationName,
+      route.legs[0].lat,route.legs[0].lon)+
     lastRow+
     '<p class="cd-status'+(status.kind==="out"||status.kind==="done"||
       status.kind==="short"?" out":
@@ -11923,9 +12346,12 @@ function cdNearbyAlreadyRegistered(reg){
       leg.refName===reg.refName;
   });
 }
-function cdNearbyDistanceLabel(km){
-  return km<1 ? "直線約"+Math.max(10,Math.round(km*1000/10)*10)+"m"
-    : "直線約"+round1(km)+"km";
+function cdNearbyDistanceLabel(g){
+  var dist=(g&&typeof g.roadM==="number")
+    ? {m:g.roadM,estimated:!!g.roadEstimated,kind:"徒歩ルート"}
+    : estimatedRoadDist(g?g.km:null,1.25);
+  return originDistText("現在地",
+    placeSuffixLabel(g?g.name:"","駅"),dist);
 }
 function cdNearbyTarget(reg, now){
   var dbEntry=cdDbEntryForReg(reg);
@@ -12054,10 +12480,14 @@ function maybeCdBusRescue(force){
       (routes||[]).forEach(function(route){ route.sourceQuery="arrival"; });
       if(cdState.busRescue.key!==key) return;
       cdState.busRescue.status="done";
-      cdState.busRescue.candidate=pickBusRescue(routes,now,home);
+      cdState.busRescue.candidate=pickBusRescue(routes,now,home,pos);
       cdState.busRescue.trainBaseline=
         latestTrainDepartureFromRoutes(routes,now);
       renderNearbyCard();
+      enrichBusRescueDistances(cdState.busRescue.candidate,pos)
+      .then(function(){
+        if(cdState.busRescue.key===key) renderNearbyCard();
+      });
     },function(){
       if(cdState.busRescue.key!==key) return;
       cdState.busRescue.status="error";
@@ -12084,7 +12514,8 @@ function cdBusRescueHtml(now){
   var selectedLast=cdNearbyLastTrainDate(now);
   if(selectedLast&&(!baseline||selectedLast>baseline)) baseline=selectedLast;
   if(!baseline) return "";
-  return busRescueHtml(candidate,baseline,cache.homeLabel||"帰る場所");
+  return busRescueHtml(candidate,baseline,cache.homeLabel||"帰る場所",
+    "現在地");
 }
 /* 登録ルート・登録駅からワンタップで選ぶ入口。
    毎回GPS→駅→路線→方向と選ぶ手間を省くため、現在地の最寄り駅
@@ -12095,6 +12526,8 @@ function cdNearbyRegisteredEntries(){
   (cdState.routes||[]).forEach(function(route){
     entries.push({key:"route:"+route.id,kind:"route",id:route.id,
       label:transferRouteOneLine(route),
+      stationName:route.legs[0].stationName,
+      lat:route.legs[0].lat,lon:route.legs[0].lon,
       sub:route.legs.length>1?"登録ルート・実質終電":"登録ルート"});
   });
   (cdState.regs||[]).forEach(function(reg){
@@ -12107,25 +12540,75 @@ function cdNearbyRegisteredEntries(){
     });
     if(dup) return;
     entries.push({key:"reg:"+reg.id,kind:"reg",id:reg.id,
-      label:cdRegOneLine(reg),sub:"登録駅"});
+      label:cdRegOneLine(reg),stationName:reg.stationName,
+      lat:reg.lat,lon:reg.lon,sub:"登録駅"});
   });
   return entries;
+}
+var cdRegDistCache={key:null,map:{},loading:false};
+function cdRegisteredDistances(entries){
+  var nb=cdState.nearby;
+  if(!nb.pos) return {};
+  var key=nb.pos.lat.toFixed(4)+","+nb.pos.lon.toFixed(4)+"|"+
+    entries.map(function(e){ return e.key; }).join(";");
+  if(cdRegDistCache.key===key) return cdRegDistCache.map;
+  if(cdRegDistCache.loading) return {};
+  var points=entries.filter(function(e){
+    return typeof e.lat==="number"&&typeof e.lon==="number"; });
+  if(!points.length) return {};
+  cdRegDistCache={key:key,map:{},loading:true};
+  osrmFromOne("routed-foot",nb.pos,points).then(function(t){
+    var map={};
+    points.forEach(function(e,i){
+      var m=(t&&t.distances[0]&&t.distances[0][i]!=null)
+        ? t.distances[0][i] : null;
+      var sec=(t&&t.durations[0]&&t.durations[0][i]!=null)
+        ? t.durations[0][i] : null;
+      if(m!==null){
+        map[e.key]={m:Math.round(m),estimated:false,
+          minutes:sec!==null?Math.max(1,Math.ceil(sec/60)):null};
+      }
+    });
+    cdRegDistCache={key:key,map:map,loading:false};
+    renderNearbyCard();
+    renderCdList();
+  }).catch(function(){
+    cdRegDistCache={key:key,map:{},loading:false};
+  });
+  return {};
 }
 function cdNearbyRegisteredHtml(now){
   var entries=cdNearbyRegisteredEntries();
   if(!entries.length) return "";
   var nb=cdState.nearby;
+  var regDistMap=cdRegisteredDistances(entries);
   var html='<div class="cd-registered">'+
     '<p class="cd-registered-head">登録から選ぶ（ワンタップ）</p>'+
     '<div class="cd-registered-list">'+
     entries.map(function(e){
+      var dist=null;
+      if(nb.pos&&typeof e.lat==="number"){
+        dist=regDistMap[e.key]||
+          {m:Math.round(haversineKm(nb.pos.lat,nb.pos.lon,
+              e.lat,e.lon)*1250),
+           estimated:true,
+           minutes:walkMinutesEstimate(
+             haversineKm(nb.pos.lat,nb.pos.lon,e.lat,e.lon))};
+      }
+      var distText=dist
+        ? originDistText("現在地",
+            placeSuffixLabel(e.stationName||"","駅"),
+            {m:dist.m,estimated:!!dist.estimated,kind:"徒歩ルート"})+
+          (dist.minutes?"・徒歩約"+dist.minutes+"分":"")
+        : "";
       return '<button type="button" class="cd-registered-btn" '+
         'data-cd-registered-kind="'+esc(e.kind)+'" '+
         'data-cd-registered-id="'+esc(e.id)+'" aria-pressed="'+
         String(nb.selectedRegisteredKey===e.key)+
         '" aria-label="'+esc(e.label)+'のカウントダウンを開く"><span>'+
         esc(e.label)+'</span><span class="cd-registered-sub">'+
-        esc(e.sub)+"</span></button>";
+        esc(e.sub)+(distText?"／"+esc(distText):"")+
+        "</span></button>";
     }).join("")+"</div>";
   if(nb.fromRegistered&&nb.reg){
     html+='<div class="cd-registered-countdown">'+
@@ -12202,7 +12685,8 @@ function renderNearbyCard(){
   }else if(nb.status==="ready"){
     html+=cdBusRescueHtml(now);
     html+='<p class="cd-nearby-meta">近い順に'+nb.candidates.length+
-      "駅（直線距離・徒歩は目安）。駅の路線をタップしてください。</p>"+
+      "駅（現在地からの道なり距離・徒歩分数）。"+
+      "駅の路線をタップしてください。</p>"+
       '<div class="cd-results">'+
       nb.candidates.map(function(g,gi){
         var stationSelected=!!(nb.station&&nb.station.name===g.name&&
@@ -12233,8 +12717,8 @@ function renderNearbyCard(){
         return '<div class="cd-result-card'+
           (stationSelected?" selected":"")+'">'+
           '<p class="cd-result-name">'+esc(g.name)+"駅</p>"+
-          '<p class="cd-result-meta">'+esc(cdNearbyDistanceLabel(g.km))+
-          "・徒歩約"+g.walkMinutes+"分目安</p>"+
+          '<p class="cd-result-meta">'+esc(cdNearbyDistanceLabel(g))+
+          "・徒歩約"+g.walkMinutes+"分</p>"+
           '<div class="cd-line-chips">'+g.lines.map(function(line){
             return '<button type="button" class="cd-line-chip" '+
               'data-nearby-chip="'+gi+'" data-nearby-line="'+esc(line)+
@@ -12363,6 +12847,31 @@ function cdNearbyGps(){
       nb.fromRegistered=false; nb.selectedRegisteredKey=null;
       nb.ends=[]; nb.notice="";
       renderNearbyCard();
+      /* 現在地から候補駅までの道なり距離（徒歩ルート）で更新する。
+         取れない場合は推定表示のままにする */
+      osrmFromOne("routed-foot",{lat:lat,lon:lon},candidates)
+      .then(function(t){
+        if(nb.pos!==undefined&&nb.candidates!==candidates) return;
+        candidates.forEach(function(g,i){
+          var m=(t&&t.distances[0]&&t.distances[0][i]!=null)
+            ? t.distances[0][i] : null;
+          var sec=(t&&t.durations[0]&&t.durations[0][i]!=null)
+            ? t.durations[0][i] : null;
+          if(m!==null){
+            g.roadM=Math.round(m);
+            g.roadEstimated=false;
+            if(sec!==null){
+              g.walkMinutes=Math.max(1,Math.ceil(sec/60));
+            }
+          }
+        });
+        candidates.sort(function(a,b){
+          var am=typeof a.roadM==="number"?a.roadM:a.km*1250;
+          var bm=typeof b.roadM==="number"?b.roadM:b.km*1250;
+          return am-bm;
+        });
+        renderNearbyCard();
+      }).catch(function(){});
       maybeCdBusRescue(true);
     }).catch(function(){
       nb.status="error";
@@ -13074,7 +13583,7 @@ function taxiEstimateBetween(from,to,now){
       carM=straightM*1.6;
     }
     var fare=taxiFare(carM,isNight(now));
-    return {distanceKm:round1(carM/1000),
+    return {distanceKm:round1(carM/1000),distanceM:Math.round(carM),
       minutes:Math.max(2,Math.round((carSec/60)*1.15+3)),
       fareLow:fare.low,fareHigh:fare.high,
       estimated:!(t&&t.distances[0]&&t.distances[0][0]!=null)};
@@ -13104,6 +13613,51 @@ function routeDistanceLabel(routeM,estimated){
       ? "道なり約"+Math.round(routeM/10)*10+"m"
       : "道なり約"+round1((routeM||0)/1000)+"km";
   return label+(estimated?"・推定":"");
+}
+/* 出発地から候補の駅（乗車駅・降車駅・始発駅・主要駅・バス停）までの
+   道なり距離の表示。直線距離は出さず、徒歩／車／自転車ルートの
+   距離（OSRM等）を使う。ルート距離が取れない場合は直線距離からの
+   推定として「推定」と明示する。
+   dist = {m:メートル, estimated:推定か, kind:"徒歩ルート"等} */
+function roadDistText(dist){
+  if(!dist||typeof dist.m!=="number"||!isFinite(dist.m)) return "";
+  var label=routeDistanceLabel(dist.m,dist.estimated);
+  if(!dist.estimated&&dist.kind) label+="（"+dist.kind+"）";
+  return label;
+}
+function originDistText(fromLabel,stationLabel,dist){
+  var d=roadDistText(dist);
+  if(!d||!stationLabel) return "";
+  return (fromLabel||"出発地")+"から"+stationLabel+"まで"+d;
+}
+/* 手段オプション（徒歩・タクシー・シェアモビリティ）から道なり距離を拾う。
+   distanceM があればメートル精度、無ければ distanceKm から換算する */
+function distFromOption(o){
+  if(!o) return null;
+  var m=(typeof o.distanceM==="number")?o.distanceM
+    :(typeof o.distanceKm==="number"?o.distanceKm*1000:null);
+  if(m===null) return null;
+  return {m:m,estimated:!!o.estimated,
+    kind:o.mode==="walk"?"徒歩ルート"
+      :o.mode==="taxi"?"車ルート":"自転車ルート"};
+}
+function distFromOptions(options,preferMode){
+  var list=options||[];
+  var picked=null;
+  if(preferMode){
+    picked=list.filter(function(o){ return o.mode===preferMode; })[0];
+  }
+  if(!picked) picked=list.filter(function(o){
+    return o.mode==="walk"; })[0];
+  if(!picked) picked=list.filter(function(o){
+    return o.mode==="taxi"; })[0];
+  if(!picked) picked=list[0];
+  return distFromOption(picked);
+}
+/* ルート距離が取れないときの推定（直線×係数）。表示側で「推定」と分かる */
+function estimatedRoadDist(straightKm,factor){
+  if(typeof straightKm!=="number"||!isFinite(straightKm)) return null;
+  return {m:straightKm*1000*(factor||1.25),estimated:true,kind:null};
 }
 /* 出発地が帰る場所まで徒歩10分以内なら、電車に乗る必要がない。
    終電・始発カウントダウンは出さず「もう帰る場所にいます」と出す
@@ -13167,9 +13721,11 @@ var AFTERLAST_CATEGORIES=[
 var afterLastCache={};
 function afterLastKey(ctx){
   function r(n){ return typeof n==="number"?n.toFixed(3):""; }
+  var f=ctx.firstTrain||{};
   return [r(ctx.origin.lat),r(ctx.origin.lon),
     ctx.home?r(ctx.home.lat):"",ctx.home?r(ctx.home.lon):"",
-    ctx.stationName||""].join("|");
+    ctx.stationName||"",f.stationName||"",r(f.lat),r(f.lon),
+    f.date?f.date.getTime():""].join("|");
 }
 function afterLastMapsSearchUrl(word,origin){
   return "https://www.google.com/maps/search/?api=1&query="+
@@ -13417,11 +13973,37 @@ function afterLastFetchPlaces(origin,at){
     afterLastFetchGroup("rest",origin,at),
     afterLastFetchGroup("kill",origin,at)
   ]).then(function(pair){
-    return {
-      places:afterLastMergePlaces(pair[0].places,pair[1].places),
-      radiusM:{rest:pair[0].radiusM,kill:pair[1].radiusM},
-      errors:{rest:pair[0].error,kill:pair[1].error}
-    };
+    var places=afterLastMergePlaces(pair[0].places,pair[1].places);
+    /* 施設までの道なり距離（徒歩ルート）。取れない場合は
+       表示側で推定と明示する */
+    var flat=[];
+    AFTERLAST_CATEGORIES.forEach(function(cat){
+      (places[cat.id]||[]).forEach(function(pl){ flat.push(pl); });
+    });
+    var distPromise=flat.length
+      ? osrmFromOne("routed-foot",origin,flat).then(function(t){
+          flat.forEach(function(pl,i){
+            var m=(t&&t.distances[0]&&t.distances[0][i]!=null)
+              ? t.distances[0][i] : null;
+            var sec=(t&&t.durations[0]&&t.durations[0][i]!=null)
+              ? t.durations[0][i] : null;
+            if(m!==null){
+              pl.roadM=Math.round(m);
+              pl.roadEstimated=false;
+              if(sec!==null){
+                pl.walkMinutes=Math.max(1,Math.ceil(sec/60));
+              }
+            }
+          });
+        }).catch(function(){})
+      : Promise.resolve();
+    return distPromise.then(function(){
+      return {
+        places:places,
+        radiusM:{rest:pair[0].radiusM,kill:pair[1].radiusM},
+        errors:{rest:pair[0].error,kill:pair[1].error}
+      };
+    });
   });
 }
 /* シェアモビリティで帰る選択肢（GBFS空き＋LUUP等のOSMポート） */
@@ -13452,15 +14034,55 @@ function afterLastBike(origin,home){
       reasons.push("LUUP等のポート情報（OpenStreetMap）を取得できませんでした");
     }
     return {plans:built.plans,reasons:reasons,
-      anyOk:anyGbfsOk||osm.ok,rideKm:rideKm};
+      anyOk:anyGbfsOk||osm.ok,rideKm:rideKm,
+      rideEstimated:!(table&&table.distances[0]&&
+        table.distances[0][0]!=null)};
   }).catch(function(){
     return {plans:[],reasons:["シェアモビリティの空き・ポート情報を取得できませんでした"],
       anyOk:false,rideKm:null};
   });
 }
-/* 「進む」候補の主要駅。駅データの路線数と距離から機械的に選ぶ
-   （同名で近い駅は1つにまとめ、路線は合算する）。 */
-function afterLastSelectMajorStations(stations,origin,home){
+/* 「進む」候補の主要駅の選定。
+   路線数だけで選ぶと、西麻布から六本木（近い・繁華街）より
+   東京駅（遠い・路線数が多い）が上に出てしまう。そこで
+   距離の近さを強く重み付けし、繁華街で深夜施設がありそうな
+   駅を優先するスコアにする。さらに候補上位については駅周辺
+   800mのホテル・漫画喫茶・カラオケ・24時間飲食の登録件数
+   （OpenStreetMap）を実際に数えて順位に反映し、選定理由として
+   表示する。施設数が取れない場合は距離・繁華街・路線数の
+   スコアだけで選ぶ。 */
+var AFTERLAST_NIGHTLIFE_A=[
+  "渋谷","新宿","池袋","六本木","銀座","有楽町","上野","秋葉原",
+  "浅草","錦糸町","北千住","蒲田","新橋","神田","高田馬場","中野",
+  "吉祥寺","下北沢","三軒茶屋","自由が丘","二子玉川","町田","立川",
+  "八王子","横浜","川崎","大宮","船橋","千葉","柏","札幌","仙台",
+  "新潟","金沢","名古屋","栄","京都","大阪","梅田","難波","天王寺",
+  "神戸","三宮","姫路","岡山","広島","博多","天神","小倉","熊本",
+  "鹿児島中央","那覇"];
+var AFTERLAST_NIGHTLIFE_B=[
+  "恵比寿","中目黒","目黒","五反田","大井町","赤坂","麻布十番",
+  "表参道","原宿","代々木","大塚","巣鴨","赤羽","王子","綾瀬",
+  "亀有","新小岩","小岩","大島","門前仲町","清澄白河","両国",
+  "御徒町","湯島","根津","神保町","飯田橋","市ケ谷","四ツ谷",
+  "青山一丁目","乃木坂","広尾","白金高輪","田町","浜松町",
+  "大手町","日本橋","茅場町","月島","豊洲","大崎","品川","東京",
+  "藤沢","厚木","本厚木","小田原","大船","戸塚","武蔵小杉",
+  "溝の口","登戸","調布","府中","国分寺","所沢","川越","浦和",
+  "大宮","越谷","松戸","津田沼","市川","本八幡","西船橋"];
+function afterLastStationArea(name){
+  var core=stationCoreName(name);
+  if(AFTERLAST_NIGHTLIFE_A.indexOf(core)>=0){
+    return {bonus:3.2,label:"繁華街で深夜施設が多そう"};
+  }
+  if(AFTERLAST_NIGHTLIFE_B.indexOf(core)>=0){
+    return {bonus:1.8,label:"ホテル・深夜施設がありそう"};
+  }
+  return {bonus:0,label:""};
+}
+/* 候補プール（最大8駅）。同名で近い駅は1つにまとめ路線を合算。
+   スコア = 繁華街ボーナス + 路線数（4路線で頭打ち）×0.9
+   − 距離km×2.4（距離を強く効かせる）+ 帰る方向なら0.4 */
+function afterLastMajorStationPool(stations,origin,home){
   var merged=[];
   (stations||[]).forEach(function(s){
     var km=haversineKm(origin.lat,origin.lon,s.lat,s.lon);
@@ -13487,24 +14109,110 @@ function afterLastSelectMajorStations(stations,origin,home){
     merged.push({name:s.name,lat:s.lat,lon:s.lon,lines:lines.slice(),km:km});
   });
   var homeKm=home?haversineKm(origin.lat,origin.lon,home.lat,home.lon):null;
-  var scored=merged.filter(function(s){ return s.lines.length>=2; })
-  .map(function(s){
-    var score=s.lines.length*2-s.km*0.55;
-    if(home&&homeKm!==null&&
-       haversineKm(s.lat,s.lon,home.lat,home.lon)<homeKm){
-      score+=1; /* 帰る場所へ近づく方向を少し優先 */
-    }
+  var scored=merged.map(function(s){
+    var area=afterLastStationArea(s.name);
+    var towardHome=!!(home&&homeKm!==null&&
+      haversineKm(s.lat,s.lon,home.lat,home.lon)<homeKm);
+    var score=area.bonus+Math.min(s.lines.length,4)*0.9-s.km*2.4+
+      (towardHome?0.4:0);
     return {name:s.name,lat:s.lat,lon:s.lon,lines:s.lines,km:s.km,
+      areaLabel:area.label,towardHome:towardHome,baseScore:score,
       score:score};
   }).sort(function(a,b){ return b.score-a.score; });
-  /* 近隣（約8km以内）に主要駅があれば、遠くの駅よりそちらを優先 */
-  var nearPool=scored.filter(function(s){ return s.km<=8; });
-  if(nearPool.length>=2) scored=nearPool;
+  /* 施設数を数える対象は上位8駅。同じ街の駅ばかりにならない
+     よう、プール内では約500m以内の重なりを避ける */
+  var pool=[];
+  scored.forEach(function(s){
+    if(pool.length>=8) return;
+    var tooClose=pool.some(function(p){
+      return haversineKm(p.lat,p.lon,s.lat,s.lon)<0.5; });
+    if(!tooClose) pool.push(s);
+  });
+  return pool;
+}
+/* 駅周辺800mの深夜施設の登録件数（OpenStreetMap）。
+   失敗したら null（距離・繁華街スコアだけで選ぶ） */
+function afterLastFetchStationFacilities(pool){
+  if(!pool.length) return Promise.resolve(null);
+  var clauses="";
+  pool.forEach(function(st){
+    var around="(around:800,"+st.lat+","+st.lon+")";
+    clauses+='nwr["tourism"~"^(hotel|hostel|guest_house|motel)$"]'+
+        around+";"+
+      'nwr["amenity"="internet_cafe"]'+around+";"+
+      'nwr["name"~"漫画喫茶|マンガ喫茶|ネットカフェ|快活CLUB|自遊空間|DiCE|マンボー",i]'+
+        around+";"+
+      'nwr["amenity"="karaoke_box"]'+around+";"+
+      'nwr["leisure"="karaoke_box"]'+around+";"+
+      'nwr["amenity"~"^(restaurant|fast_food|cafe)$"]'+
+        '["opening_hours"~"24/7|00:00-24:00"]'+around+";";
+  });
+  var query="[out:json][timeout:12];("+clauses+");out center tags 500;";
+  return afterLastOverpassRequest(
+      "https://overpass-api.de/api/interpreter",query,12000)
+  .catch(function(err){
+    if(err&&err.httpStatus){
+      return afterLastOverpassRequest(
+        "https://overpass.kumi.systems/api/interpreter",query,10000);
+    }
+    throw err;
+  }).then(function(data){
+    var counts=pool.map(function(){
+      return {hotel:0,manga:0,karaoke:0,food:0}; });
+    var seen={};
+    (data.elements||[]).forEach(function(e){
+      var key=e.type+"/"+e.id;
+      if(seen[key]) return;
+      seen[key]=true;
+      var tags=e.tags||{};
+      var cls=afterLastClassify(tags);
+      if(!cls) return;
+      if(cls.category==="food"&&
+         afterLastOpeningStatus(tags.opening_hours)!=="24h") return;
+      var lat=typeof e.lat==="number"?e.lat:(e.center&&e.center.lat);
+      var lon=typeof e.lon==="number"?e.lon:(e.center&&e.center.lon);
+      if(typeof lat!=="number"||typeof lon!=="number") return;
+      var bestIdx=-1,bestKm=0.85;
+      pool.forEach(function(st,i){
+        var km=haversineKm(st.lat,st.lon,lat,lon);
+        if(km<bestKm){ bestKm=km; bestIdx=i; }
+      });
+      if(bestIdx>=0) counts[bestIdx][cls.category]++;
+    });
+    return counts;
+  }).catch(function(){ return null; });
+}
+/* 施設数を反映して上位3駅を選ぶ。選定理由も組み立てる */
+function afterLastPickMajorStations(pool,counts){
+  var scored=pool.map(function(st,i){
+    var c=counts?counts[i]:null;
+    var facilityScore=c
+      ? Math.min(c.hotel,20)*0.07+Math.min(c.manga,6)*0.25+
+        Math.min(c.karaoke,8)*0.12+Math.min(c.food,10)*0.10
+      : 0;
+    var reasons=[];
+    if(st.km<=2) reasons.push("近い");
+    if(st.areaLabel) reasons.push(st.areaLabel);
+    if(c&&(c.hotel||c.manga||c.karaoke||c.food)){
+      var parts=[];
+      if(c.hotel) parts.push("ホテル"+c.hotel+"件");
+      if(c.manga) parts.push("漫画喫茶"+c.manga+"件");
+      if(c.karaoke) parts.push("カラオケ"+c.karaoke+"件");
+      if(c.food) parts.push("24時間飲食"+c.food+"件");
+      reasons.push("周辺800mに"+parts.join("・")+
+        "（OpenStreetMap登録）");
+    }
+    if(st.lines.length>=3) reasons.push(st.lines.length+"路線");
+    if(st.towardHome) reasons.push("帰る場所の方向");
+    return {name:st.name,lat:st.lat,lon:st.lon,lines:st.lines,
+      km:st.km,areaLabel:st.areaLabel,facilities:c,
+      reasons:reasons,score:st.baseScore+facilityScore};
+  }).sort(function(a,b){ return b.score-a.score; });
   var picked=[];
   scored.forEach(function(s){
     if(picked.length>=3) return;
     var tooClose=picked.some(function(p){
-      return haversineKm(p.lat,p.lon,s.lat,s.lon)<1; });
+      return haversineKm(p.lat,p.lon,s.lat,s.lon)<0.8; });
     if(!tooClose) picked.push(s);
   });
   return picked;
@@ -13512,7 +14220,12 @@ function afterLastSelectMajorStations(stations,origin,home){
 function afterLastFetchMove(ctx){
   var at=ctx.departure||new Date();
   return loadStations().then(function(stations){
-    var majors=afterLastSelectMajorStations(stations,ctx.origin,ctx.home);
+    var pool=afterLastMajorStationPool(stations,ctx.origin,ctx.home);
+    return afterLastFetchStationFacilities(pool)
+    .then(function(counts){
+      return afterLastPickMajorStations(pool,counts);
+    });
+  }).then(function(majors){
     return Promise.all(majors.map(function(st){
       return taxiEstimateBetween(ctx.origin,st,at)
       .catch(function(){ return null; })
@@ -13547,18 +14260,75 @@ function afterLastFirstMinutes(ctx){
   var min=Math.round((f.date.getTime()-base.getTime())/60000);
   return min>0?min:null;
 }
-function afterLastFirstHtml(ctx){
+function afterLastFirstHtml(ctx,data){
   var f=ctx.firstTrain;
   if(!f||!f.date||!(f.date.getTime()>Date.now())) return "";
-  var station=esc(f.stationName||ctx.stationName||"最寄り")+"駅";
+  var stationName=f.stationName||ctx.stationName||"最寄り";
+  var station=esc(stationName)+"駅";
+  var distLine="";
+  var fd=data&&data.firstDist;
+  if(fd&&typeof fd.m==="number"&&fd.m>=100){
+    distLine="<small>"+esc(originDistText(
+      originShortLabel({label:ctx.originLabel||"現在地"}),
+      placeSuffixLabel(stationName,"駅"),
+      {m:fd.m,estimated:!!fd.estimated,kind:"徒歩ルート"}))+
+      (fd.walkMinutes?"・徒歩約"+fd.walkMinutes+"分":"")+"</small>";
+  }else if(data&&data.firstDistLoading){
+    distLine="<small>始発駅までの距離を調べています…</small>";
+  }
   return '<div class="al-first">'+station+"の始発 <b>"+
     esc(f.label||fmtTime(f.date))+"発</b>"+
-    (f.destination?" "+esc(f.destination)+"行き":"")+
+    (f.routeLabel
+      ? '<span class="route-block">'+oneLineHtml(f.routeLabel)+"</span>"
+      : (f.destination?" "+esc(f.destination)+"行き":""))+
     '<span class="al-first-count">始発まで <span class="led" '+
     'data-afterlast-first="'+f.date.getTime()+'">'+
     esc(afterLastRemainText(f.date.getTime()-Date.now()))+"</span></span>"+
+    distLine+
     (f.sourceLabel?"<small>"+esc(f.sourceLabel)+
       "。運行状況は駅・公式情報で確認してください。</small>":"")+"</div>";
+}
+/* 始発駅までの道なり距離（徒歩ルート）。駅座標はctx指定を優先し、
+   無ければ駅データから同名駅で出発地に一番近いものを取る。
+   取れない場合は徒歩分数からの推定として明示する */
+function afterLastFetchFirstDist(ctx){
+  var f=ctx.firstTrain;
+  if(!f||!ctx.origin) return Promise.resolve(null);
+  var stationName=String(f.stationName||ctx.stationName||"")
+    .replace(/駅$/,"");
+  function estimate(){
+    if(typeof ctx.firstWalkMinutes==="number"&&ctx.firstWalkMinutes>0){
+      return {m:ctx.firstWalkMinutes*80,estimated:true,
+        walkMinutes:ctx.firstWalkMinutes};
+    }
+    return null;
+  }
+  function fromPoint(point){
+    if(!point) return Promise.resolve(estimate());
+    if(haversineKm(ctx.origin.lat,ctx.origin.lon,
+        point.lat,point.lon)<0.1){
+      return Promise.resolve({m:0,estimated:false,walkMinutes:0});
+    }
+    return walkMinutesBetween(ctx.origin,point).then(function(w){
+      return {m:w.distanceM!==null?w.distanceM
+          :Math.round(w.straightKm*1250),
+        estimated:w.estimated||w.distanceM===null,
+        walkMinutes:w.minutes};
+    }).catch(function(){ return estimate(); });
+  }
+  if(typeof f.lat==="number"&&typeof f.lon==="number"){
+    return fromPoint({lat:f.lat,lon:f.lon});
+  }
+  if(!stationName) return Promise.resolve(estimate());
+  return loadStations().then(function(stations){
+    var hits=stations.filter(function(st){ return st.name===stationName; });
+    if(!hits.length) return estimate();
+    hits.sort(function(a,b){
+      return haversineKm(ctx.origin.lat,ctx.origin.lon,a.lat,a.lon)-
+        haversineKm(ctx.origin.lat,ctx.origin.lon,b.lat,b.lon);
+    });
+    return fromPoint(hits[0]);
+  }).catch(function(){ return estimate(); });
 }
 function afterLastRemainText(ms){
   if(ms<=0) return "始発の時刻を過ぎました";
@@ -13577,15 +14347,18 @@ function afterLastStatusBadge(place){
   return '<span class="al-badge warn">営業時間要確認</span>';
 }
 function afterLastPlaceHtml(place,origin,at){
-  var dist=place.km<1?("約"+Math.round(place.km*1000/10)*10+"m")
-    :("約"+round1(place.km)+"km");
+  var distObj=(typeof place.roadM==="number")
+    ? {m:place.roadM,estimated:!!place.roadEstimated,kind:"徒歩ルート"}
+    : estimatedRoadDist(place.km,1.25);
+  var dist=roadDistText(distObj);
   var access;
   if(place.km<=2){
-    access="徒歩約"+walkMinutesEstimate(place.km)+"分（直線"+dist+"・推定）";
+    access="徒歩約"+(place.walkMinutes||walkMinutesEstimate(place.km))+
+      "分（"+dist+"）";
   }else{
     var bikeMin=Math.max(3,Math.ceil(place.km*1.25/13*60));
     var fare=taxiFare(place.km*1300,isNight(at||new Date()));
-    access="直線"+dist+"・自転車約"+bikeMin+"分／タクシー概算 "+
+    access=dist+"・自転車約"+bikeMin+"分（推定）／タクシー概算 "+
       yen(fare.low)+"〜"+yen(fare.high)+"（推定）";
   }
   var links="";
@@ -13710,12 +14483,23 @@ function afterLastKillCardHtml(ctx,data,recommended){
   return html;
 }
 function afterLastMoveCardHtml(ctx,data,recommended){
+  /* 説明文はⓘインフォで短縮（デフォルト非表示、タップで展開） */
+  var infoOpen=typeof state!=="undefined"&&state.accOpen
+    ? !!state.accOpen["info:afterlast-move"] : false;
   var html='<div class="al-card"><div class="al-card-head"><h4>進む</h4>'+
     (recommended?'<span class="al-badge rec">おすすめ</span>':"")+
-    '<span class="al-card-sub">施設が多い主要駅まで移動して待つ</span></div>'+
-    '<p class="al-sub">主要駅は駅データの路線数と距離から機械的に'+
-    "選んでいます。ホテルの空室や施設の営業を保証するものでは"+
-    "ありません。</p>";
+    '<span class="al-card-sub">施設が多い主要駅まで移動して待つ</span>'+
+    '<button type="button" class="info-btn" data-afterlast-move-info '+
+    'data-info-label="進む候補の説明" aria-expanded="'+
+    (infoOpen?"true":"false")+'" aria-label="進む候補の説明'+
+    (infoOpen?"を閉じる":"を表示")+'">i</button></div>'+
+    '<div class="acc-body'+(infoOpen?" open":"")+
+    '" data-afterlast-move-info-body><div class="acc-inner">'+
+    '<p class="al-sub">主要駅は、距離の近さを強く重み付けし、'+
+    "繁華街でホテル・漫画喫茶・24時間飲食がありそうな駅を"+
+    "優先して選んでいます。候補駅の周辺800mの施設登録件数"+
+    "（OpenStreetMap）も順位に反映します。ホテルの空室や"+
+    "施設の営業を保証するものではありません。</p></div></div>";
   if(data.moveLoading){
     html+='<p class="al-sub">近隣の主要駅を調べています…</p>';
   }else if(data.moveError){
@@ -13725,7 +14509,7 @@ function afterLastMoveCardHtml(ctx,data,recommended){
       esc(afterLastMapsSearchUrl("ホテル",ctx.origin))+
       '">ホテルを地図で探す</a></div>';
   }else if(!data.move||!data.move.length){
-    html+='<p class="al-sub">約15km以内に、路線数の多い主要駅が'+
+    html+='<p class="al-sub">約15km以内に、施設が多そうな主要駅が'+
       "見つかりませんでした。</p>"+
       '<div class="al-links"><a class="al-link" target="_blank" '+
       'rel="noopener" href="'+
@@ -13737,15 +14521,26 @@ function afterLastMoveCardHtml(ctx,data,recommended){
       var lineNames=st.lines.map(function(l){ return shortLineName(l); });
       var lineLabel=lineNames.slice(0,4).join("・")+
         (lineNames.length>4?" ほか":"");
+      var moveDist=item.taxi
+        ? {m:typeof item.taxi.distanceM==="number"
+             ? item.taxi.distanceM : item.taxi.distanceKm*1000,
+           estimated:!!item.taxi.estimated,kind:"車ルート"}
+        : estimatedRoadDist(st.km,1.3);
       html+='<div class="al-place"><p class="al-place-name">'+esc(st.name)+
         "駅</p>"+
+        (st.reasons&&st.reasons.length
+          ? '<p class="al-place-meta">選定理由：'+
+            esc(st.reasons.join("・"))+"</p>" : "")+
         '<p class="al-place-meta">'+st.lines.length+"路線（"+
-        esc(lineLabel)+"）／直線約"+round1(st.km)+"km<br>";
+        esc(lineLabel)+"）<br>"+
+        esc(originDistText(
+          originShortLabel({label:ctx.originLabel||"現在地"}),
+          placeSuffixLabel(st.name,"駅"),moveDist))+"<br>";
       if(item.taxi){
         html+="タクシー概算 約"+yen(item.taxi.fareLow)+
           (item.taxi.fareHigh>item.taxi.fareLow
             ?"〜"+yen(item.taxi.fareHigh):"")+"・約"+item.taxi.minutes+
-          "分（約"+item.taxi.distanceKm+"km"+
+          "分（"+esc(roadDistText(moveDist))+
           (isNight(ctx.departure||new Date())?"・深夜割増込み":"")+
           "）<br>";
       }
@@ -13753,8 +14548,8 @@ function afterLastMoveCardHtml(ctx,data,recommended){
         yen(item.bikeFare.low)+
         (item.bikeFare.high>item.bikeFare.low
           ?"〜"+yen(item.bikeFare.high):"")+
-        "（事業者で異なります。空き・返却ポートはアプリで確認、"+
-        "飲酒時は運転不可）</p>"+
+        "（距離からの推定。事業者で異なります。空き・返却ポートは"+
+        "アプリで確認、飲酒時は運転不可）</p>"+
         '<div class="al-links"><a class="al-link" target="_blank" '+
         'rel="noopener" href="'+
         esc(afterLastMapsSearchUrl(st.name+"駅 ホテル",st))+'">'+
@@ -13781,8 +14576,14 @@ function afterLastHomeCardHtml(ctx,data){
     html+='<p class="al-big">約'+yen(data.taxi.fareLow)+
       (data.taxi.fareHigh>data.taxi.fareLow
         ?"〜"+yen(data.taxi.fareHigh):"")+"</p>"+
-      '<p class="al-sub">出発地から'+esc(ctx.homeLabel||"帰る場所")+"まで 約"+
-      data.taxi.minutes+"分・約"+data.taxi.distanceKm+"km"+
+      '<p class="al-sub">'+
+      esc(originDistText(
+        originShortLabel({label:ctx.originLabel||"現在地"}),
+        ctx.homeLabel||"帰る場所",
+        {m:typeof data.taxi.distanceM==="number"
+           ? data.taxi.distanceM : data.taxi.distanceKm*1000,
+         estimated:!!data.taxi.estimated,kind:"車ルート"}))+
+      "・約"+data.taxi.minutes+"分"+
       (isNight(now)?"・深夜割増込み":"")+"の概算です。</p>";
   }else if(!data.homeLoading){
     html+='<p class="al-sub">帰る場所が分からないため、タクシー概算は出せません。'+
@@ -13808,8 +14609,10 @@ function afterLastHomeCardHtml(ctx,data){
       html+='<p class="al-sub">'+esc(data.bike.reasons.join("／"))+"</p>";
     }
     if(data.bike.rideKm&&data.bike.rideKm>10){
-      html+='<p class="al-warn">距離が約'+round1(data.bike.rideKm)+
-        "kmあるので、深夜に自転車・キックボードで帰るのは"+
+      html+='<p class="al-warn">距離が'+
+        esc(roadDistText({m:data.bike.rideKm*1000,
+          estimated:!!data.bike.rideEstimated,kind:"自転車ルート"}))+
+        "あるので、深夜に自転車・キックボードで帰るのは"+
         "現実的でないかもしれません。</p>";
     }
   }else if(data.bike){
@@ -13848,12 +14651,22 @@ function afterLastBuildHtml(ctx,data){
     orderNote="始発の時刻が確認できないため「休む」を先に表示して"+
       "います。";
   }
+  /* 説明文はⓘインフォで短縮（デフォルト非表示、タップで展開）。
+     開閉状態はstate.accOpenに保持し、再描画でもリセットしない */
+  var infoOpen=typeof state!=="undefined"&&state.accOpen
+    ? !!state.accOpen["info:afterlast"] : false;
   var html='<section class="afterlast" aria-label="'+esc(title)+'">'+
-    "<h3>"+esc(title)+"</h3>"+
+    '<div class="afterlast-head-row"><h3>'+esc(title)+"</h3>"+
+    '<button type="button" class="info-btn" data-afterlast-info '+
+    'data-info-label="待ちカードの説明" aria-expanded="'+
+    (infoOpen?"true":"false")+'" aria-label="待ちカードの説明'+
+    (infoOpen?"を閉じる":"を表示")+'">i</button></div>'+
+    '<div class="acc-body'+(infoOpen?" open":"")+
+    '" data-afterlast-info-body><div class="acc-inner">'+
     '<p class="al-note">「休む」「時間を潰す」「進む」の3枚と、'+
     "そのまま帰る場合を比べられます。料金・時刻はすべて概算で、"+
-    "確定価格ではありません。"+esc(orderNote)+"</p>";
-  html+=afterLastFirstHtml(ctx);
+    "確定価格ではありません。"+esc(orderNote)+"</p></div></div>";
+  html+=afterLastFirstHtml(ctx,data);
   var builders={rest:afterLastRestCardHtml,kill:afterLastKillCardHtml,
     move:afterLastMoveCardHtml};
   order.forEach(function(id,index){
@@ -13879,7 +14692,8 @@ function afterLastLoad(ctx){
   if(afterLastCache[key]) return afterLastCache[key];
   var entry={ctx:ctx,data:{places:null,placesLoading:true,
     radiusM:null,errors:null,move:null,moveLoading:true,moveError:null,
-    bike:null,taxi:null,homeLoading:true}};
+    bike:null,taxi:null,homeLoading:true,
+    firstDist:null,firstDistLoading:!!ctx.firstTrain}};
   afterLastCache[key]=entry;
   function update(){
     afterLastUpdateSlots(key,afterLastBuildHtml(entry.ctx,entry.data));
@@ -13896,6 +14710,14 @@ function afterLastLoad(ctx){
     entry.data.errors={rest:(err&&err.message)||"施設検索に失敗しました",
       kill:(err&&err.message)||"施設検索に失敗しました"};
     entry.data.placesLoading=false;
+    update();
+  });
+  afterLastFetchFirstDist(ctx).then(function(fd){
+    entry.data.firstDist=fd;
+    entry.data.firstDistLoading=false;
+    update();
+  }).catch(function(){
+    entry.data.firstDistLoading=false;
     update();
   });
   afterLastFetchMove(ctx).then(function(result){
@@ -14430,15 +15252,17 @@ function nomikaiOutBigHtml(heading,firstTrain,now,walkMinutes){
     }
     return esc(heading);
   }
-  var dir=first.directionLabel
-    ? (first.lineName?shortLineName(first.lineName)+" ":"")+
-      first.directionLabel
-    : (first.destination?first.destination+"行き":"");
+  var dir=first.routeLabel
+    ? oneLineHtml(first.routeLabel)
+    : esc(first.directionLabel
+      ? (first.lineName?shortLineName(first.lineName)+" ":"")+
+        first.directionLabel
+      : (first.destination?first.destination+"行き":""));
   var leave=nomikaiFirstLeaveText(first,now,walkMinutes);
   return '<span class="fs-out-label">'+esc(heading)+"</span>"+
     '<span class="fs-first-time">始発 '+
     esc(fmtTime(first.date))+"発</span>"+
-    (dir?'<span class="fs-first-dir">'+esc(dir)+"</span>":"")+
+    (dir?'<span class="fs-first-dir">'+dir+"</span>":"")+
     '<span class="fs-first-count led">'+
     esc(formatCountdownLabel(first.date.getTime()-now.getTime()))+"</span>"+
     (leave?'<span class="fs-first-leave">'+esc(leave)+"</span>":"");
@@ -14487,9 +15311,21 @@ function nomikaiAfterLastSync(m,show){
       departure:now,
       reason:m.afterLastReason||"out",
       taxi:m.taxi||null,
+      firstWalkMinutes:nomikaiFirstWalkMinutes(m,first),
       firstTrain:first?{date:first.date,
         stationName:first.stationName||m.stationName||"",
+        lat:(m.stationName&&
+          String(first.stationName||m.stationName).replace(/駅$/,"")===
+            String(m.stationName).replace(/駅$/,""))
+          ? m.stationLat : null,
+        lon:(m.stationName&&
+          String(first.stationName||m.stationName).replace(/駅$/,"")===
+            String(m.stationName).replace(/駅$/,""))
+          ? m.stationLon : null,
         destination:first.destination||first.directionLabel||"",
+        routeLabel:first.routeLabel||"",
+        walkMinutes:(typeof first.walkMinutes==="number")
+          ? first.walkMinutes:null,
         sourceLabel:first.sourceLabel||""}:null});
     return;
   }
@@ -14632,7 +15468,10 @@ function nomikaiCandidateAccessText(c){
       return nearText;
     }
     var text=from+"から"+label+"まで"+
-      (c.accessWalkMeters?nomikaiDistLabel(c.accessWalkMeters)+"・":"")+
+      (c.accessWalkMeters
+        ? roadDistText({m:c.accessWalkMeters,
+            estimated:!!c.accessWalkEstimated,kind:"徒歩ルート"})+"・"
+        : "")+
       "徒歩約"+c.accessWalkMinutes+"分";
     if(c.accessMode&&c.accessMode!=="walk"&&
        typeof c.accessMinutes==="number"){
@@ -14644,6 +15483,8 @@ function nomikaiCandidateAccessText(c){
   if(c.accessMode&&c.accessMode!=="walk"&&
      typeof c.accessMinutes==="number"){
     return from+"から"+label+"まで"+
+      (c.boardDistText?c.boardDistText.replace(
+          from+"から"+label+"まで","")+"・":"")+
       nomikaiAccessModeText(c.accessMode)+"約"+c.accessMinutes+"分";
   }
   if(c.accessLabel){
@@ -14672,6 +15513,13 @@ function nomikaiCandidateKetsuHtml(c,now){
 }
 /* 降車地点から帰る場所までの道路距離（km）。タクシー区間の
    道路距離（OSRM。取得失敗時は直線×1.3推定）を代表値にする。 */
+function nomikaiRoadDistOfOptions(options){
+  var taxi=(options||[]).filter(function(o){
+    return o.mode==="taxi"&&typeof o.distanceKm==="number"; })[0];
+  if(taxi) return distFromOption(taxi);
+  var best=options?bestOption({options:options},"balance"):null;
+  return distFromOption(best);
+}
 function nomikaiRoadKmOfOptions(options){
   var taxi=(options||[]).filter(function(o){
     return o.mode==="taxi"&&typeof o.distanceKm==="number"; })[0];
@@ -14749,6 +15597,37 @@ function nomikaiCandidatePool(result,opts){
   var destRoadKm=destCand
     ? nomikaiRoadKmOfOptions(destCand.options)
     : (destStation?round1(destStation.straightKm*1.3):null);
+  /* 出発地から乗車駅・降車駅までの道なり距離（カード表示用）。
+     直線距離は出さず、取れない場合は推定と明示する */
+  var destOriginDist=(destCand&&typeof destCand.originRoadM==="number")
+    ? {m:destCand.originRoadM,
+       estimated:!!destCand.originRoadEstimated,kind:"車ルート"}
+    : null;
+  var destHomeDist=destCand
+    ? nomikaiRoadDistOfOptions(destCand.options)
+    : (destStation?estimatedRoadDist(destStation.straightKm,1.3):null);
+  var originHomeDist=result.allTaxi
+    ? {m:typeof result.allTaxi.distanceM==="number"
+         ? result.allTaxi.distanceM
+         : result.allTaxi.distanceKm*1000,
+       estimated:!!result.allTaxi.estimated,kind:"車ルート"}
+    : null;
+  function distText(label,dist){
+    return originDistText(originLabel,label,dist);
+  }
+  function boardWalkDist(route,boardName){
+    var meters=nomikaiLeadingWalkMeters(route);
+    if(meters) return {m:meters,estimated:false,kind:"徒歩ルート"};
+    var core=String(boardName||"").replace(/駅$/,"");
+    if(nearest.originStation&&core===nearest.originStation.name&&
+       typeof nearest.originWalkDistanceM==="number"){
+      return {m:nearest.originWalkDistanceM,
+        estimated:!!nearest.originWalkDistanceEstimated,
+        kind:"徒歩ルート"};
+    }
+    var mins=route?route.leadingWalkMinutes:0;
+    return mins>0?{m:mins*80,estimated:true,kind:null}:null;
+  }
   var list=[], normal=null, normalSig="";
   var lt=result.lastTrain;
   if(lt&&lt.status==="ok"&&lt.train&&lt.train.departureTime){
@@ -14776,7 +15655,19 @@ function nomikaiCandidatePool(result,opts){
       accessFromLabel:originLabel,
       accessMode:"walk",accessMinutes:accessMin,
       accessWalkMinutes:accessMin,
-      accessWalkMeters:nomikaiLeadingWalkMeters(train),
+      accessWalkMeters:(boardWalkDist(train,
+        train.departureStop||(nearest.originStation||{}).name)||{}).m||null,
+      accessWalkEstimated:!!(boardWalkDist(train,
+        train.departureStop||(nearest.originStation||{}).name)||{}).estimated,
+      boardDistText:distText(placeSuffixLabel(
+        train.departureStop||(nearest.originStation||{}).name||
+          "最寄り","駅"),
+        boardWalkDist(train,
+          train.departureStop||(nearest.originStation||{}).name)),
+      alightDistText:distText(placeSuffixLabel(
+        train.arrivalStop||(destStation||{}).name||"帰宅最寄り","駅"),
+        destOriginDist),
+      alightHomeDist:destHomeDist,originHomeDist:originHomeDist,
       alightRoadKm:destRoadKm,originRoadKm:originRoadKm,
       oneLine:nomikaiMainOneLine(train,originLabel),
       line:fmtTime(train.departureTime)+"発 "+
@@ -14813,7 +15704,15 @@ function nomikaiCandidatePool(result,opts){
       accessFromLabel:originLabel,
       accessMode:"walk",accessMinutes:accessMin,
       accessWalkMinutes:accessMin,
-      accessWalkMeters:nomikaiLeadingWalkMeters(route),
+      accessWalkMeters:(boardWalkDist(route,route.departureStop)||{}).m||null,
+      accessWalkEstimated:!!(boardWalkDist(route,route.departureStop)||{}).estimated,
+      boardDistText:distText(
+        placeSuffixLabel(route.departureStop||"最寄り","駅"),
+        boardWalkDist(route,route.departureStop)),
+      alightDistText:distText(placeSuffixLabel(
+        route.arrivalStop||(destStation||{}).name||"帰宅最寄り","駅"),
+        destOriginDist),
+      alightHomeDist:destHomeDist,originHomeDist:originHomeDist,
       alightRoadKm:destRoadKm,originRoadKm:originRoadKm,
       oneLine:routeOneLine(route,{
         prefixParts:originOneLinePrefix(result.origin,"徒歩",
@@ -14855,7 +15754,21 @@ function nomikaiCandidatePool(result,opts){
       accessMode:"walk",
       accessMinutes:route.leadingWalkMinutes||0,
       accessWalkMinutes:route.leadingWalkMinutes||0,
-      accessWalkMeters:nomikaiLeadingWalkMeters(route),
+      accessWalkMeters:(boardWalkDist(route,
+        route.departureStop||(nearest.originStation||{}).name)||{}).m||null,
+      accessWalkEstimated:!!(boardWalkDist(route,
+        route.departureStop||(nearest.originStation||{}).name)||{}).estimated,
+      boardDistText:distText(placeSuffixLabel(
+        route.departureStop||(nearest.originStation||{}).name||
+          "最寄り","駅"),
+        boardWalkDist(route,
+          route.departureStop||(nearest.originStation||{}).name)),
+      alightDistText:distText(placeSuffixLabel(c.stationName,"駅"),
+        typeof c.originRoadM==="number"
+          ? {m:c.originRoadM,estimated:!!c.originRoadEstimated,
+             kind:"車ルート"} : null),
+      alightHomeDist:nomikaiRoadDistOfOptions(c.options),
+      originHomeDist:originHomeDist,
       alightRoadKm:nomikaiRoadKmOfOptions(c.options),
       originRoadKm:originRoadKm,
       oneLine:routeOneLine(route,{
@@ -14892,8 +15805,16 @@ function nomikaiCandidatePool(result,opts){
       accessFromLabel:originLabel,
       accessMode:feas.option.mode,accessMinutes:feas.option.minutes,
       accessWalkMinutes:walkOptB?walkOptB.minutes:null,
-      accessWalkMeters:(walkOptB&&walkOptB.distanceKm)
-        ? walkOptB.distanceKm*1000:null,
+      accessWalkMeters:walkOptB
+        ? (typeof walkOptB.distanceM==="number"
+            ? walkOptB.distanceM : walkOptB.distanceKm*1000) : null,
+      accessWalkEstimated:walkOptB?!!walkOptB.estimated:false,
+      boardDistText:distText(placeSuffixLabel(c.stationName,"駅"),
+        distFromOption(feas.option)||distFromOption(walkOptB)),
+      alightDistText:distText(placeSuffixLabel(
+        last.arrivalStop||(destStation||{}).name||"帰宅最寄り","駅"),
+        destOriginDist),
+      alightHomeDist:destHomeDist,originHomeDist:originHomeDist,
       alightRoadKm:destRoadKm,originRoadKm:originRoadKm,
       oneLine:routeOneLine(last,{
         prefixParts:[originLabel,genericModePhrase(feas.option)],
@@ -14935,8 +15856,21 @@ function nomikaiCandidatePool(result,opts){
       accessFromLabel:originLabel,
       accessMode:feas.option.mode,accessMinutes:feas.option.minutes,
       accessWalkMinutes:walkOptC?walkOptC.minutes:null,
-      accessWalkMeters:(walkOptC&&walkOptC.distanceKm)
-        ? walkOptC.distanceKm*1000:null,
+      accessWalkMeters:walkOptC
+        ? (typeof walkOptC.distanceM==="number"
+            ? walkOptC.distanceM : walkOptC.distanceKm*1000) : null,
+      accessWalkEstimated:walkOptC?!!walkOptC.estimated:false,
+      boardDistText:distText(
+        placeSuffixLabel(combo.originCand.stationName,"駅"),
+        distFromOption(feas.option)||distFromOption(walkOptC)),
+      alightDistText:distText(
+        placeSuffixLabel(combo.alightCand.stationName,"駅"),
+        typeof combo.alightCand.originRoadM==="number"
+          ? {m:combo.alightCand.originRoadM,
+             estimated:!!combo.alightCand.originRoadEstimated,
+             kind:"車ルート"} : null),
+      alightHomeDist:nomikaiRoadDistOfOptions(combo.alightCand.options),
+      originHomeDist:originHomeDist,
       alightRoadKm:nomikaiRoadKmOfOptions(combo.alightCand.options),
       originRoadKm:originRoadKm,
       oneLine:routeOneLine(last,{
@@ -14983,8 +15917,19 @@ function nomikaiCandidatePool(result,opts){
       accessFromLabel:originLabel,
       accessMode:feas.option.mode,accessMinutes:feas.option.minutes,
       accessWalkMinutes:walkOptD?walkOptD.minutes:null,
-      accessWalkMeters:(walkOptD&&walkOptD.distanceKm)
-        ? walkOptD.distanceKm*1000:null,
+      accessWalkMeters:walkOptD
+        ? (typeof walkOptD.distanceM==="number"
+            ? walkOptD.distanceM : walkOptD.distanceKm*1000) : null,
+      accessWalkEstimated:walkOptD?!!walkOptD.estimated:false,
+      boardDistText:distText(placeSuffixLabel(c.boardName,"駅"),
+        distFromOption(feas.option)||distFromOption(walkOptD)),
+      alightDistText:distText(placeSuffixLabel(c.alightName,"駅"),
+        typeof c.alightOriginRoadM==="number"
+          ? {m:c.alightOriginRoadM,
+             estimated:!!c.alightOriginRoadEstimated,kind:"車ルート"}
+          : null),
+      alightHomeDist:nomikaiRoadDistOfOptions(c.lastOptions),
+      originHomeDist:originHomeDist,
       alightRoadKm:nomikaiRoadKmOfOptions(c.lastOptions),
       originRoadKm:originRoadKm,
       oneLine:routeOneLine(c.route,{
@@ -15035,7 +15980,31 @@ function nomikaiCandidatePool(result,opts){
       accessMode:"walk",
       accessMinutes:route.leadingWalkMinutes||0,
       accessWalkMinutes:route.leadingWalkMinutes||0,
-      accessWalkMeters:nomikaiLeadingWalkMeters(route),
+      accessWalkMeters:typeof c.boardOriginRoadM==="number"
+        ? c.boardOriginRoadM
+        : (nomikaiLeadingWalkMeters(route)||
+           (route.leadingWalkMinutes>0
+             ? route.leadingWalkMinutes*80 : null)),
+      accessWalkEstimated:typeof c.boardOriginRoadM==="number"
+        ? !!c.boardOriginRoadEstimated
+        : !nomikaiLeadingWalkMeters(route),
+      boardDistText:distText(
+        placeSuffixLabel(c.boardStop||"近くの","バス停"),
+        typeof c.boardOriginRoadM==="number"
+          ? {m:c.boardOriginRoadM,
+             estimated:!!c.boardOriginRoadEstimated,kind:"徒歩ルート"}
+          : boardWalkDist(route,c.boardStop)),
+      alightDistText:distText(
+        placeSuffixLabel(c.alightStop||"","バス停"),
+        typeof c.alightOriginRoadM==="number"
+          ? {m:c.alightOriginRoadM,
+             estimated:!!c.alightOriginRoadEstimated,kind:"車ルート"}
+          : null),
+      alightHomeDist:c.options
+        ? nomikaiRoadDistOfOptions(c.options)
+        : (typeof c.alightKm==="number"
+            ? estimatedRoadDist(c.alightKm,1.3) : null),
+      originHomeDist:originHomeDist,
       alightRoadKm:roadKm,originRoadKm:originRoadKm,
       oneLine:routeOneLine(route,{
         prefixParts:originOneLinePrefix(result.origin,"徒歩",
@@ -15231,14 +16200,22 @@ function nomikaiCandidateCardHtml(c,now,label,isNext,expired){
         :"次はこれ・あと"+nomikaiRemainLabel(slackMs)+"で店を出るケツ")
       : "あと"+nomikaiRemainLabel(slackMs)+"で店を出るケツ";
   var accessText=nomikaiCandidateAccessText(c);
-  var roadText=(c.kind!=="normal"&&
-      typeof c.alightRoadKm==="number"&&
-      typeof c.originRoadKm==="number")
-    ? "降車地点から帰る場所まで道路約"+c.alightRoadKm+
-      "km（出発地からは約"+c.originRoadKm+"km）" : "";
+  var roadText=(c.kind!=="normal"&&c.alightHomeDist&&c.originHomeDist)
+    ? "降車地点から帰る場所まで"+roadDistText(c.alightHomeDist)+
+      "（出発地からは"+roadDistText(c.originHomeDist)+"）"
+    : (c.kind!=="normal"&&
+        typeof c.alightRoadKm==="number"&&
+        typeof c.originRoadKm==="number")
+      ? "降車地点から帰る場所まで"+
+        roadDistText({m:c.alightRoadKm*1000,estimated:true,kind:null})+
+        "（出発地からは"+
+        roadDistText({m:c.originRoadKm*1000,estimated:true,kind:null})+"）"
+      : "";
+  var distLine=[c.boardDistText,c.alightDistText]
+    .filter(Boolean).join("／");
   var head='<div class="nomikai-cand-top">'+
     '<span class="nomikai-cand-title">'+esc(label)+"・"+
-    esc(nomikaiCandidateOneLine(c))+
+    oneLineHtml(nomikaiCandidateOneLine(c))+
     '</span><span class="nomikai-cand-chip">'+esc(chip)+"</span></div>";
   var ketsu='<p class="nomikai-cand-ketsu">'+
     nomikaiCandidateKetsuHtml(c,now)+"</p>";
@@ -15248,7 +16225,9 @@ function nomikaiCandidateCardHtml(c,now,label,isNext,expired){
       ? "<b>約"+yen(c.totalFare)+"</b>（概算）"
       : (c.fareNote?"<b>"+esc(c.fareNote)+"</b>"
         :"料金は確認できませんでした"))+"</p>";
-  var detailInner=(accessText
+  var detailInner=(distLine
+      ? '<p class="nomikai-cand-walk">'+esc(distLine)+"</p>" : "")+
+    (accessText&&accessText!==distLine
       ? '<p class="nomikai-cand-walk">'+esc(accessText)+"</p>" : "")+
     (roadText
       ? '<p class="nomikai-cand-walk">'+esc(roadText)+"</p>" : "")+
@@ -15265,7 +16244,9 @@ function nomikaiCandidateCardHtml(c,now,label,isNext,expired){
   /* 保険候補は短縮表示がデフォルト: 1行表現＋ケツ＋合計到着・
      合計概算料金だけ。タップで詳細（区間・手段・ポート等）が開く */
   var open=!!nomikaiState.candOpen[c.id];
-  return cls+head+ketsu+meta+
+  return cls+head+
+    (distLine?'<p class="nomikai-cand-walk">'+esc(distLine)+"</p>":"")+
+    ketsu+meta+
     '<button type="button" class="acc-toggle" '+
     'data-nomikai-cand-toggle="'+esc(c.id)+'" aria-expanded="'+
     (open?"true":"false")+'"><span class="acc-label">'+
@@ -15666,6 +16647,70 @@ function nomikaiResolveOriginText(text){
 /* 参考表示の徒歩・店を出るケツ判定用。出発地（現在地／指定した
    出発地）から登録ルートの最初の出発駅までの距離・徒歩分数。
    出発地が取れていない場合は徒歩を作らない。 */
+/* 登録ルート参考表示: 出発地から起点駅までの道なり距離（徒歩ルート）。
+   取得前・取得失敗時は直線距離からの推定として明示する */
+var nomikaiRefDistCache={key:null,map:{},loading:false};
+function nomikaiRefDistKey(m,entries){
+  if(!m||!m.origin||typeof m.origin.lat!=="number") return null;
+  return m.origin.lat.toFixed(4)+","+m.origin.lon.toFixed(4)+"|"+
+    entries.map(function(e){
+      return e.departureName+"@"+
+        (typeof e.departureLat==="number"
+          ? e.departureLat.toFixed(4)+","+e.departureLon.toFixed(4)
+          : "");
+    }).join(";");
+}
+function nomikaiRefDistances(m,entries){
+  var key=nomikaiRefDistKey(m,entries);
+  if(!key) return {};
+  if(nomikaiRefDistCache.key===key) return nomikaiRefDistCache.map;
+  if(nomikaiRefDistCache.loading) return {};
+  var points=[], keys=[];
+  entries.forEach(function(e){
+    if(typeof e.departureLat==="number"&&
+       typeof e.departureLon==="number"){
+      points.push({lat:e.departureLat,lon:e.departureLon});
+      keys.push(e.departureName+"@"+e.departureLat.toFixed(4)+
+        ","+e.departureLon.toFixed(4));
+    }
+  });
+  if(!points.length){
+    nomikaiRefDistCache={key:key,map:{},loading:false};
+    return {};
+  }
+  nomikaiRefDistCache={key:key,map:{},loading:true};
+  osrmFromOne("routed-foot",m.origin,points).then(function(t){
+    var map={};
+    keys.forEach(function(k,i){
+      var mtrs=(t&&t.distances[0]&&t.distances[0][i]!=null)
+        ? t.distances[0][i] : null;
+      var sec=(t&&t.durations[0]&&t.durations[0][i]!=null)
+        ? t.durations[0][i] : null;
+      if(mtrs!==null){
+        map[k]={m:Math.round(mtrs),estimated:false,
+          minutes:sec!==null?Math.max(1,Math.ceil(sec/60)):null};
+      }
+    });
+    nomikaiRefDistCache={key:key,map:map,loading:false};
+    nomikaiState.referenceKey=null;
+    if(nomikaiState.open&&nomikaiState.model===m){
+      nomikaiRenderReference(m,new Date());
+    }
+  }).catch(function(){
+    nomikaiRefDistCache={key:key,map:{},loading:false};
+  });
+  return {};
+}
+function nomikaiRefDistOf(m,entry,map){
+  if(!m||!m.origin||typeof entry.departureLat!=="number") return null;
+  var k=entry.departureName+"@"+entry.departureLat.toFixed(4)+
+    ","+entry.departureLon.toFixed(4);
+  if(map&&map[k]) return map[k];
+  var km=haversineKm(m.origin.lat,m.origin.lon,
+    entry.departureLat,entry.departureLon);
+  return {m:Math.round(km*1250),estimated:true,
+    minutes:walkMinutesEstimate(km)};
+}
 function nomikaiMainWalk(m,entry){
   if(!entry||!entry.effective) return null;
   var label=placeSuffixLabel(entry.departureName||"出発","駅");
@@ -15680,18 +16725,28 @@ function nomikaiMainWalk(m,entry){
   }
   var km=haversineKm(m.origin.lat,m.origin.lon,
     entry.departureLat,entry.departureLon);
+  var cacheForOrigin=nomikaiRefDistCache.key&&
+    nomikaiRefDistCache.key.indexOf(
+      m.origin.lat.toFixed(4)+","+m.origin.lon.toFixed(4)+"|")===0;
+  var roadDist=nomikaiRefDistOf(m,entry,
+    cacheForOrigin?nomikaiRefDistCache.map:{});
   var minutes, estimated;
   if(m.stationName&&entry.departureName&&
      m.stationName===entry.departureName&&
      typeof m.walkMinutes==="number"&&m.walkMinutes>0){
     minutes=Math.round(m.walkMinutes);
     estimated=!!m.walkEstimated;
+  }else if(roadDist&&!roadDist.estimated&&roadDist.minutes){
+    minutes=roadDist.minutes;
+    estimated=false;
   }else{
     minutes=walkMinutesEstimate(km);
     estimated=true;
   }
   minutes=Math.max(1,minutes);
-  return {status:"ok",stationLabel:label,meters:km*1000,
+  return {status:"ok",stationLabel:label,
+    meters:roadDist?roadDist.m:km*1250,
+    distanceEstimated:roadDist?!!roadDist.estimated:true,
     minutes:minutes,estimated:estimated,
     hardDeadline:new Date(entry.effective.getTime()-minutes*60000),
     leaveKetsu:new Date(entry.effective.getTime()-
@@ -15774,8 +16829,9 @@ function nomikaiRenderReference(m,now){
     nomikaiState.referenceKey=null;
     return;
   }
-  var entries=nomikaiAnnotateEntries(m,
-    nomikaiRegisteredEntries(now),now);
+  var rawEntries=nomikaiRegisteredEntries(now);
+  var refDistMap=nomikaiRefDistances(m,rawEntries);
+  var entries=nomikaiAnnotateEntries(m,rawEntries,now);
   var key=entries.map(function(e){
     return e.name+"|"+(e.effective?e.effective.getTime():"")+"|"+
       (e._expired?"1":"0")+"|"+e.statusKind;
@@ -15795,11 +16851,21 @@ function nomikaiRenderReference(m,now){
       ? e.label+" "+fmtLateTime(e.effective)+"発"
       : (e.statusKind==="pending"||e.statusKind==="loading"
           ? "判定中" : "判定不可");
+    var dist=nomikaiRefDistOf(m,e,refDistMap);
+    var distLine=dist
+      ? '<p class="nomikai-cand-walk">'+
+        esc(originDistText(
+          originShortLabel({label:m.originLabel||"現在地"}),
+          placeSuffixLabel(e.departureName||"出発","駅"),
+          {m:dist.m,estimated:!!dist.estimated,kind:"徒歩ルート"}))+
+        (dist.minutes?"・徒歩約"+dist.minutes+"分":"")+"</p>"
+      : "";
     return '<div class="nomikai-route-row'+
       (e._expired?" passed":"")+'">'+
       '<div class="nomikai-route-top">'+
       '<span class="nomikai-route-name">'+esc(e.name)+"</span>"+
       '<span class="nomikai-route-chip">'+esc(chip)+"</span></div>"+
+      distLine+
       '<p class="nomikai-route-status">'+e.statusHtml+"</p></div>";
   }
   var expanded=!!nomikaiState.routesExpanded;
@@ -15824,7 +16890,9 @@ function nomikaiRenderReference(m,now){
 }
 /* ---- 主役＋保険の表示 ---- */
 function nomikaiFirstWalkMinutes(m,first){
-  if(!first||typeof m.walkMinutes!=="number") return null;
+  if(!first) return null;
+  if(typeof first.walkMinutes==="number") return first.walkMinutes;
+  if(typeof m.walkMinutes!=="number") return null;
   function core(name){ return String(name||"").replace(/駅$/,""); }
   if(first.stationName&&m.stationName&&
      core(first.stationName)!==core(m.stationName)) return null;
@@ -15860,8 +16928,8 @@ function nomikaiShowCurrent(m,now){
       esc(nomikaiRemainLabel(remainMs))+"</span>で<br>"+
       "店を出れば間に合う",
       urgent?"urgent":"ok",
-      "<b>"+esc(main.oneLine)+"</b>"+
-      (accessText?"<br>"+esc(accessText):"")+
+      '<span class="route-block">'+oneLineHtml(main.oneLine)+"</span>"+
+      (accessText?esc(accessText)+"<br>":"")+
       "<br>店を出るケツ <b>"+fmtLateTime(main.leaveBy)+"</b>（"+
       fmtLateTime(main.departure)+"発・乗車バッファ"+
       BOARDING_BUFFER_MIN+"分込み）"+
@@ -15872,9 +16940,11 @@ function nomikaiShowCurrent(m,now){
   }
   var mainNote;
   if(main){
-    mainNote="正規終電（"+esc(main.oneLine)+"／"+
-      fmtLateTime(main.departure)+"発）は店を出るケツ "+
-      fmtLateTime(main.leaveBy)+"を過ぎました。";
+    mainNote="正規終電は店を出るケツ <b>"+
+      fmtLateTime(main.leaveBy)+"</b>を過ぎました。"+
+      '<span class="route-block">'+oneLineHtml(main.oneLine)+
+      '<span class="route-suffix">'+fmtLateTime(main.departure)+
+      "発</span></span>";
   }else if(m.searchStatus==="error"){
     mainNote="正規終電を調べられませんでした"+
       "（Google照会に失敗）。";
@@ -15890,8 +16960,10 @@ function nomikaiShowCurrent(m,now){
     var slackMin=Math.floor(slackMs/60000);
     var nextAccess=nomikaiCandidateAccessText(next);
     var sub=mainNote+
-      "<br>次の保険候補：<b>"+esc(nomikaiCandidateOneLine(next))+
-      "</b>"+(nextAccess?"<br>"+esc(nextAccess):"")+
+      "次の保険候補："+
+      '<span class="route-block">'+
+      oneLineHtml(nomikaiCandidateOneLine(next))+"</span>"+
+      (nextAccess?esc(nextAccess)+"<br>":"")+
       "<br>店を出るケツ <b>"+fmtLateTime(next.leaveBy)+
       "</b>（"+fmtLateTime(next.departure)+"発・乗車バッファ"+
       BOARDING_BUFFER_MIN+"分込み）"+originNote;
@@ -15925,11 +16997,14 @@ function nomikaiShowCurrent(m,now){
     mainNote+"保険候補もすべて時間切れです。"+
     (first
       ? "始発は<b>"+esc(fmtTime(first.date))+"発</b>"+
-        (first.stationName?"（"+esc(first.stationName)+"駅":"")+
-        (first.destination
-          ? (first.stationName?"・":"（")+esc(first.destination)+"行き"
-          : "")+
-        ((first.stationName||first.destination)?"）":"")+"です。"
+        (first.routeLabel
+          ? '<span class="route-block">'+
+            oneLineHtml(first.routeLabel)+"</span>"
+          : (first.stationName?"（"+esc(first.stationName)+"駅":"")+
+            (first.destination
+              ? (first.stationName?"・":"（")+
+                esc(first.destination)+"行き" : "")+
+            ((first.stationName||first.destination)?"）":"")+"です。")
       : "始発の時刻は確認できていません。")+
     (first&&first.sourceLabel?"<br>"+esc(first.sourceLabel):"")+
     originNote);
@@ -16079,7 +17154,9 @@ function nomikaiVerifyMain(result,origin,home){
     ? result.nearest.destWalkMinutes:0;
   function core(name){ return String(name||"").replace(/駅$/,""); }
   result.googleQueriesUsed++;
-  return queryGoogleTransitRoutes(origin,home,
+  var verifyDest=destStation
+    ? {lat:destStation.lat,lon:destStation.lon} : home;
+  return queryGoogleTransitRoutes(origin,verifyDest,
     {departureTime:new Date(main.departureTime.getTime()+60000),trainOnly:true})
   .then(function(routes){
     var later=(routes||[]).filter(function(r){
@@ -16089,10 +17166,8 @@ function nomikaiVerifyMain(result,origin,home){
       }
       /* 降車駅が帰宅最寄り駅でない経路は主役にしない
          （ラストワンマイル側の候補として扱う） */
-      var sameStation=destStation&&
-        core(r.arrivalStop)===core(destStation.name);
-      var walkOk=(r.trailingWalkMinutes||0)<=destWalk+3;
-      if(!sameStation&&!walkOk) return false;
+      if(destStation&&!routeArrivesHomeStation(r,destStation,
+           destWalk)) return false;
       /* 発車が遅くても店を出るケツが早くなる経路は主役にしない */
       var mainLeave=main.departureTime.getTime()-
         (main.leadingWalkMinutes||0)*60000;
@@ -16243,7 +17318,10 @@ function nomikaiStartSearch(opts){
           dbEntries:dbCtx.entries||null,
           dbPrefKeys:dbCtx.prefKeys||null,
           stationName:nearest.name,
+          stationLat:nearest.lat,stationLon:nearest.lon,
           walkMinutes:walk.minutes,walkEstimated:walk.estimated,
+          walkDistanceM:walk.distanceM,
+          walkDistanceEstimated:walk.estimated||walk.distanceM===null,
           taxi:res[1]};
       });
     }).catch(function(){ return {firstTrain:null}; });
@@ -16315,6 +17393,9 @@ function nomikaiStartSearch(opts){
           firstTrain={date:lt.firstTrain.departureTime,
             stationName:lt.firstTrain.departureStop||"",
             destination:lt.firstTrain.headsign||"",
+            routeLabel:routeSegmentsLabel(lt.firstTrain),
+            walkMinutes:(typeof lt.firstTrain.leadingWalkMinutes===
+              "number")?lt.firstTrain.leadingWalkMinutes:null,
             sourceLabel:"始発はGoogle照会による参考時刻です"};
         }
         if((!firstTrain||
@@ -16325,6 +17406,9 @@ function nomikaiStartSearch(opts){
             firstTrain={date:earliest.date,
               stationName:earliest.stationName,
               destination:earliest.destination,
+              routeLabel:earliest.routeLabel||"",
+              walkMinutes:(typeof earliest.walkMinutes==="number")
+                ? earliest.walkMinutes:null,
               sourceLabel:"始発はGoogle照会による参考時刻です"};
           }
         }
@@ -16332,7 +17416,9 @@ function nomikaiStartSearch(opts){
           ? {fareLow:result.allTaxi.fareYen,
              fareHigh:result.allTaxi.fareHighYen,
              minutes:result.allTaxi.minutes,
-             distanceKm:result.allTaxi.distanceKm}
+             distanceKm:result.allTaxi.distanceKm,
+             distanceM:result.allTaxi.distanceM,
+             estimated:!!result.allTaxi.estimated}
           : (db.taxi||null);
         var searchedAt=result.searchedAt||new Date();
         var model={kind:"current",
@@ -16352,9 +17438,22 @@ function nomikaiStartSearch(opts){
             :(originRes.fresh?"ok":"unavailable"),
           stationName:(result.nearest&&result.nearest.originStation)
             ? result.nearest.originStation.name:(db.stationName||""),
+          stationLat:(result.nearest&&result.nearest.originStation)
+            ? result.nearest.originStation.lat:(db.stationLat||null),
+          stationLon:(result.nearest&&result.nearest.originStation)
+            ? result.nearest.originStation.lon:(db.stationLon||null),
           walkMinutes:(result.nearest&&
             typeof result.nearest.originWalkMinutes==="number")
             ? result.nearest.originWalkMinutes:(db.walkMinutes||0),
+          walkDistanceM:(result.nearest&&
+            typeof result.nearest.originWalkDistanceM==="number")
+            ? result.nearest.originWalkDistanceM
+            : (typeof db.walkDistanceM==="number"
+                ? db.walkDistanceM : null),
+          walkDistanceEstimated:(result.nearest&&
+            typeof result.nearest.originWalkDistanceM==="number")
+            ? !!result.nearest.originWalkDistanceEstimated
+            : !!db.walkDistanceEstimated,
           walkEstimated:db.walkEstimated,
           searchedAt:searchedAt,
           googleQueriesUsed:result.googleQueriesUsed};
@@ -16774,6 +17873,35 @@ function extraInit(){
     btn.setAttribute("aria-label",label+(nowOpen?"を閉じる":"を表示"));
     target.classList.toggle("open",nowOpen);
   });
+  /* 待ちカードのⓘ（説明文・進む候補の説明）。委譲なので
+     後から描画されたパネルにも効き、開閉状態は保持する */
+  document.addEventListener("click",function(e){
+    var btn=e.target&&e.target.closest
+      ? e.target.closest(
+          "[data-afterlast-info],[data-afterlast-move-info]") : null;
+    if(!btn) return;
+    var isMove=btn.hasAttribute("data-afterlast-move-info");
+    var key=isMove?"info:afterlast-move":"info:afterlast";
+    var nowOpen=btn.getAttribute("aria-expanded")!=="true";
+    if(typeof state!=="undefined"&&state.accOpen){
+      state.accOpen[key]=nowOpen;
+    }
+    btn.setAttribute("aria-expanded",nowOpen?"true":"false");
+    var label=btn.getAttribute("data-info-label")||"説明";
+    btn.setAttribute("aria-label",label+(nowOpen?"を閉じる":"を表示"));
+    document.querySelectorAll(isMove
+      ? "[data-afterlast-move-info-body]"
+      : "[data-afterlast-info-body]").forEach(function(body){
+      body.classList.toggle("open",nowOpen);
+    });
+    document.querySelectorAll(isMove
+      ? "[data-afterlast-move-info]"
+      : "[data-afterlast-info]").forEach(function(other){
+      other.setAttribute("aria-expanded",nowOpen?"true":"false");
+      other.setAttribute("aria-label",
+        label+(nowOpen?"を閉じる":"を表示"));
+    });
+  });
   /* 飲み会モード: 「他の登録ルートを見る（◯件）」アコーディオン。
      委譲なので毎秒の再描画で差し替わったボタンにも効く。
      開閉状態はnomikaiStateに保持し、再描画されてもリセットされない。 */
@@ -17168,7 +18296,10 @@ window.CountdownTab={
   afterLastFetchPlaces:afterLastFetchPlaces,
   afterLastOpeningStatus:afterLastOpeningStatus,
   afterLastCardOrder:afterLastCardOrder,
-  afterLastSelectMajorStations:afterLastSelectMajorStations,
+  afterLastMajorStationPool:afterLastMajorStationPool,
+  afterLastPickMajorStations:afterLastPickMajorStations,
+  routeArrivesHomeStation:routeArrivesHomeStation,
+  routeSegmentsLabel:routeSegmentsLabel,oneLineHtml:oneLineHtml,
   waitingCardsDecision:waitingCardsDecision,
   earliestKnownDeparture:earliestKnownDeparture,
   nomikaiDbFirstFromEntries:nomikaiDbFirstFromEntries,
