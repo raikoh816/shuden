@@ -789,28 +789,71 @@
   .nomikai-topbar-kicker{margin:0;padding-right:124px;
     font-size:13px;font-weight:900;letter-spacing:.08em;
     line-height:1.4;color:var(--dim)}
-  .nomikai-summary{margin:4px 0 0;padding-right:124px;
-    font-size:17px;font-weight:900;line-height:1.55;
+  /* 出発地／帰る場所は1行ずつ、ラベルと値を分けて大きく出す。
+     1行目だけ右上の閉じるボタンと重ならないよう右余白を空ける */
+  .nomikai-summary{margin:6px 0 0;
     color:var(--text);overflow-wrap:anywhere}
-  .nomikai-summary-label{color:var(--dim)}
-  .nomikai-summary-sep{color:var(--dim2);margin:0 2px}
+  .nomikai-summary-row{display:flex;align-items:baseline;
+    gap:10px;padding:3px 0}
+  .nomikai-summary-row:first-child{padding-right:124px}
+  .nomikai-summary-row+.nomikai-summary-row{
+    border-top:1px solid var(--border-soft)}
+  .nomikai-summary-label{flex:0 0 72px;font-size:13.5px;
+    font-weight:900;letter-spacing:.06em;color:var(--dim)}
+  .nomikai-summary-value{flex:1 1 auto;min-width:0;
+    font-size:21px;font-weight:900;line-height:1.4}
+  .nomikai-summary-sub{display:block;font-size:13px;
+    font-weight:800;line-height:1.55;color:var(--dim)}
   .nomikai-gps-row{display:flex;flex-wrap:wrap;align-items:center;
     gap:8px 10px;margin-top:10px}
+  .nomikai-gps-row[hidden]{display:none}
   .nomikai-gps-note{flex:1 1 190px;min-width:0;margin:0;
     font-size:13.5px;font-weight:800;line-height:1.6;
     color:var(--accent2);overflow-wrap:anywhere}
+  .nomikai-gps-note[hidden]{display:none}
   .nomikai-gps-btn{flex:0 0 auto;min-height:48px;padding:0 18px;
     border-radius:999px;background:var(--accent);
     border:1px solid var(--accent);color:var(--on-accent);
     font-size:16px;font-weight:900}
   .nomikai-gps-btn:active{transform:scale(.97)}
+  .nomikai-gps-btn[hidden]{display:none}
+  /* OK後の「場所を変える」（確定画面へ戻る） */
+  .nomikai-change-btn{flex:0 0 auto;min-height:48px;padding:0 18px;
+    border-radius:999px;background:var(--surface3);
+    border:1px solid var(--border);color:var(--cyan);
+    font-size:16px;font-weight:900}
+  .nomikai-change-btn:active{transform:scale(.97)}
+  .nomikai-change-btn[hidden]{display:none}
+  /* 場所の確定画面（開いた直後・OK前）: 結果表示は出さない */
+  #nomikaiOverlay.nomikai-setup .fs-big,
+  #nomikaiOverlay.nomikai-setup .fs-sub,
+  #nomikaiOverlay.nomikai-setup .fs-actions{display:none}
+  .nomikai-setup-title{margin:0 0 6px;font-size:22px;
+    font-weight:900;line-height:1.45;color:var(--text)}
+  .nomikai-setup-note{margin:0 0 16px;font-size:15px;
+    font-weight:800;line-height:1.7;color:var(--dim)}
+  .nomikai-ok-btn{width:100%;min-height:80px;margin-top:18px;
+    padding:12px 16px;border-radius:20px;
+    background:var(--accent);border:1px solid var(--accent);
+    color:var(--on-accent);font-size:24px;font-weight:900;
+    line-height:1.35;box-shadow:0 12px 30px rgba(255,179,0,.30)}
+  .nomikai-ok-btn small{display:block;font-size:14.5px;
+    font-weight:900;opacity:.85;margin-top:2px}
+  .nomikai-ok-btn:active{transform:scale(.985)}
+  .nomikai-ok-btn:disabled{opacity:.45;box-shadow:none}
+  .nomikai-ok-note{margin:10px 0 0;font-size:14.5px;
+    font-weight:800;line-height:1.65;color:var(--accent2);
+    text-align:center;overflow-wrap:anywhere}
+  .nomikai-ctl-addr{flex:1 1 200px;min-width:0;font-size:14px;
+    font-weight:800;line-height:1.65;color:var(--dim);
+    overflow-wrap:anywhere}
   .nomikai-controls-box{padding:14px 16px;border-radius:16px;
     background:rgba(28,44,74,.55);border:1px solid var(--border)}
   .nomikai-ctl-row{display:flex;flex-wrap:wrap;align-items:center;
     gap:8px 10px}
   .nomikai-ctl-row+.nomikai-ctl-row{margin-top:12px;
     padding-top:12px;border-top:1px solid var(--border-soft)}
-  .nomikai-ctl-label{flex:0 0 auto;font-size:15px;font-weight:900;
+  .nomikai-ctl-label{flex:0 0 72px;font-size:15px;font-weight:900;
     color:var(--dim);letter-spacing:.04em}
   .nomikai-ctl-value{flex:1 1 140px;min-width:0;font-size:18px;
     font-weight:900;line-height:1.45;color:var(--text);
@@ -1253,11 +1296,11 @@
         <li><b>タクシー概算</b>：東京23区・武蔵野・三鷹の上限運賃（初乗り1.0kmまで¥500、以降232mごと¥100、22時〜5時は深夜割増2割増）で計算し、信号待ちなどを見込んで上限側も範囲で出します。東京以外では目安として見てください。実際の料金は乗車時にご確認ください。</li>
         <li><b>シェアモビリティ</b>：事業者ごとに出します。HELLO CYCLING・ドコモ・バイクシェア（NOLL）・シクロシティ（富山）は公開データ（GBFS）から、出発地・乗車駅・降車駅・帰る場所の近くで「今借りられる台数／今返せる空き」を出します。<b>空きは検索した瞬間の数で、到着時に残っている保証はありません。</b>LUUP（電動キックボード中心）・チャリチャリ・PiPPA・COGICOGI・Ecobikeなど、空き台数の公開データが確認できない事業者は、OpenStreetMapに登録されたポート位置だけを出し、「空きはアプリで確認」と明示します（台数は作りません。ポートが登録されていない地域では出しません）。京都・大津のkotobikeはチャリチャリに承継されたため、チャリチャリとしてポート位置で表示します。料金は事業者ごとの<b>概算レンジ</b>で、正確な料金体系ではありません（HELLO CYCLING／ドコモは東京目安）。LUUPは16歳以上が対象で、免許や年齢などの利用条件が自転車と違うため、利用前に公式アプリで確認してください。</li>
         <li><b>徒歩・自転車・車の距離と時間</b>：OpenStreetMapの道路データ（OSRM）で計算します。取得できないときは直線距離×1.3で推定し、その旨を表示します。</li>
-        <li><b>終電チェック</b>：結果の先頭に、出発地の最寄駅→帰る場所の最寄駅を出します。昼間・夕方に検索しても<b>今夜の終電</b>を表示し、深夜0時〜朝4時前は前夜の終電を対象にします（終電の照会はバス含み経路に埋もれないよう電車のみで調べます）。あわせて<b>徒歩乗り換え</b>（銀座⇔銀座一丁目、有楽町⇔銀座一丁目、日比谷⇔有楽町、大手町⇔東京など東京圏の主要な駅ペア）も最大2パターン照会し、各区間の電車時刻はTransit API・徒歩区間は駅間距離からの推定で組み合わせて、<b>直行より遅く店を出られる場合だけ</b>終電として採用します（「渋谷→銀座線→銀座→徒歩→銀座一丁目→有楽町線→豊洲へ帰る場合の終電」のように1行で示します。Transit APIが既に同じ徒歩乗り換えを返している場合は重ねて照会しません）。<span id="explainTrain">試作モードでは最寄駅ペアと行けるだけ行く候補のペアだけを出し、終電の時刻判定はGoogleマップで確認します。このページでは電車の時刻・運賃を作っていません。</span></li>
+        <li><b>終電チェック</b>：結果の先頭に、出発地の最寄駅→帰る場所の最寄駅を出します。昼間・夕方に検索しても<b>今夜の終電</b>を表示し、深夜0時〜朝4時前は前夜の終電を対象にします（終電の照会はバス含み経路に埋もれないよう電車のみで調べます）。あわせて<b>徒歩乗り換え</b>（銀座⇔銀座一丁目、有楽町⇔銀座一丁目、日比谷⇔有楽町、大手町⇔東京など東京圏の主要な駅ペア）も最大2パターン照会し、各区間の電車時刻はTransit API・徒歩区間は駅間距離からの推定で組み合わせて、<b>直行より遅く店を出られる場合だけ</b>終電として採用します（「渋谷→銀座線→銀座→徒歩→銀座一丁目→有楽町線→豊洲へ帰る場合の終電」のように1行で示します。Transit APIが既に同じ徒歩乗り換えを返している場合は重ねて照会しません）。<span id="explainTrain">試作モードでは最寄駅ペアと行けるだけ行く候補のペアだけを出し、終電の時刻判定はGoogleマップで確認します。このページでは電車の時刻・運賃を作っていません。</span>出発地が帰る場所まで<b>徒歩10分以内</b>（直線ではなく<b>道なり距離</b>で判定・表示し、ルート距離が取れない場合は推定と明示）の場合は、終電チェックも候補も出さず<b>「もう帰る場所にいます（徒歩約◯分・道なり約◯m）」</b>だけを表示します。道なり<b>200m以内</b>はGPS誤差を考慮して到着済みとみなし「徒歩約1分」と出します。</li>
         <li><b>経路照会の上限</b>：1回の検索で経路の照会を<b>合計16回まで</b>に抑えます（終電チェック最大5回＋徒歩乗り換え最大4回＋行けるだけ行く候補の乗車駅×降車駅ペア最大9件＋バス活用1回（終バスの到着指定のみ）を、残り回数の中で配分。同じ照会はキャッシュして数え直しません）。候補ペアは、降りる駅が家に近い順・乗車駅までの近さ・路線の重なりを避けて優先照会し、照会しなかったペアや正規終電より早い候補は表示せず、件数と優先順位を要約に示します。<b>終バス救済</b>（終電チェックのアウト表示付近）はバス活用の照会結果をそのまま使うので、追加の照会はしません。バス停を一覧に並べず、バスが最初の公共交通区間になる経路のうちその夜の最終バスを1件だけ拾い、<b>終電より遅く出る場合だけ</b>、バス停名・終バス発車時刻・降りるバス停・そこからの徒歩／タクシー概算を出します。</li>
         <li><b>行けるだけ行く候補と間に合う判定</b>：出発地近くの乗車駅（徒歩・タクシー・シェアモビリティで届く範囲）から家方向へ向かう路線を洗い、各路線で降りる駅を家に近い順に候補化して、その駅まで行けるその夜の最終便と店を出るケツを出します。降りた駅から家までは徒歩・シェアモビリティ・タクシーの仕上げ手段と合計到着・合計概算料金を出し、正規終電よりケツが遅い候補だけを遅い順・安い順・到着のバランスで上位表示します（飲み会モードの保険候補も同じ作り方で上位3件）。乗車駅に着く時刻が終電発車の<b>3分前まで</b>に入る場合だけ「間に合う」とし、着くのが遅ければ「時間切れです（あと◯分早ければ）」と表示して候補一覧一番下の「時間切れの候補」アコーディオンへ移します。最寄駅がアウトでも行けるだけ行く候補で間に合えば、終電チェックは黄色の救済表示になります。それでも無理でも終バスが残っていれば「電車はアウト、でもバスなら◯時◯分発で間に合う」という黄色の救済表示になり、全部アウトのときだけ赤いアラートになります。</li>
         <li><b>住所の解決</b>：「○○町3-6-8」のような略式でも、国土地理院・CSIS・OpenStreetMapの住所検索を順に試して場所を特定し、正式表記を結果に表示します。丁目までしか特定できない場合は「付近」と表示します。</li>
-        <li><b>飲み会モード</b>：現在地基準で判定します。最上部にスクロール不要で常時見える固定バーで、今の設定を<b>「出発地：現在地（◯:◯◯取得）／帰る場所：自宅」</b>のように表示します（出発地が登録場所・直打ちの場合はその名前／入力内容を表示）。現在地のときは<b>「場所を変えたら『現在地を更新』を押してください」</b>の一言と<b>「現在地を更新」ボタン</b>も固定バーに置き、押すとGPSを再取得して再検索します（右下のページ更新ボタンとは別物です。開きっぱなしで現在地を追跡はしません）。その下に<b>出発地（デフォルトはGPSの現在地。プルダウンで登録済みの出発地を選ぶか、直接入力ではしご先などに差し替えできます）</b>と<b>帰る場所（プルダウンで登録済みの場所を選ぶか直接入力。切り替えると再検索します）</b>のプルダウンを置きます。場所の登録・名前編集・削除は右上の歯車マークの登録・設定画面で行います（帰宅候補タブでも同じプルダウン方式です）。主役は<b>正規終電</b>で、出発地から帰る場所までラストワンマイルなしで最寄り駅まで帰れるルートの中で一番遅い終電です（乗り換え経路が複数あれば徒歩乗り換えパターン（銀座→徒歩→銀座一丁目など）も含めて全部の中で一番遅いものを採用し、「Bar Next→徒歩→渋谷→半蔵門線→永田町→有楽町線→豊洲へ帰る場合の終電」のように、出発地（登録名・住所表記。現在地のときだけ「現在地」）から1行で経路を示します）。大きなカウントダウンは、終電発車から出発駅までの徒歩と乗車バッファ3分を引いた<b>店を出るケツ</b>基準で、残り1時間以上は◯時間◯分、1時間を切ると◯分◯秒で秒まで刻みます。時刻はTransit API照会で取得し、作りません（照会は1検索合計16回まで）。下部は<b>保険候補を最大3件</b>で、正規終電より遅く店を出られて、降車駅・バス停から帰る場所までの道路距離が出発地からより近づく候補だけを出します（正規終電より早く店を出なければならない候補は出しません）。保険候補は1行表現・ケツ・店を出るケツ・概算料金・到着時刻つきで、降車後は徒歩・シェアモビリティ・タクシーです。店を出るケツを過ぎた主役・保険候補は通常表示から外して画面一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）へ移します。全部時間切れになったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、駅までの徒歩を引いた出発目安も併記）と、待ちカード（休む／時間を潰す／進む）＋タクシー直帰・シェアモビリティ直帰へ切り替わります。登録ルートは主役ではなく、「他の登録ルートを見る」折りたたみの中に参考表示として残します。開き直しても同じ夜・同じ出発地と帰る場所なら再検索せず、出発地や帰る場所を変えたときと「現在地を更新」で再検索します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は直接入力するか、登録・設定画面での登録を促します。帰る場所の初期選択は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所は保存から48時間以内ならそちらを優先します。</li>
+        <li><b>飲み会モード</b>：開くとまず<b>場所の確定画面</b>になり、<b>出発地（デフォルトはGPSの現在地。プルダウンで登録済みの出発地を選ぶか、直接入力ではしご先などに差し替えできます）</b>と<b>帰る場所（プルダウンで登録済みの場所を選ぶか直接入力）</b>を確認・変更できます。開いただけ・場所を変えただけでは調べず、<b>「OK」ボタンを押してから終電を調べ始めます</b>（現在地はOKのときに取得します。確定画面の「現在地を更新」はGPS取得だけです）。OK後は入力欄（プルダウン）が消え、最上部の固定バーに<b>出発地と帰る場所を1行ずつ大きく</b>表示するだけになります（現在地は取得時刻つき）。場所を変えたいときは固定バーの<b>「場所を変える」</b>で確定画面へ戻れます（選択は保持）。現在地のときは<b>「場所を変えたら『現在地を更新』を押してください」</b>の一言と<b>「現在地を更新」ボタン</b>も固定バーに置き、OK後に押すとGPSを再取得して再検索します（右下のページ更新ボタンとは別物です。開きっぱなしで現在地を追跡はしません）。場所の登録・名前編集・削除は右上の歯車マークの登録・設定画面で行います（帰宅候補タブでも同じプルダウン方式です）。出発地が帰る場所まで<b>徒歩10分以内</b>（直線ではなく<b>道なり距離</b>で判定・表示し、取れない場合は推定と明示。道なり<b>200m以内</b>はGPS誤差を考慮して「徒歩約1分」）の場合は電車に乗る必要がないので、終電・始発カウントダウンは出さず<b>「もう帰る場所にいます（徒歩約◯分・道なり約◯m）」</b>と表示します（帰宅候補でも同じです）。主役は<b>正規終電</b>で、出発地から帰る場所までラストワンマイルなしで最寄り駅まで帰れるルートの中で一番遅い終電です（乗り換え経路が複数あれば徒歩乗り換えパターン（銀座→徒歩→銀座一丁目など）も含めて全部の中で一番遅いものを採用し、「Bar Next→徒歩→渋谷→半蔵門線→永田町→有楽町線→豊洲へ帰る場合の終電」のように、出発地（登録名・住所表記。現在地のときだけ「現在地」）から1行で経路を示します）。大きなカウントダウンは、終電発車から出発駅までの徒歩と乗車バッファ3分を引いた<b>店を出るケツ</b>基準で、残り1時間以上は◯時間◯分、1時間を切ると◯分◯秒で秒まで刻みます。時刻はTransit API照会で取得し、作りません（照会は1検索合計16回まで）。下部は<b>保険候補を最大3件</b>で、正規終電より遅く店を出られて、降車駅・バス停から帰る場所までの道路距離が出発地からより近づく候補だけを出します（正規終電より早く店を出なければならない候補は出しません）。保険候補は1行表現・ケツ・店を出るケツ・概算料金・到着時刻つきで、降車後は徒歩・シェアモビリティ・タクシーです。店を出るケツを過ぎた主役・保険候補は通常表示から外して画面一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）へ移します。全部時間切れになったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、駅までの徒歩を引いた出発目安も併記）と、待ちカード（休む／時間を潰す／進む）＋タクシー直帰・シェアモビリティ直帰へ切り替わります。登録ルートは主役ではなく、「他の登録ルートを見る」折りたたみの中に参考表示として残します。開き直すと再び場所の確定画面から始まります。同じ夜・同じ出発地と帰る場所でOKした場合は再検索せず前回の結果を使い、「現在地を更新」（OK後）では再検索します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は直接入力するか、登録・設定画面での登録を促します。帰る場所の初期選択は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所は保存から48時間以内ならそちらを優先します。</li>
         <li><b>候補の表示</b>：候補カードは<b>短縮表示がデフォルト</b>で、「Bar Next→徒歩→渋谷駅→山手線→東京駅→タクシーで帰る場合」のような<b>1行表現</b>（どこからどこまで行って次に何をするか）＋<b>ケツ時刻</b>（その夜の最終便に乗る場合に出発地を出られる最終時刻。深夜は24時表記）＋<b>合計到着・合計概算料金</b>だけを出します。タップするとアコーディオンが開いて、区間・手段・ポート・出発目安（ケツの3分前・乗車バッファ3分込み）などの詳細を表示します。候補はすべてその夜の最終便基準で、正規終電よりケツが遅い保険候補だけを表示します（早い候補は出しません）。ケツを過ぎた保険候補は通常表示から外し、候補一覧一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）に分けます。開閉した状態は、照会の途中表示などで再描画されてもリセットされません（新しい検索では初期状態に戻ります）。</li>
         <li><b>待ちカード</b>：終電・終バスが行けるだけ行く候補も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（路線数の多い近隣の主要駅までタクシー・シェアサイクルで移動して待つ。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は終電DB／経路照会で分かる場合だけ出し（分からないときは時刻を作りません）、施設検索に失敗したときは理由と検索リンクを出します。施設検索はOpenStreetMapを使うため、経路照会の上限16回には数えません。</li>
         <li><b>カレンダー連携</b>：.icsファイル／ICSテキストをこの端末内で解析し、今日18時以降に終わる予定がある日にバナーを出します。予定は端末内だけに保存され、Googleカレンダーとの自動同期はWeb版には入っていません。</li>
@@ -1400,15 +1443,19 @@
   <button type="button" class="fs-close-fixed" id="nomikaiCloseTopBtn"
     aria-label="飲み会モードを閉じる">✕ 閉じる</button>
   <div class="fullscreen-inner">
-    <!-- 最上部の固定バー: 今の設定（出発地／帰る場所）と、
+    <!-- 最上部の固定バー: 今の設定（出発地／帰る場所を1行ずつ大きく）と、
          現在地のときの注意書き＋「現在地を更新」ボタン。
+         OK後は入力欄をなくし、この表示だけにする。
+         「場所を変える」で確定画面へ戻れる。
          右下のページ更新ボタンとは別物 -->
     <div class="nomikai-topbar" id="nomikaiTopbar">
       <p class="nomikai-topbar-kicker">飲み会モード</p>
-      <p class="nomikai-summary" id="nomikaiSummary"
-        aria-live="polite">出発地：現在地／帰る場所：—</p>
+      <div class="nomikai-summary" id="nomikaiSummary"
+        aria-live="polite"></div>
       <div class="nomikai-gps-row" id="nomikaiGpsRow">
-        <p class="nomikai-gps-note">場所を変えたら『現在地を更新』を押してください</p>
+        <p class="nomikai-gps-note" id="nomikaiGpsNote">確認したらOKを押してください</p>
+        <button type="button" class="nomikai-change-btn"
+          id="nomikaiChangePlaceBtn" hidden>場所を変える</button>
         <button type="button" class="nomikai-gps-btn"
           id="nomikaiRefreshTopBtn">現在地を更新</button>
       </div>
@@ -5110,7 +5157,21 @@ function runSearch(args){
   }).then(function(places){
     var origin=places.origin, destination=places.destination;
     backfillFavorite(args.destination.text,destination);
-    return loadStations().then(function(stations){
+    /* 帰る場所まで徒歩10分以内なら電車不要。終電・候補は調べず
+       「もう帰る場所にいます」だけを出す */
+    return alreadyHomeWalk(origin,destination).then(function(homeWalk){
+      if(homeWalk){
+        var homeResult={ok:true,alreadyHome:homeWalk,
+          origin:origin,destination:destination,
+          departure:dep,searchedAt:new Date(),
+          candidates:[],notes:[],googleQueriesUsed:0,
+          googleChecked:false,nomikaiSearch:!!args.nomikai};
+        state.result=homeResult; state.chosenKey=null;
+        state.accOpen={};
+        renderResults(true);
+        return homeResult;
+      }
+      return loadStations().then(function(stations){
       /* 帰る場所が駅名そのものなら、その駅の座標で検索する。 */
       var destStationMatch=destinationStationMatch(stations,destination);
       if(destStationMatch){
@@ -5225,6 +5286,7 @@ function runSearch(args){
           renderResults(true);
           return maybeGoogleAll(result,origin,destination,dep);
         });
+      });
     });
   }).catch(function(err){
     if(err&&err.failure){
@@ -7430,6 +7492,34 @@ $("originInput").dataset.manualText=s.text;
 state.originCoords=null;
 }
 runSearch(currentArgs(overrides));
+});
+if(scroll) box.scrollIntoView({behavior:"smooth",block:"start"});
+return;
+}
+/* 帰る場所まで徒歩10分以内: 終電・始発・候補は出さない */
+if(result.alreadyHome){
+var ah=result.alreadyHome;
+var ahHtml='<h2 class="result-head">帰宅候補</h2>';
+var ahResolved=[resolvedLine(result.origin,"出発地"),
+resolvedLine(result.destination,"帰る場所")]
+.filter(Boolean).join("<br>");
+if(ahResolved) ahHtml+='<p class="resolved-line">'+ahResolved+"</p>";
+ahHtml+='<section class="lasttrain ok" role="status" '+
+'aria-label="もう帰る場所にいます">'+
+'<p class="lt-kicker">帰る場所の近くです</p>'+
+'<p class="lt-big">もう帰る場所にいます</p>'+
+'<p class="lt-sub">帰る場所まで徒歩約'+ah.walkMinutes+"分（"+
+routeDistanceLabel(ah.routeM,ah.estimated)+
+"）です。電車に乗る必要はありません。</p>"+
+'<p class="lt-detail">出発地と帰る場所が徒歩10分以内'+
+"（道なり距離で判定）なので、終電・始発の判定は出しません。"+
+"場所が違う場合は、出発地と帰る場所を確認してください。</p>"+
+"</section>"+
+'<button type="button" class="refresh-btn" id="refreshBtn">再検索</button>';
+box.innerHTML=ahHtml;
+$("refreshBtn").addEventListener("click",function(){
+if(state.lastSearch) runSearch(Object.assign({},state.lastSearch,
+{departure:departureDate()}));
 });
 if(scroll) box.scrollIntoView({behavior:"smooth",block:"start"});
 return;
@@ -12995,10 +13085,51 @@ function walkMinutesBetween(from,to){
   return osrmFromOne("routed-foot",from,[to]).then(function(t){
     var sec=(t&&t.durations[0]&&t.durations[0][0]!=null)
       ? t.durations[0][0] : null;
+    /* 道なり距離（OSRMの徒歩ルート距離）。取れなければnullで、
+       呼び出し側が推定として明示する */
+    var distM=(t&&t.distances[0]&&t.distances[0][0]!=null)
+      ? t.distances[0][0] : null;
     return {minutes:sec!==null?Math.max(1,Math.ceil(sec/60))
         :walkMinutesEstimate(straightKm),
-      estimated:sec===null,straightKm:straightKm};
+      estimated:sec===null,straightKm:straightKm,
+      distanceM:distM};
   });
+}
+/* 道なり距離の表示（道なり約180m／道なり約1.2km）。
+   ルート距離が取れず推定の場合は「推定」と明示する */
+function routeDistanceLabel(routeM,estimated){
+  var label=(typeof routeM==="number"&&routeM<50)
+    ? "道なり約50m以内"
+    : (typeof routeM==="number"&&routeM<1000)
+      ? "道なり約"+Math.round(routeM/10)*10+"m"
+      : "道なり約"+round1((routeM||0)/1000)+"km";
+  return label+(estimated?"・推定":"");
+}
+/* 出発地が帰る場所まで徒歩10分以内なら、電車に乗る必要がない。
+   終電・始発カウントダウンは出さず「もう帰る場所にいます」と出す
+   （飲み会モード・帰宅候補の両方）。距離・徒歩は直線ではなく
+   道なり（OSRM徒歩ルート）で判定・表示し、取れなければ
+   直線距離×1.25の推定として明示する。道なり200m以内は
+   GPS誤差を考慮して到着済みとみなし「徒歩約1分」と出す。
+   直線1.2km超は徒歩10分になり得ないので照会しない */
+function alreadyHomeWalk(origin,destination){
+  if(!origin||!destination||
+     typeof origin.lat!=="number"||typeof destination.lat!=="number"){
+    return Promise.resolve(null);
+  }
+  var straightKm=haversineKm(origin.lat,origin.lon,
+    destination.lat,destination.lon);
+  if(straightKm>1.2) return Promise.resolve(null);
+  return walkMinutesBetween(origin,destination).then(function(w){
+    if(w.minutes>10) return null;
+    var routeEstimated=w.estimated||w.distanceM===null;
+    var routeM=w.distanceM!==null
+      ? w.distanceM : straightKm*1000*1.25;
+    var arrived=routeM<=200;
+    return {walkMinutes:arrived?1:w.minutes,
+      estimated:routeEstimated,straightKm:straightKm,
+      routeM:Math.round(routeM),arrived:arrived};
+  }).catch(function(){ return null; });
 }
 function nearestStationOf(stations,lat,lon){
   var best=null;
@@ -13897,8 +14028,9 @@ function closeSettings(){
   if(typeof nomikaiState==="undefined"||!nomikaiState.open){
     document.body.style.overflow="";
   }else{
-    /* 飲み会モードの上から開いていた場合は戻って再検索
-       （登録の変更を反映。同じ条件ならキャッシュを使う） */
+    /* 飲み会モードの上から開いていた場合は戻る。OK後なら再検索し
+       （登録の変更を反映。同じ条件ならキャッシュを使う）、
+       確定画面では表示を更新するだけ（調べない） */
     nomikaiRenderControls();
     nomikaiRefresh(false);
   }
@@ -14056,6 +14188,12 @@ var nomikaiState={open:false,model:null,timer:null,seq:0,cache:null,
      「現在地（◯:◯◯取得）」と出すために持つ */
   gpsFetchedAt:null,gpsFetchState:"idle",
   homeCustom:null,homeEditing:false,homeError:"",
+  /* 開始フロー: 開いたらまず場所の確定画面（confirmed=false）。
+     OKを押して初めて終電を調べる。OK後は入力欄を消し、
+     上部の出発地／帰る場所表示だけにする。「場所を変える」で
+     確定画面へ戻れる（選択は保持）。placeResolvingは登録・
+     直接入力の場所を特定中のフラグで、その間OKを押せない */
+  confirmed:false,placeResolving:false,placeResolveSeq:0,
   lastControlsHtml:null,
   referenceKey:null,referenceAt:0};
 function nomikaiRender(bigHtml,bigClass,subHtml){
@@ -15188,8 +15326,11 @@ function nomikaiRenderCandidates(m,now){
 }
 /* ================================================================
    飲み会モード（現在地基準）
-   上部: 出発地（デフォルト現在地）と帰る場所。どちらもプルダウンで
-     登録済みの場所を選ぶか直接入力する（切り替えると再検索）
+   開始: 開くとまず場所の確定画面。出発地（デフォルト現在地）と
+     帰る場所をプルダウン／直接入力で確認・変更し、OKを押して
+     初めて調べる。OK後は入力欄を消し上部表示だけにし、
+     「場所を変える」で確定画面へ戻る。帰る場所まで徒歩10分
+     以内なら「もう帰る場所にいます」だけを出す
    主役: 正規終電。出発地から帰る場所までラストワンマイルなしで
      最寄り駅まで帰れるルートの中で一番遅い終電を、1行表現＋
      店を出るケツ（終電発車−出発駅まで徒歩−バッファ3分）＋
@@ -15286,41 +15427,86 @@ function nomikaiPlaceOptionsHtml(kind,selectedValue,headOptions){
     ">直接入力する</option>";
   return html;
 }
-/* 最上部の固定バー: 今の設定を
-   「出発地：現在地（◯:◯◯取得）／帰る場所：自宅」の形で出す。
-   出発地が登録場所・直打ちの場合はその名前／入力内容を出す。
-   現在地のときだけ注意書き＋「現在地を更新」ボタンの行も出す。
-   サマリーは別要素のテキスト差し替えだけなので、プルダウンや
+/* 最上部の固定バー: 今の設定を出発地／帰る場所の1行ずつ、
+   ラベルと値を分けて大きく出す（現在地の取得時刻は小さい副行）。
+   住所は確定画面の入力欄側に出し、上部は名前だけに絞る。
+   サマリーは別要素の差し替えだけなので、プルダウンや
    直接入力フォームを作り直さない（入力中の文字を消さない） */
-function nomikaiOriginSummaryLabel(){
+function nomikaiOriginSummaryParts(){
   if(nomikaiState.originMode==="custom"&&nomikaiState.originCustom){
-    return nomikaiState.originCustom.label;
+    /* 住所は確定画面の入力欄側に出すので、上部は名前だけ */
+    return {main:nomikaiState.originCustom.label,sub:""};
   }
   if(nomikaiState.gpsFetchState==="pending"){
-    return "現在地（取得中…）";
+    return {main:"現在地",sub:"取得中…"};
   }
-  var at=nomikaiState.gpsFetchedAt||state.originCoordsAt;
-  if(at) return "現在地（"+fmtTime(at)+"取得）";
-  return "現在地（未取得）";
+  if(nomikaiState.gpsFetchedAt){
+    return {main:"現在地",
+      sub:fmtTime(nomikaiState.gpsFetchedAt)+"取得"};
+  }
+  if(!nomikaiState.confirmed){
+    return {main:"現在地",
+      sub:nomikaiState.gpsFetchState==="failed"
+        ? "取得できませんでした（OKで再取得します）"
+        : "OKを押すと取得します"};
+  }
+  var at=state.originCoordsAt;
+  return {main:"現在地",
+    sub:at?fmtTime(at)+"取得":"未取得"};
+}
+function nomikaiSummaryRowHtml(label,parts){
+  return '<div class="nomikai-summary-row">'+
+    '<span class="nomikai-summary-label">'+esc(label)+"</span>"+
+    '<span class="nomikai-summary-value">'+esc(parts.main)+
+    (parts.sub
+      ? '<span class="nomikai-summary-sub">'+esc(parts.sub)+"</span>"
+      : "")+
+    "</span></div>";
 }
 function nomikaiRenderSummary(){
   var el=$("nomikaiSummary");
   if(el){
     var fav=nomikaiSelectedFavorite();
-    var html='<span class="nomikai-summary-label">出発地：</span><b>'+
-      esc(nomikaiOriginSummaryLabel())+"</b>"+
-      '<span class="nomikai-summary-sep">／</span>'+
-      '<span class="nomikai-summary-label">帰る場所：</span><b>'+
-      esc(fav?fav.label:"未設定")+"</b>";
+    var html=nomikaiSummaryRowHtml("出発地",
+        nomikaiOriginSummaryParts())+
+      nomikaiSummaryRowHtml("帰る場所",fav
+        ? {main:fav.label,sub:""}
+        : {main:"未設定",sub:""});
     if(el.innerHTML!==html) el.innerHTML=html;
   }
+  /* 注意書き＋ボタンの行: 確定画面では「現在地を更新」（GPS取得
+     だけ・終電は調べない）、OK後は「場所を変える」＋（現在地の
+     とき）「現在地を更新」（再取得して再検索） */
   var row=$("nomikaiGpsRow");
-  if(row) row.hidden=nomikaiState.originMode==="custom";
+  var note=$("nomikaiGpsNote");
+  var changeBtn=$("nomikaiChangePlaceBtn");
+  var refreshBtn=$("nomikaiRefreshTopBtn");
+  var isGps=nomikaiState.originMode!=="custom";
+  if(row) row.hidden=!isGps&&!nomikaiState.confirmed;
+  if(note){
+    note.hidden=!isGps;
+    var noteText=!nomikaiState.confirmed
+      ? "確認したらOKを押してください"
+      : "場所を変えたら『現在地を更新』を押してください";
+    if(note.textContent!==noteText) note.textContent=noteText;
+  }
+  if(changeBtn) changeBtn.hidden=!nomikaiState.confirmed;
+  if(refreshBtn) refreshBtn.hidden=!isGps;
 }
+/* 場所の確定画面（OK前）だけ入力欄を出す。OK後は入力欄をなくし、
+   上部の出発地／帰る場所表示だけにする（変えたいときは
+   「場所を変える」でここへ戻る） */
 function nomikaiRenderControls(){
   nomikaiRenderSummary();
   var box=$("nomikaiControls");
   if(!box) return;
+  if(nomikaiState.confirmed){
+    if(nomikaiState.lastControlsHtml!==""){
+      nomikaiState.lastControlsHtml="";
+      box.innerHTML="";
+    }
+    return;
+  }
   var favs=state.favorites||[];
   var selected=nomikaiSelectedFavorite();
   var selectedKey=nomikaiState.homeFavKey==="__manual__"
@@ -15329,7 +15515,10 @@ function nomikaiRenderControls(){
   var originValue=nomikaiState.originEditing?"__manual__"
     : nomikaiState.originMode==="gps"?"__gps__"
     : nomikaiState.originFavKey||"__manual__";
-  var html='<div class="nomikai-controls-box">';
+  var html='<div class="nomikai-controls-box">'+
+    '<p class="nomikai-setup-title">場所の確定</p>'+
+    '<p class="nomikai-setup-note">出発地と帰る場所を確認してください。'+
+    'OKを押してから終電を調べます。</p>';
   /* 出発地: 現在地（デフォルト）／登録から選ぶ／直接入力 */
   html+='<div class="nomikai-ctl-row">'+
     '<span class="nomikai-ctl-label">出発地</span>'+
@@ -15348,7 +15537,7 @@ function nomikaiRenderControls(){
           nomikaiState.originCustom&&!nomikaiState.originFavKey
         ? nomikaiState.originCustom.label : "")+'">'+
       '<button type="submit" class="nomikai-ctl-btn primary"'+
-      ' data-nomikai-origin-submit>この場所で調べる</button>'+
+      ' data-nomikai-origin-submit>この場所にする</button>'+
       '<button type="button" class="nomikai-ctl-btn"'+
       ' data-nomikai-origin-cancel>やめる</button>'+
       (nomikaiState.originError
@@ -15360,13 +15549,18 @@ function nomikaiRenderControls(){
     var oc=nomikaiState.originCustom;
     html+='<div class="nomikai-ctl-sub">'+
       '<span class="nomikai-ctl-note">「'+esc(oc.label)+
-      '」から調べています'+
+      '」から調べます'+
       (oc.resolvedLabel&&oc.resolvedLabel!==oc.label
         ? "（"+esc(oc.resolvedLabel)+"）" : "")+"</span>"+
       (nomikaiState.originFavKey
         ? "" : '<button type="button" class="nomikai-ctl-btn"'+
           ' data-nomikai-origin-change>変更</button>')+
       "</div>";
+  }
+  if(!nomikaiState.originEditing&&nomikaiState.originError){
+    html+='<div class="nomikai-ctl-sub">'+
+      '<p class="nomikai-ctl-error" role="alert">'+
+      esc(nomikaiState.originError)+"</p></div>";
   }
   html+="</div>";
   /* 帰る場所: 登録から選ぶ／直接入力 */
@@ -15390,7 +15584,7 @@ function nomikaiRenderControls(){
       esc(nomikaiState.homeCustom
         ? nomikaiState.homeCustom.address : "")+'">'+
       '<button type="submit" class="nomikai-ctl-btn primary"'+
-      ' data-nomikai-home-submit>この場所で調べる</button>'+
+      ' data-nomikai-home-submit>この場所にする</button>'+
       '<button type="button" class="nomikai-ctl-btn"'+
       ' data-nomikai-home-cancel>やめる</button>'+
       (nomikaiState.homeError
@@ -15402,7 +15596,7 @@ function nomikaiRenderControls(){
     html+='<div class="nomikai-ctl-sub">'+
       '<span class="nomikai-ctl-note">「'+
       esc(nomikaiState.homeCustom.label)+
-      '」へ帰る場合で調べています</span>'+
+      '」へ帰ります</span>'+
       '<button type="button" class="nomikai-ctl-btn"'+
       ' data-nomikai-home-change>変更</button></div>';
   }else if(!favs.length){
@@ -15412,8 +15606,32 @@ function nomikaiRenderControls(){
       '登録・設定で登録してください。</span>'+
       '<button type="button" class="nomikai-ctl-btn"'+
       ' data-nomikai-open-settings>登録・設定を開く</button></div>';
+  }else if(selected&&selected.address&&
+           selected.address!==selected.label){
+    html+='<div class="nomikai-ctl-sub">'+
+      '<span class="nomikai-ctl-addr">'+
+      esc(selected.address)+"</span></div>";
   }
-  html+="</div></div>";
+  html+="</div>";
+  /* OK: 押して初めて終電を調べ始める。入力中・場所特定中・
+     帰る場所未選択の間は押せない（理由を下に出す） */
+  var okBlocked=nomikaiState.originEditing||
+    nomikaiState.homeEditing||nomikaiState.placeResolving||
+    !selected;
+  var okNote=nomikaiState.placeResolving
+    ? "場所を確認しています…"
+    : (nomikaiState.originEditing||nomikaiState.homeEditing)
+      ? "入力中の場所を「この場所にする」で確定してください。"
+      : !selected
+        ? "帰る場所を選んでください。"
+        : "";
+  html+='<button type="button" class="nomikai-ok-btn"'+
+    ' id="nomikaiOkBtn" data-nomikai-ok'+
+    (okBlocked?" disabled":"")+'>OK'+
+    '<small>この場所で終電を調べる</small></button>'+
+    (okNote
+      ? '<p class="nomikai-ok-note">'+esc(okNote)+"</p>" : "");
+  html+="</div>";
   if(nomikaiState.lastControlsHtml!==html){
     nomikaiState.lastControlsHtml=html;
     box.innerHTML=html;
@@ -15723,8 +15941,27 @@ function nomikaiShowModel(){
   var now=new Date();
   nomikaiRenderControls();
   nomikaiRefreshDbFirst(m,now);
-  nomikaiRenderReference(m,now);
   var overlay=$("nomikaiOverlay");
+  /* 帰る場所まで徒歩10分以内: 登録ルート参考（カウントダウン含む）
+     も出さず、「もう帰る場所にいます」だけを出す */
+  if(m.kind==="alreadyHome"){
+    if(overlay) overlay.classList.remove("has-cands");
+    nomikaiSetMainHtml("");
+    nomikaiSetCandidatesHtml("");
+    nomikaiSetRoutesHtml("");
+    nomikaiRenderExpired([]);
+    nomikaiRender("もう帰る場所にいます","ok",
+      "帰る場所（<b>"+esc(m.homeLabel||"帰る場所")+"</b>）まで"+
+      "徒歩約<b>"+m.walkMinutes+"分</b>（"+
+      esc(routeDistanceLabel(m.routeM,m.walkEstimated))+
+      "）です。<br>"+
+      "電車に乗る必要はありません。"+
+      "終電・始発のカウントダウンは出しません。"+
+      (m.originNote?"<br>"+esc(m.originNote):""));
+    nomikaiAfterLastSync(m,false);
+    return;
+  }
+  nomikaiRenderReference(m,now);
   if(m.kind==="current"){
     if(overlay) overlay.classList.add("has-cands");
     nomikaiShowCurrent(m,now);
@@ -15887,7 +16124,7 @@ function nomikaiStartSearch(opts){
     nomikaiSetRefreshBusy(false);
     nomikaiState.model={kind:"message",
       big:"帰る場所を選んで",
-      subHtml:"上のプルダウンで「直接入力する」を選んで住所を入れるか、"+
+      subHtml:"「場所を変える」から「直接入力する」を選んで住所を入れるか、"+
         "登録・設定画面で自宅などを登録してください"+
         "（複数登録できます）。"};
     nomikaiShowModel();
@@ -15912,7 +16149,7 @@ function nomikaiStartSearch(opts){
           return {coords:state.originCoords,fresh:false,
             note:"現在地が取れないため、最後に取得した現在地で"+
               "調べています。位置情報の許可を確認するか、"+
-              "上の出発地プルダウンで登録から選ぶか、直接入力で駅名・住所を指定してください。"};
+              "「場所を変える」から登録の出発地を選ぶか、直接入力で駅名・住所を指定してください。"};
         }
         return null;
       });
@@ -15928,7 +16165,7 @@ function nomikaiStartSearch(opts){
       nomikaiState.model={kind:"message",
         big:"現在地が取れません",
         subHtml:"位置情報の許可を確認して「現在地を更新」を押すか、"+
-          "上の出発地プルダウンで登録から選ぶか、直接入力で駅名・住所を指定してください。"};
+          "「場所を変える」から登録の出発地を選ぶか、直接入力で駅名・住所を指定してください。"};
       nomikaiShowModel();
       return null;
     }
@@ -15937,14 +16174,19 @@ function nomikaiStartSearch(opts){
       nomikaiState.model={kind:"message",
         big:"帰る場所を特定できませんでした",
         subHtml:"「"+esc(fav.label)+"」の住所を特定できませんでした。"+
-          "登録・設定画面で帰る場所の住所を確認するか、上のプルダウンで直接入力してください。"};
+          "登録・設定画面で帰る場所の住所を確認するか、「場所を変える」から直接入力してください。"};
       nomikaiShowModel();
       return null;
     }
     var origin=originRes.coords;
     var originLabel=nomikaiOriginDisplayLabel();
+    /* 帰る場所の近くにいるのに終電カウントダウンのキャッシュを
+       出さない（徒歩10分以内の推定なら調べ直して判定する） */
+    var nearHomeEstimate=walkMinutesEstimate(
+      haversineKm(origin.lat,origin.lon,home.lat,home.lon))<=10;
     if(!opts.force&&
-       nomikaiCacheUsableFor(origin,homeKey,new Date())){
+       nomikaiCacheUsableFor(origin,homeKey,new Date())&&
+       !(nearHomeEstimate&&nomikaiState.cache.model.kind!=="alreadyHome")){
       nomikaiSetRefreshBusy(false);
       nomikaiState.model=nomikaiState.cache.model;
       nomikaiShowModel();
@@ -15976,9 +16218,14 @@ function nomikaiStartSearch(opts){
     if(timePick) timePick.value="";
     renderBoard();
     nomikaiState.model={kind:"loading",
-      big:"終電を調べています…",
-      subHtml:esc(originLabel)+"から"+esc(home.label)+
-        "へ帰る正規終電と保険候補を調べています。"};
+      big:nearHomeEstimate
+        ? "帰る場所との距離を確認しています…"
+        : "終電を調べています…",
+      subHtml:nearHomeEstimate
+        ? esc(originLabel)+"から"+esc(home.label)+
+          "まで徒歩で帰れるか確認しています。"
+        : esc(originLabel)+"から"+esc(home.label)+
+          "へ帰る正規終電と保険候補を調べています。"};
     nomikaiShowModel();
     /* 始発は終電DBでも補う（Google照会は増やさない） */
     var dbPromise=Promise.all([loadStations(),loadCdDb(false)])
@@ -16022,6 +16269,32 @@ function nomikaiStartSearch(opts){
     return Promise.all([searchPromise,dbPromise]).then(function(pair3){
       var result=pair3[0], db=pair3[1]||{};
       var current=seq===nomikaiState.seq&&nomikaiState.open;
+      /* 帰る場所まで徒歩10分以内: 電車不要。終電・始発
+         カウントダウンは出さない */
+      if(result&&result.ok&&result.alreadyHome){
+        nomikaiSetRefreshBusy(false);
+        var homeModel={kind:"alreadyHome",
+          walkMinutes:result.alreadyHome.walkMinutes,
+          walkEstimated:result.alreadyHome.estimated,
+          routeM:result.alreadyHome.routeM,
+          arrived:result.alreadyHome.arrived,
+          homeLabel:home.label,
+          homeAddress:home.address||home.label,
+          home:{lat:home.lat,lon:home.lon,label:home.label},
+          origin:origin,originFresh:originRes.fresh,
+          originLabel:originLabel,originNote:originRes.note||"",
+          searchedAt:result.searchedAt||new Date()};
+        nomikaiState.cache={homeKey:homeKey,
+          originMode:nomikaiState.originMode,
+          originCustomLabel:custom?originLabel:null,
+          origin:origin,searchedAt:homeModel.searchedAt,
+          model:homeModel};
+        if(current){
+          nomikaiState.model=homeModel;
+          nomikaiShowModel();
+        }
+        return homeModel;
+      }
       if(!result||!result.ok){
         nomikaiSetRefreshBusy(false);
         if(!current) return null;
@@ -16107,8 +16380,64 @@ function nomikaiStartSearch(opts){
     return null;
   });
 }
+/* 再検索はOK後だけ。確定画面（OK前）では開いただけ・場所を
+   変えただけでは調べない（設定画面から戻った場合も同じ） */
 function nomikaiRefresh(force){
+  if(!nomikaiState.confirmed){
+    nomikaiRenderControls();
+    return Promise.resolve(null);
+  }
   return nomikaiStartSearch({force:!!force});
+}
+/* 場所の確定画面を出す。開いた直後と「場所を変える」で使う。
+   選択（出発地・帰る場所）は保持し、結果表示は消す。
+   進行中の検索があれば結果を捨てる */
+function nomikaiShowSetup(){
+  nomikaiState.confirmed=false;
+  nomikaiState.seq++;
+  nomikaiState.model=null;
+  nomikaiState.placeResolving=false;
+  nomikaiSetRefreshBusy(false);
+  nomikaiHideOutUi();
+  nomikaiSetMainHtml("");
+  nomikaiSetCandidatesHtml("");
+  nomikaiSetRoutesHtml("");
+  nomikaiRenderExpired([]);
+  var overlay=$("nomikaiOverlay");
+  if(overlay){
+    overlay.classList.add("nomikai-setup");
+    overlay.classList.remove("has-cands");
+    overlay.scrollTop=0;
+  }
+  nomikaiRender("","","");
+  nomikaiState.lastControlsHtml=null;
+  nomikaiRenderControls();
+}
+/* OK: 場所を確定して、ここで初めて終電を調べ始める。
+   入力欄は消え、上部の表示だけになる */
+function nomikaiConfirmPlaces(){
+  if(nomikaiState.confirmed||nomikaiState.originEditing||
+     nomikaiState.homeEditing||nomikaiState.placeResolving||
+     !nomikaiSelectedFavorite()){
+    nomikaiRenderControls();
+    return;
+  }
+  nomikaiState.confirmed=true;
+  var overlay=$("nomikaiOverlay");
+  if(overlay) overlay.classList.remove("nomikai-setup");
+  nomikaiState.lastControlsHtml=null;
+  nomikaiRenderControls();
+  nomikaiRefresh(false);
+}
+/* 場所を変えた後の処理: 確定画面では表示を更新するだけ
+   （調べない）。OK後なら再検索する */
+function nomikaiAfterPlaceChange(){
+  if(nomikaiState.confirmed){
+    nomikaiRefresh(false);
+  }else{
+    nomikaiState.lastControlsHtml=null;
+    nomikaiRenderControls();
+  }
 }
 function openNomikai(){
   nomikaiState.open=true;
@@ -16131,15 +16460,15 @@ function openNomikai(){
   nomikaiHideOutUi();
   $("nomikaiOverlay").hidden=false;
   document.body.style.overflow="hidden";
-  nomikaiRenderControls();
-  nomikaiSetRefreshBusy(false);
   if(nomikaiState.timer) clearInterval(nomikaiState.timer);
   /* カウントダウンを毎秒更新する（1時間未満は秒表示） */
   nomikaiState.timer=setInterval(function(){
     if(nomikaiState.open&&nomikaiState.model&&
        nomikaiState.model.kind!=="loading") nomikaiShowModel();
   },1000);
-  nomikaiRefresh(false);
+  /* 開いただけでは調べない。まず場所の確定画面を出し、
+     OKを押してから終電を調べ始める */
+  nomikaiShowSetup();
 }
 /* 終電アウト時: 飲み会モードを閉じて帰宅候補タブへ移動し、
    出発地→帰る場所で自動検索する（待ちカード含む結果） */
@@ -16194,7 +16523,10 @@ function nomikaiGoCandidates(){
 }
 function closeNomikai(){
   nomikaiState.open=false;
+  nomikaiState.confirmed=false;
+  nomikaiState.placeResolving=false;
   nomikaiState.seq++;
+  $("nomikaiOverlay").classList.remove("nomikai-setup");
   nomikaiAfterLastSync(null,false);
   nomikaiSetRoutesHtml("");
   nomikaiSetMainHtml("");
@@ -16490,22 +16822,26 @@ function extraInit(){
       }
     });
   });
-  /* 飲み会モード上部: 出発地・帰る場所のプルダウン
+  /* 飲み会モード確定画面: 出発地・帰る場所のプルダウン
      （現在地／登録から選ぶ／直接入力）。委譲なので再描画されても効く。
-     切り替えたら再検索する（同じ条件ならキャッシュを使う）。 */
+     切り替えただけでは調べない。OKを押して初めて調べる。 */
   document.addEventListener("change",function(e){
     if(!nomikaiState.open||!e.target) return;
     if(e.target.id==="nomikaiOriginSelect"){
       var value=e.target.value;
       if(value==="__gps__"){
+        nomikaiState.placeResolveSeq++;
+        nomikaiState.placeResolving=false;
         nomikaiState.originMode="gps";
         nomikaiState.originCustom=null;
         nomikaiState.originFavKey=null;
         nomikaiState.originEditing=false;
         nomikaiState.originError="";
         nomikaiSetRefreshBusy(false);
-        nomikaiRefresh(false);
+        nomikaiAfterPlaceChange();
       }else if(value==="__manual__"){
+        nomikaiState.placeResolveSeq++;
+        nomikaiState.placeResolving=false;
         nomikaiState.originEditing=true;
         nomikaiState.originError="";
         nomikaiRenderControls();
@@ -16514,8 +16850,15 @@ function extraInit(){
       }else{
         var fav=findPlaceByKey("origin",value);
         if(!fav) return;
+        var resolveSeq=++nomikaiState.placeResolveSeq;
+        nomikaiState.placeResolving=true;
+        nomikaiState.originError="";
+        nomikaiState.lastControlsHtml=null;
+        nomikaiRenderControls();
         nomikaiResolvePlaceCoords(fav).then(function(res){
-          if(!nomikaiState.open) return;
+          if(!nomikaiState.open||
+             resolveSeq!==nomikaiState.placeResolveSeq) return;
+          nomikaiState.placeResolving=false;
           if(!res){
             nomikaiState.originError="「"+fav.label+
               "」の場所を特定できませんでした。"+
@@ -16536,7 +16879,7 @@ function extraInit(){
           nomikaiState.originEditing=false;
           nomikaiState.originError="";
           nomikaiSetRefreshBusy(false);
-          nomikaiRefresh(false);
+          nomikaiAfterPlaceChange();
         });
       }
       return;
@@ -16544,6 +16887,8 @@ function extraInit(){
     if(e.target.id==="nomikaiHomeSelect"){
       var hvalue=e.target.value;
       if(hvalue==="__manual__"){
+        nomikaiState.placeResolveSeq++;
+        nomikaiState.placeResolving=false;
         nomikaiState.homeEditing=true;
         nomikaiState.homeError="";
         nomikaiRenderControls();
@@ -16553,12 +16898,16 @@ function extraInit(){
         nomikaiState.homeFavKey=hvalue;
         nomikaiState.homeEditing=false;
         nomikaiState.homeError="";
-        nomikaiRefresh(false);
+        nomikaiAfterPlaceChange();
       }
     }
   });
   document.addEventListener("click",function(e){
     if(!nomikaiState.open||!e.target||!e.target.closest) return;
+    if(e.target.closest("[data-nomikai-ok]")){
+      nomikaiConfirmPlaces();
+      return;
+    }
     if(e.target.closest("[data-nomikai-origin-change]")){
       nomikaiState.originEditing=true;
       nomikaiState.originError="";
@@ -16606,9 +16955,13 @@ function extraInit(){
         return;
       }
       var btn=e.target.querySelector("[data-nomikai-origin-submit]");
-      if(btn){ btn.disabled=true; btn.textContent="調べています…"; }
+      if(btn){ btn.disabled=true; btn.textContent="確認しています…"; }
+      var resolveSeq=++nomikaiState.placeResolveSeq;
+      nomikaiState.placeResolving=true;
       nomikaiResolveOriginText(text).then(function(res){
-        if(!nomikaiState.open) return;
+        if(!nomikaiState.open||
+           resolveSeq!==nomikaiState.placeResolveSeq) return;
+        nomikaiState.placeResolving=false;
         if(!res||res.failure){
           nomikaiState.originError=
             (res&&res.failure&&res.failure.error)||
@@ -16628,7 +16981,7 @@ function extraInit(){
         nomikaiState.originEditing=false;
         nomikaiState.originError="";
         nomikaiSetRefreshBusy(false);
-        nomikaiRefresh(false);
+        nomikaiAfterPlaceChange();
       });
       return;
     }
@@ -16643,9 +16996,13 @@ function extraInit(){
         return;
       }
       var hbtn=e.target.querySelector("[data-nomikai-home-submit]");
-      if(hbtn){ hbtn.disabled=true; hbtn.textContent="調べています…"; }
+      if(hbtn){ hbtn.disabled=true; hbtn.textContent="確認しています…"; }
+      var resolveSeq=++nomikaiState.placeResolveSeq;
+      nomikaiState.placeResolving=true;
       nomikaiResolveOriginText(htext).then(function(res){
-        if(!nomikaiState.open) return;
+        if(!nomikaiState.open||
+           resolveSeq!==nomikaiState.placeResolveSeq) return;
+        nomikaiState.placeResolving=false;
         if(!res||res.failure){
           nomikaiState.homeError=
             (res&&res.failure&&res.failure.error)||
@@ -16662,7 +17019,7 @@ function extraInit(){
         nomikaiState.homeFavKey="__manual__";
         nomikaiState.homeEditing=false;
         nomikaiState.homeError="";
-        nomikaiRefresh(false);
+        nomikaiAfterPlaceChange();
       });
     }
   });
@@ -16671,9 +17028,20 @@ function extraInit(){
   $("nomikaiCloseTopBtn").addEventListener("click",closeNomikai);
   $("nomikaiGoBtn").addEventListener("click",nomikaiGoCandidates);
   $("nomikaiRefreshBtn").addEventListener("click",function(){ nomikaiRefresh(true); });
-  /* 最上部バーの「現在地を更新」: GPSを再取得して再検索する
-     （右下のページ更新ボタンとは別物） */
-  $("nomikaiRefreshTopBtn").addEventListener("click",function(){ nomikaiRefresh(true); });
+  /* 「場所を変える」: 選択を保持したまま確定画面へ戻る */
+  $("nomikaiChangePlaceBtn").addEventListener("click",function(){
+    nomikaiShowSetup();
+  });
+  /* 最上部バーの「現在地を更新」: OK後はGPSを再取得して再検索する。
+     確定画面ではGPSを取得して取得時刻を出すだけ（終電は調べない）。
+     右下のページ更新ボタンとは別物 */
+  $("nomikaiRefreshTopBtn").addEventListener("click",function(){
+    if(nomikaiState.confirmed){
+      nomikaiRefresh(true);
+    }else if(nomikaiState.originMode!=="custom"){
+      nomikaiGetGps();
+    }
+  });
   $("alarmStopBtn").addEventListener("click",function(){
     stopAlarmEffects();
     $("alarmOverlay").hidden=true;
