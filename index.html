@@ -1217,7 +1217,7 @@
         <li><b>タクシー概算</b>：東京23区・武蔵野・三鷹の上限運賃（初乗り1.0kmまで¥500、以降232mごと¥100、22時〜5時は深夜割増2割増）で計算し、信号待ちなどを見込んで上限側も範囲で出します。東京以外では目安として見てください。実際の料金は乗車時にご確認ください。</li>
         <li><b>シェアモビリティ</b>：事業者ごとに出します。HELLO CYCLING・ドコモ・バイクシェア（NOLL）・シクロシティ（富山）は公開データ（GBFS）から、出発地・代替乗車駅・降車駅・帰る場所の近くで「今借りられる台数／今返せる空き」を出します。<b>空きは検索した瞬間の数で、到着時に残っている保証はありません。</b>LUUP（電動キックボード中心）・チャリチャリ・PiPPA・COGICOGI・Ecobikeなど、空き台数の公開データが確認できない事業者は、OpenStreetMapに登録されたポート位置だけを出し、「空きはアプリで確認」と明示します（台数は作りません。ポートが登録されていない地域では出しません）。京都・大津のkotobikeはチャリチャリに承継されたため、チャリチャリとしてポート位置で表示します。料金は事業者ごとの<b>概算レンジ</b>で、正確な料金体系ではありません（HELLO CYCLING／ドコモは東京目安）。LUUPは16歳以上が対象で、免許や年齢などの利用条件が自転車と違うため、利用前に公式アプリで確認してください。</li>
         <li><b>徒歩・自転車・車の距離と時間</b>：OpenStreetMapの道路データ（OSRM）で計算します。取得できないときは直線距離×1.3で推定し、その旨を表示します。</li>
-        <li><b>終電チェック</b>：結果の先頭に、出発地の最寄駅→帰る場所の最寄駅を出します。<span id="explainTrain">試作モードでは最寄駅ペアと代替乗車駅の候補だけを出し、終電の時刻判定はGoogleマップで確認します。このページでは電車の時刻・運賃を作っていません。</span></li>
+        <li><b>終電チェック</b>：結果の先頭に、出発地の最寄駅→帰る場所の最寄駅を出します。昼間・夕方に検索しても<b>今夜の終電</b>を表示し、深夜0時〜朝4時前は前夜の終電を対象にします（終電の照会はバス含み経路に埋もれないよう電車のみで調べます）。<span id="explainTrain">試作モードでは最寄駅ペアと代替乗車駅の候補だけを出し、終電の時刻判定はGoogleマップで確認します。このページでは電車の時刻・運賃を作っていません。</span></li>
         <li><b>Google照会の上限</b>：Google接続後は、1回の検索で経路の照会を<b>合計16回まで</b>に抑えます（終電チェック最大4回＋代替乗車駅最大6駅＋降車駅最大6駅＋バス活用最大2回＋組合せ最大3件を、残り回数の中で配分）。照会しなかった駅は「未照会」と表示し、Googleマップ確認リンクを出します。<b>終バス救済</b>（終電チェックのアウト表示付近）はバス活用の照会結果をそのまま使うので、追加の照会はしません。バス停を一覧に並べず、バスが最初の公共交通区間になる経路のうちその夜の最終バスを1件だけ拾い、<b>終電より遅く出る場合だけ</b>、バス停名・終バス発車時刻・降りるバス停・そこからの徒歩／タクシー概算を出します。</li>
         <li><b>間に合う判定（代替乗車駅）</b>：タクシー等で駅に着く時刻が、その駅の終電発車の<b>3分前まで</b>に入る場合だけ「間に合う」とします。着くのが遅ければ「時間切れです（あと◯分早ければ）」と表示して候補一覧一番下の「時間切れの候補」アコーディオンへ移し、候補として勧めません。最寄駅がアウトでも代替乗車駅で間に合えば、終電チェックは黄色の救済表示になります。代替乗車駅でも無理でも終バスが残っていれば「電車はアウト、でもバスなら◯時◯分発で間に合う」という黄色の救済表示になり、全部アウトのときだけ赤いアラートになります。</li>
         <li><b>住所の解決</b>：「○○町3-6-8」のような略式でも、国土地理院・CSIS・OpenStreetMapの住所検索を順に試して場所を特定し、正式表記を結果に表示します。丁目までしか特定できない場合は「付近」と表示します。</li>
@@ -2466,7 +2466,11 @@ function parseTransitRoute(route){
   };
 }
 /* 汎用照会: opts は {departureTime:Date} か {arrivalTime:Date}。
-   返り値は parseTransitRoute 済み経路の配列（発車順）。経路なしは []、失敗は例外。 */
+   opts.trainOnly のときは電車のみ（RAIL）を優先指定する。終電の照会で
+   これが無いと、昼間〜夕方は代替経路が全部バス含み（深夜バス含む）に
+   なり、バス含みを捨てる側の判定で「その夜の終電が見つからない」に
+   なってしまう。返り値は parseTransitRoute 済み経路の配列（発車順）。
+   経路なしは []、失敗は例外。 */
 function queryGoogleTransitRoutes(origin, destination, opts){
   return loadGoogleRoutes().then(function(lib){
     if(!lib || !lib.Route) throw new Error("routes ライブラリなし");
@@ -2480,12 +2484,21 @@ function queryGoogleTransitRoutes(origin, destination, opts){
     };
     if(opts && opts.arrivalTime) baseRequest.arrivalTime=opts.arrivalTime;
     else baseRequest.departureTime=(opts && opts.departureTime) || new Date();
-    var attempt=function(fields){
+    var attempt=function(fields,useTrainOnly){
       var req=Object.assign({},baseRequest,{fields:fields});
+      if(useTrainOnly){
+        req.transitPreference={allowedTransitModes:["RAIL"]};
+      }
       return lib.Route.computeRoutes(req);
     };
-    return attempt(["durationMillis","distanceMeters","legs","travelAdvisory"])
-      .catch(function(){ return attempt(["durationMillis","distanceMeters","legs"]); });
+    var fullFields=["durationMillis","distanceMeters","legs","travelAdvisory"];
+    var minFields=["durationMillis","distanceMeters","legs"];
+    return attempt(fullFields,!!(opts && opts.trainOnly))
+      .catch(function(){
+        /* 電車のみ指定が通らない環境でも、指定なしで照会自体は続ける */
+        return attempt(fullFields,false)
+          .catch(function(){ return attempt(minFields,false); });
+      });
   }).then(function(res){
     var routes=(res&&res.routes)||[];
     var parsed=routes.map(parseTransitRoute).filter(function(r){
@@ -2496,7 +2509,7 @@ function queryGoogleTransitRoutes(origin, destination, opts){
 }
 function queryGoogleTransit(origin, candidate, departureDate, queryFn){
   var q=queryFn||queryGoogleTransitRoutes;
-  return q(origin,candidate,{departureTime:departureDate})
+  return q(origin,candidate,{departureTime:departureDate,trainOnly:true})
   .then(function(allParsed){
     /* バス含み経路は電車候補に混ぜない（バス活用候補として別に出す） */
     var parsed=(allParsed||[]).filter(function(r){ return !r.hasBus; });
@@ -2514,9 +2527,12 @@ function queryGoogleTransit(origin, candidate, departureDate, queryFn){
 
 /* ---------------- 終電チェック ----------------
    その夜の終電を探す。主手段は「深夜2:30までに到着」指定の照会で、
-   過ぎていてもその夜の最後の便が返る想定。返らない／朝の始発が返る場合は
-   夕方〜深夜の出発指定で探り直す。このパネルのGoogle照会は最大4回まで。
-   時刻はGoogleの返答だけを使い、作らない。 */
+   過ぎていてもその夜の最後の便が返る想定。照会は電車のみ指定にする
+   （昼間〜夕方は代替が全部バス含み・深夜バスになり、終電が捨てられて
+   「見つからない」になるため）。返らない／朝の始発が返る場合は、到着
+   指定を早める・深夜の出発指定で探り直し、後続便が無いか確認する。
+   このパネルのGoogle照会は最大4回まで。時刻はGoogleの返答だけを使い、
+   作らない。 */
 /* ==LASTTRAIN-LOGIC-START== */
 function serviceNightCutoff(base){
   /* 01:11 のような深夜〜明け方4時前は前夜の営業日として扱い、その日の02:30が締切
@@ -2560,30 +2576,49 @@ function findLastTrain(queryFn, origin, destination, base, walkMinutes){
   var queries=0, sawError=false, sawResponse=false;
   function q(opts){
     queries++;
+    /* 終電判定は電車だけ。バスはバス活用候補として別に判定する。
+       電車のみ指定を付けないと、昼間〜夕方は代替経路が全部バス含みに
+       なって終電が返らず、未発見になってしまう。 */
+    var o=Object.assign({},opts,{trainOnly:true});
     return Promise.resolve().then(function(){
-      return queryFn(origin,destination,opts);
+      return queryFn(origin,destination,o);
     }).then(function(routes){ sawResponse=true;
-      /* 終電判定は電車だけ。バスはバス活用候補として別に判定する */
       return (routes||[]).filter(function(r){ return !r.hasBus; }); },
       function(){ sawError=true; return null; });
   }
   var train=null, firstTrain=null;
+  /* 候補の便より後にその夜の便が無いか、照会上限の中で確認を繰り返す
+     （後続便があればそちらへ進み、始発も拾う）。 */
+  function stepLater(){
+    if(!train || queries>=4) return null;
+    return q({departureTime:new Date(train.departureTime.getTime()+60000)})
+    .then(function(routes){
+      var later=latestNightTrain(routes,cutoff);
+      if(!firstTrain) firstTrain=earliestAfter(routes,cutoff);
+      if(later && later.departureTime>train.departureTime){
+        train=later;
+        return stepLater();
+      }
+      return null;
+    });
+  }
   return q({arrivalTime:cutoff}).then(function(routes){
     train=latestNightTrain(routes,cutoff);
     if(train) return null;
-    /* 到着指定で取れない場合の予備: 締切5時間前（21:30）出発で探り、
-       代替経路の中のその夜の最後の便を候補にする。 */
-    return q({departureTime:new Date(cutoff.getTime()-5*3600*1000)})
+    /* 到着指定で取れない場合の予備1: 到着指定を2時間早める（0:30）。
+       2:30指定で始発側が返る場合でも、終電到着に近い指定なら
+       その夜の最後の便が返る。 */
+    return q({arrivalTime:new Date(cutoff.getTime()-2*3600*1000)})
     .then(function(routes2){
       train=latestNightTrain(routes2,cutoff);
-      firstTrain=earliestAfter(routes2,cutoff);
-      if(!train) return null;
-      /* その便より後にその夜の便が無いか1回だけ確認する（始発も拾う）。 */
-      return q({departureTime:new Date(train.departureTime.getTime()+60000)})
+      if(train) return stepLater();
+      /* 予備2: 締切3時間前（23:30）出発で探り、後続便を確認しながら
+         その夜の最後の便へ進む。 */
+      return q({departureTime:new Date(cutoff.getTime()-3*3600*1000)})
       .then(function(routes3){
-        var later=latestNightTrain(routes3,cutoff);
-        if(later && later.departureTime>train.departureTime) train=later;
-        if(!firstTrain) firstTrain=earliestAfter(routes3,cutoff);
+        train=latestNightTrain(routes3,cutoff);
+        firstTrain=earliestAfter(routes3,cutoff);
+        return stepLater();
       });
     });
   }).then(function(){
@@ -4326,7 +4361,7 @@ function maybeGoogleAll(result,origin,destination,dep){
     return Promise.all(targets.map(function(c){
       c.transitQueried=true;
       return countingQuery({lat:c.lat,lon:c.lon},
-        {lat:destStation.lat,lon:destStation.lon},{arrivalTime:cutoff})
+        {lat:destStation.lat,lon:destStation.lon},{arrivalTime:cutoff,trainOnly:true})
       .then(function(routes){
         result.googleChecked=true;
         var feas=evaluateAccessTrain(c.options,routes,cutoff,dep);
@@ -4365,7 +4400,7 @@ function maybeGoogleAll(result,origin,destination,dep){
            候補の締切として使う。照会は通常検索と同じ1駅1回で、
            合計16回上限は増やさない（到着指定で終電側を取る）。 */
         return countingQuery(origin,{lat:c.lat,lon:c.lon},
-          {arrivalTime:cutoff}).then(function(routes){
+          {arrivalTime:cutoff,trainOnly:true}).then(function(routes){
           var last=latestNightTrain(
             (routes||[]).filter(function(r){ return !r.hasBus; }),cutoff);
           result.googleChecked=true;
@@ -4463,7 +4498,7 @@ function maybeGoogleAll(result,origin,destination,dep){
     return Promise.all(pairs.map(function(pair){
       var oc=pair.originCand, ac=pair.alightCand;
       return countingQuery({lat:oc.lat,lon:oc.lon},
-        {lat:ac.lat,lon:ac.lon},{arrivalTime:cutoff})
+        {lat:ac.lat,lon:ac.lon},{arrivalTime:cutoff,trainOnly:true})
       .then(function(routes){
         result.googleChecked=true;
         var feas=evaluateAccessTrain(oc.options,routes,cutoff,dep);
@@ -6669,7 +6704,7 @@ function fetchRegData(reg, now, queryFn, entry, opts){
       (opts.needFirstIfAfterLast && afterLast && !entry.firstTrain);
     if(!needNext) return null;
     if(!shouldFetchNext(entry,now,opts.force)) return null;
-    return q(station,ref,{departureTime:now}).then(function(routes){
+    return q(station,ref,{departureTime:now,trainOnly:true}).then(function(routes){
       entry.departures=dedupeDepartures(routes,now).slice(0,8);
       entry.nextFetchedAt=now;
       entry.error=null;
@@ -14095,7 +14130,7 @@ function nomikaiVerifyMain(result,origin,home){
   function core(name){ return String(name||"").replace(/駅$/,""); }
   result.googleQueriesUsed++;
   return queryGoogleTransitRoutes(origin,home,
-    {departureTime:new Date(main.departureTime.getTime()+60000)})
+    {departureTime:new Date(main.departureTime.getTime()+60000),trainOnly:true})
   .then(function(routes){
     var later=(routes||[]).filter(function(r){
       if(r.hasBus||!isNightTrain(r,cutoff)) return false;
