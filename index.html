@@ -56,15 +56,38 @@
   /* タイトル行の右端のⓘ。押すと説明文がアコーディオンで開閉する */
   .hero-title-row{display:flex;align-items:flex-start;gap:10px}
   .hero-title-row h1{flex:1 1 auto;min-width:0}
-  .hero-info-btn{flex:0 0 auto;width:44px;height:44px;min-height:44px;
-    margin-top:-4px;border-radius:50%;border:1.5px solid var(--dim2);
+  .hero-info-btn,.info-btn{flex:0 0 auto;width:44px;height:44px;min-height:44px;
+    border-radius:50%;border:1.5px solid var(--dim2);
     color:var(--dim);font-family:Georgia,"Times New Roman",serif;
     font-size:22px;font-weight:700;font-style:italic;line-height:1;
     display:inline-flex;align-items:center;justify-content:center;
     transition:color .25s,border-color .25s,background .25s}
-  .hero-info-btn[aria-expanded="true"]{color:var(--cyan);
-    border-color:var(--cyan);background:rgba(63,212,242,.12)}
+  .hero-info-btn{margin-top:-4px}
+  .hero-info-btn[aria-expanded="true"],.info-btn[aria-expanded="true"]{
+    color:var(--cyan);border-color:var(--cyan);
+    background:rgba(63,212,242,.12)}
   .hero-desc{padding-top:8px}
+  /* 各セクション見出し行の右端のⓘ。説明文はデフォルト非表示で、
+     押すとヘッダーと同じアコーディオン（にょーん）で開く */
+  .info-head-row{display:flex;align-items:center;gap:10px}
+  .info-head-row>h2,.info-head-row>h3,.info-head-row>label{
+    flex:1 1 auto;min-width:0}
+  .field-head{margin-bottom:8px}
+  .field-head label{margin-bottom:0}
+  .search-row{display:flex;align-items:center;gap:10px}
+  .search-row .search-btn{flex:1 1 auto;min-width:0;width:auto}
+  .info-body{padding-top:8px}
+  .acc-body .privacy,.acc-body .mode-note{margin-top:0}
+  .acc-body .cd-note{margin:0 2px 12px}
+  .acc-body .tr-section-note{margin:0 2px 12px}
+  .section-head-row{margin:22px 2px 8px}
+  .section-head-row .section-head{margin:0}
+  .tr-head-row{margin:4px 2px 8px}
+  .tr-head-row .tr-section-head{margin:0}
+  .cd-form-head{margin-bottom:4px}
+  .cd-form .cd-form-head h3{margin:0}
+  .feedback .info-head-row{margin-bottom:6px}
+  .feedback .info-head-row h2{margin:0}
 
   /* ---------- departure board ---------- */
   .board{background:linear-gradient(160deg,var(--surface2),var(--surface));
@@ -330,9 +353,14 @@
   .tab-btn svg{flex:0 0 auto}
 
   /* ---------- 駅カウントダウン ---------- */
-  .cd-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 12px;margin:2px 2px 6px}
-  .cd-head h2{margin:0;font-size:22px;font-weight:900}
-  .cd-head .cd-now{margin:0;color:var(--dim);font-size:14px;font-weight:700}
+  .cd-head{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 10px;margin:2px 2px 6px}
+  .cd-head h2{margin:0;font-size:22px;font-weight:900;flex:1 1 auto;min-width:0}
+  .cd-head .cd-now{margin:0;color:var(--dim);font-size:14px;font-weight:700;white-space:nowrap}
+  @media (max-width:400px){
+    .cd-head h2{font-size:19px}
+    .cd-head .cd-now{font-size:13px}
+    .cd-head .cd-now .led{font-size:15px}
+  }
   .cd-head .cd-now .led{color:var(--accent2);font-size:17px}
   .cd-note{margin:0 2px 14px;font-size:14px;line-height:1.75;color:var(--dim)}
   .cd-note b{color:var(--text)}
@@ -893,6 +921,7 @@
       <div class="hero-title-row">
         <h1>よふけ帰宅ナビ<span class="hero-sub">終電・終バス＋ラストワンマイル</span></h1>
         <button type="button" class="hero-info-btn" id="heroInfoBtn"
+          data-info-btn data-info-label="このページの説明"
           aria-expanded="false" aria-controls="heroDesc"
           aria-label="このページの説明を表示">i</button>
       </div>
@@ -957,7 +986,13 @@
     </div>
 
     <div class="field">
-      <label for="destInput">帰る場所<span class="hint">略式住所OK 例: ○○町3-6-8</span></label>
+      <div class="info-head-row field-head">
+        <label for="destInput">帰る場所<span class="hint">略式住所OK 例: ○○町3-6-8</span></label>
+        <button type="button" class="info-btn" data-info-btn
+          data-info-label="帰る場所の保存についての説明"
+          aria-expanded="false" aria-controls="destPrivacy"
+          aria-label="帰る場所の保存についての説明を表示">i</button>
+      </div>
       <input id="destInput" class="text-input" type="text" maxlength="200"
              placeholder="住所・場所名・駅名" autocomplete="off" enterkeyhint="search" />
       <div class="fav-row" id="favRow" aria-label="保存済みの帰る場所" hidden></div>
@@ -982,13 +1017,23 @@
           </div>
         </form>
         <p class="sub-note" id="favNotice" role="status" hidden></p>
-        <p class="privacy">保存した住所・現在地の座標はこの端末の中だけに保存され、こちらでは取得・保存しません。ブラウザのキャッシュやサイトデータを消すと保存した場所も消えるため、その際は再度登録をお願いします。候補を探すときだけ、入力した住所を住所検索サービス（国土地理院・CSIS・OpenStreetMap）へ送って場所を特定します。「現在地を帰る場所として保存」では、地名表示のために現在地の座標をOpenStreetMapへ送って地名を調べます（失敗しても座標のまま保存できます）。出張先のホテルなどにいる間に保存しておくと、住所を入力しなくても候補検索・終電チェック・タクシー概算がそのまま使えます。</p>
+        <div class="acc-body" id="destPrivacy"><div class="acc-inner">
+        <div class="info-body"><p class="privacy">保存した住所・現在地の座標はこの端末の中だけに保存され、こちらでは取得・保存しません。ブラウザのキャッシュやサイトデータを消すと保存した場所も消えるため、その際は再度登録をお願いします。候補を探すときだけ、入力した住所を住所検索サービス（国土地理院・CSIS・OpenStreetMap）へ送って場所を特定します。「現在地を帰る場所として保存」では、地名表示のために現在地の座標をOpenStreetMapへ送って地名を調べます（失敗しても座標のまま保存できます）。出張先のホテルなどにいる間に保存しておくと、住所を入力しなくても候補検索・終電チェック・タクシー概算がそのまま使えます。</p>
+        </div></div></div>
       </div>
     </div>
 
     <p class="form-error" id="formError" role="alert" hidden></p>
-    <button type="button" class="search-btn" id="searchBtn">候補を探す</button>
-    <p class="mode-note" id="modeNote"></p>
+    <div class="search-row">
+      <button type="button" class="search-btn" id="searchBtn">候補を探す</button>
+      <button type="button" class="info-btn" data-info-btn
+        data-info-label="候補検索の説明"
+        aria-expanded="false" aria-controls="modeNoteAcc"
+        aria-label="候補検索の説明を表示">i</button>
+    </div>
+    <div class="acc-body" id="modeNoteAcc"><div class="acc-inner">
+      <div class="info-body"><p class="mode-note" id="modeNote"></p></div>
+    </div></div>
   </section>
 
   <!-- 条件 -->
@@ -1065,8 +1110,14 @@
     <div class="cd-head">
       <h2>駅カウントダウン</h2>
       <p class="cd-now">現在 <span class="led" id="cdNowClock">--:--:--</span></p>
+      <button type="button" class="info-btn" data-info-btn
+        data-info-label="駅カウントダウンの説明"
+        aria-expanded="false" aria-controls="cdIntroNote"
+        aria-label="駅カウントダウンの説明を表示">i</button>
     </div>
-    <p class="cd-note"><b>終電（ケツ）までのカウントダウン</b>です。登録は<b>「＋ ルートを登録」1つ</b>で、出発駅→到着駅を選ぶだけ。<b>1区間なら駅カウントダウン</b>、乗り換えがあれば乗り継ぎ先の終電から逆算した<b>実質終電</b>（起点駅を遅くとも何時に出れば帰れるか）で、同じ一覧に並びます。今いる場所の終電は、下の<b>現在地の最寄り駅</b>から登録なしでその場で見られます。終電DBに登録済みの駅は照会なしで即表示し、終電を過ぎたら始発までのカウントダウンに切り替わります。</p>
+    <div class="acc-body" id="cdIntroNote"><div class="acc-inner">
+    <div class="info-body"><p class="cd-note"><b>終電（ケツ）までのカウントダウン</b>です。登録は<b>「＋ ルートを登録」1つ</b>で、出発駅→到着駅を選ぶだけ。<b>1区間なら駅カウントダウン</b>、乗り換えがあれば乗り継ぎ先の終電から逆算した<b>実質終電</b>（起点駅を遅くとも何時に出れば帰れるか）で、同じ一覧に並びます。今いる場所の終電は、下の<b>現在地の最寄り駅</b>から登録なしでその場で見られます。終電DBに登録済みの駅は照会なしで即表示し、終電を過ぎたら始発までのカウントダウンに切り替わります。</p>
+    </div></div></div>
 
     <div id="cdListView">
       <div id="cdNearbyCard"></div>
@@ -1076,15 +1127,30 @@
       </div>
       <p class="cd-fetched" id="cdFetchedLine" hidden></p>
       <div id="cdSpecialNote"></div>
-      <h3 class="tr-section-head">登録ルート</h3>
-      <p class="tr-section-note">1区間のルートは駅カウントダウン（その駅の終電）、乗り換えのあるルートは実質終電（乗り継ぎ先の終電から逆算した、起点駅の「これより遅く乗ると乗り継げない時刻」）で数えます。以前に登録した駅・乗り継ぎルートもそのままこの一覧に引き継いでいます。</p>
+      <div class="info-head-row tr-head-row">
+        <h3 class="tr-section-head">登録ルート</h3>
+        <button type="button" class="info-btn" data-info-btn
+          data-info-label="登録ルートの説明"
+          aria-expanded="false" aria-controls="trSectionNote"
+          aria-label="登録ルートの説明を表示">i</button>
+      </div>
+      <div class="acc-body" id="trSectionNote"><div class="acc-inner">
+      <div class="info-body"><p class="tr-section-note">1区間のルートは駅カウントダウン（その駅の終電）、乗り換えのあるルートは実質終電（乗り継ぎ先の終電から逆算した、起点駅の「これより遅く乗ると乗り継げない時刻」）で数えます。以前に登録した駅・乗り継ぎルートもそのままこの一覧に引き継いでいます。</p>
+      </div></div></div>
       <div id="cdRouteList"></div>
       <div id="cdList"></div>
-      <div class="cd-toolbar">
+      <div class="cd-toolbar" style="align-items:center">
         <button type="button" class="cd-refresh-btn" id="cdNotifyBtn" style="flex:1">終電アラームの通知を許可する</button>
+        <button type="button" class="info-btn" data-info-btn
+          data-info-label="終電アラームと登録の保存についての説明"
+          aria-expanded="false" aria-controls="cdPrivacyNote"
+          aria-label="終電アラームと登録の保存についての説明を表示">i</button>
       </div>
+      <div class="acc-body" id="cdPrivacyNote"><div class="acc-inner">
+      <div class="info-body">
       <p class="privacy">各登録の「終電アラーム」で、終電（乗り換えのあるルートは実質終電）の30分前／15分前／5分前に知らせる設定ができます（この端末内だけに保存）。<b>アラームが鳴るのはこのページを開いている間だけです。</b>ページを閉じている間の通知（プッシュ）はWeb版では保証できません。通知を許可すると、開いている間にブラウザ通知も出します。</p>
       <p class="privacy">登録したルート・駅はこの端末の中だけに保存され、こちらでは取得・保存しません。ブラウザのキャッシュやサイトデータを消すと登録も消えるため、その際は再度登録をお願いします。終電DB登録済みの駅は外部照会なしで表示します。ルートの自動作成のときと、未登録区間の発車時刻を調べるときだけ、駅名・位置をGoogleへ送ります。終バス救済を調べるときだけ、現在地と保存した帰る場所の位置をGoogleへ送って経路を照会します（帰る場所が未登録なら送りません）。</p>
+      </div></div></div>
     </div>
 
     <div id="cdRouteFormView" hidden></div>
@@ -4466,6 +4532,19 @@ function groupAccHtml(key,title,names,innerHtml,defaultOpen){
     '<span class="chev" aria-hidden="true">▼</span></button>'+
     accBodyHtml(key,open,innerHtml)+"</div>";
 }
+/* 結果セクションの見出し行右端のⓘ。長い説明文はデフォルト非表示で、
+   押すとアコーディオンで開く。開閉状態は state.accOpen に保持し、
+   照会途中の再描画でもリセットしない。 */
+function infoHeadHtml(key,titleHtml,noteHtml,label){
+  var open=accIsOpen(key,false);
+  return '<div class="info-head-row section-head-row">'+
+    '<h2 class="section-head">'+titleHtml+"</h2>"+
+    '<button type="button" class="info-btn" data-acc="'+esc(key)+
+    '" data-acc-kind="info" data-info-label="'+esc(label)+
+    '" aria-expanded="'+(open?"true":"false")+
+    '" aria-label="'+esc(label)+(open?"を閉じる":"を表示")+'">i</button></div>'+
+    accBodyHtml(key,open,'<p class="section-note">'+noteHtml+"</p>");
+}
 function stationNamesLine(list){
   return list.map(function(c){ return c.stationName; }).join("・");
 }
@@ -4629,8 +4708,11 @@ function originSectionHtml(result){
     note="終電に間に合うか判定済みです。駅着が終電発車の3分前までに入らない候補は「アウト」と表示し、勧めません。"+
       "成立する候補を上に置き、アウト／電車なしは下のアコーディオンにまとめています。";
   }
-  var html='<h2 class="section-head">タクシーで別の駅へ（代替乗車駅 '+
-    list.length+'駅）</h2><p class="section-note">'+esc(note)+"</p>";
+  var originTitle="タクシーで別の駅へ（代替乗車駅 "+list.length+"駅）";
+  var html=note.length>60
+    ? infoHeadHtml("info:origin",originTitle,esc(note),"代替乗車駅の説明")
+    : '<h2 class="section-head">'+originTitle+
+      '</h2><p class="section-note">'+esc(note)+"</p>";
   if(!list.length) return html;
   var judged=result.altStatus!=="keyless"&&result.altStatus!=="pending";
   var visible=[], folded=[];
@@ -4872,8 +4954,8 @@ function busSectionHtml(result){
   var list=result.busCandidates||[];
   var viable=busViableCandidates(result);
   var out=list.filter(function(c){ return c.state==="out"; });
-  var head='<h2 class="section-head">バス活用候補'+
-    (list.length?"（"+list.length+"件）":"")+"</h2>";
+  var busTitle="バス活用候補"+(list.length?"（"+list.length+"件）":"");
+  var head='<h2 class="section-head">'+busTitle+"</h2>";
   if(!list.length){
     if(result.busStatus==="pending"){
       return head+'<p class="section-note">'+
@@ -4883,16 +4965,18 @@ function busSectionHtml(result){
       return head+'<p class="section-note">'+
         "バス経路の照会に失敗しました。Googleマップで確認してください。</p>";
     }
-    return head+'<p class="section-note">'+
+    return infoHeadHtml("info:bus",busTitle,
       "電車より有利なバス候補は見つかりませんでした。"+
       "終バスが電車の終電より早い場合や、降車バス停が最寄り駅より"+
-      "帰る場所から遠い場合は、ノイズになるため表示しません。</p>";
+      "帰る場所から遠い場合は、ノイズになるため表示しません。",
+      "バス活用候補の説明");
   }
-  var html=head+'<p class="section-note">'+
+  var html=infoHeadHtml("info:bus",busTitle,
     "現在地近くのバス停からバスで帰る場所の近くまで行き、降車バス停から"+
     "徒歩・タクシー・シェアモビリティで帰る候補です。"+
     "電車より遅く出発できる、電車がアウトでも間に合う、降車バス停が"+
-    "最寄り駅より帰る場所に近い、のいずれかの場合だけ表示しています。</p>";
+    "最寄り駅より帰る場所に近い、のいずれかの場合だけ表示しています。",
+    "バス活用候補の説明");
   html+=viable.map(function(c,i){
     return busCandidateHtml(c,result,i===0);
   }).join("");
@@ -5030,10 +5114,11 @@ function alightingSectionHtml(result){
       if(!isNoroute(folded[i])) visible.push(folded.splice(i,1)[0]);
       else i++;
     }
-    var html0='<h2 class="section-head">降りる駅の候補（ラストワンマイル '+
-      result.candidates.length+'駅）</h2><p class="section-note">'+
+    var html0=infoHeadHtml("info:alight",
+      "降りる駅の候補（ラストワンマイル "+result.candidates.length+"駅）",
       compareNote+
-      "上位候補だけ詳細を開いて表示し、それ以外は下のアコーディオンにまとめています。</p>";
+      "上位候補だけ詳細を開いて表示し、それ以外は下のアコーディオンにまとめています。",
+      "降りる駅の候補の説明");
     html0+=visible.map(function(c){
       return candidateHtml(c,result,true); }).join("");
     if(folded.length){
@@ -5065,13 +5150,13 @@ function alightingSectionHtml(result){
     return badgeVisible.indexOf(c)<0; });
   var nearbyChosen=nearbyRest.filter(isChosen);
   nearbyRest=nearbyRest.filter(function(c){ return !isChosen(c); });
-  var html='<h2 class="section-head">降りる駅の候補（主候補＋近隣候補ほか '+
-    result.candidates.length+'駅）</h2><p class="section-note">'+
+  var html=infoHeadHtml("info:alight",
+    "降りる駅の候補（主候補＋近隣候補ほか "+result.candidates.length+"駅）",
     "帰る場所が"+esc(destName)+"駅のため、"+esc(destName)+
     "駅を主候補に固定し、歩ける近隣駅はランクを下げて下の「近隣候補」にまとめています。"+
     "近隣駅の方が終電が遅い／別路線で帰れる場合があるためです。"+
     "合計がはっきり良い近隣候補だけ、主候補より上に表示します。"+
-    compareNote+"</p>";
+    compareNote,"降りる駅の候補の説明");
   html+=promoted.map(function(c){ return candidateHtml(c,result,true); }).join("");
   if(primary) html+=candidateHtml(primary,result,true);
   html+=nearbyChosen.map(function(c){
@@ -5305,6 +5390,10 @@ label.textContent=btn.dataset.accKind==="group"
 ?(nowOpen?"閉じる":"開く")
 :(nowOpen?"詳細を閉じる":"詳細を見る");
 }
+if(btn.dataset.accKind==="info"){
+var infoLabel=btn.dataset.infoLabel||"説明";
+btn.setAttribute("aria-label",infoLabel+(nowOpen?"を閉じる":"を表示"));
+}
 box.querySelectorAll("[data-acc-body]").forEach(function(body){
 if(body.dataset.accBody===key) body.classList.toggle("open",nowOpen);
 });
@@ -5502,9 +5591,15 @@ return lines.join("\n");
 function feedbackHtml(){
 var actual=storageGet(ACTUAL_FARE_KEY);
 return '<section class="feedback" aria-label="感想を送る">'+
-"<h2>試した感想を送る</h2>"+
+'<div class="info-head-row"><h2>試した感想を送る</h2>'+
+'<button type="button" class="info-btn" data-info-btn '+
+'data-info-label="感想コピーの説明" aria-expanded="false" '+
+'aria-controls="feedbackNote" aria-label="感想コピーの説明を表示">i</button></div>'+
+'<div class="acc-body" id="feedbackNote"><div class="acc-inner">'+
+'<div class="info-body">'+
 "<p>結果の要約をコピーできます。住所は町名・丁目までしか含まれません。"+
 "実際にタクシーに乗ったら、払った料金も入れてもらえると概算の精度検証に使えます（この端末内にだけ保存されます）。</p>"+
+"</div></div></div>"+
 '<button type="button" class="copy-btn" id="copyBtn">結果をコピーして送る</button>'+
 '<p class="sub-note" id="copyNotice" role="status" hidden></p>'+
 '<textarea class="copy-preview" id="copyPreview" readonly hidden aria-label="コピーされる内容"></textarea>'+
@@ -9016,13 +9111,20 @@ function renderCdRouteForm(){
       (station?"選択中: "+esc(station.name)+"駅":"")+"</p>";
   }
   box.innerHTML='<section class="cd-form" aria-label="ルートを登録">'+
-    "<h3>"+(f.editingId?"ルートを編集":"ルートを登録")+"</h3>"+
-    '<p class="cd-note" style="margin:6px 0 0">出発駅と到着駅を選ぶだけです。'+
+    '<div class="info-head-row cd-form-head"><h3>'+
+    (f.editingId?"ルートを編集":"ルートを登録")+"</h3>"+
+    '<button type="button" class="info-btn" data-info-btn '+
+    'data-info-label="ルート登録の説明" aria-expanded="false" '+
+    'aria-controls="cdRouteFormNote" aria-label="ルート登録の説明を表示">i</button></div>'+
+    '<div class="acc-body" id="cdRouteFormNote"><div class="acc-inner">'+
+    '<div class="info-body">'+
+    '<p class="cd-note" style="margin:0">出発駅と到着駅を選ぶだけです。'+
     "「ルートを自動作成」を押すと、Google経路検索（照会はこのとき"+
     "1回だけ）で区間・路線・方向・乗り換え駅・乗車時間を自動で"+
     "拾います。候補が複数あれば、チェックしてまとめて登録できます。"+
     "<b>1区間なら駅カウントダウン</b>、乗り換えがあれば<b>実質終電</b>として"+
     "同じ一覧に並びます。登録はこの端末内だけに保存されます。</p>"+
+    "</div></div></div>"+
     (editingRoute
       ? '<p class="cd-selected">現在のルート: '+
         esc(transferRouteName(editingRoute))+"</p>" : "")+
@@ -13546,14 +13648,20 @@ function importCalText(text,sourceLabel){
       :"今日18時以降に終わる予定は無いので、バナーは出ていません。"));
 }
 function extraInit(){
-  /* ヘッダーのⓘ: 説明文のアコーディオン開閉 */
-  var heroInfoBtn=$("heroInfoBtn");
-  if(heroInfoBtn) heroInfoBtn.addEventListener("click",function(){
-    var nowOpen=heroInfoBtn.getAttribute("aria-expanded")!=="true";
-    heroInfoBtn.setAttribute("aria-expanded",nowOpen?"true":"false");
-    heroInfoBtn.setAttribute("aria-label",
-      nowOpen?"このページの説明を閉じる":"このページの説明を表示");
-    $("heroDesc").classList.toggle("open",nowOpen);
+  /* ⓘボタン共通: 見出し行右端のⓘで説明文アコーディオンを開閉する。
+     ヘッダー・各セクション・動的生成（ルート登録フォーム等）すべて同じ挙動。
+     委譲なので、後から描画されたⓘにも効く。 */
+  document.addEventListener("click",function(e){
+    var btn=e.target&&e.target.closest
+      ? e.target.closest("[data-info-btn]") : null;
+    if(!btn) return;
+    var target=document.getElementById(btn.getAttribute("aria-controls"));
+    if(!target) return;
+    var nowOpen=btn.getAttribute("aria-expanded")!=="true";
+    btn.setAttribute("aria-expanded",nowOpen?"true":"false");
+    var label=btn.getAttribute("data-info-label")||"説明";
+    btn.setAttribute("aria-label",label+(nowOpen?"を閉じる":"を表示"));
+    target.classList.toggle("open",nowOpen);
   });
   $("nomikaiBtn").addEventListener("click",openNomikai);
   $("nomikaiCloseBtn").addEventListener("click",closeNomikai);
