@@ -1130,6 +1130,30 @@
     border:1px solid #245d6b}
   .al-badge.warn{background:rgba(255,176,32,.12);color:var(--warn);
     border:1px solid #6b5518}
+  /* 待ちカードのタブ（休む／時間を潰す／進む／そのまま帰る）。
+     縦一列に並べず、選んだ1枚だけを表示する。狭い画面では2×2、
+     広い画面では横一列。横スクロールはさせない */
+  .al-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;margin-top:14px}
+  @media (min-width:560px){
+    .al-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .al-tab{display:flex;flex-direction:column;align-items:flex-start;
+    gap:3px;min-height:64px;padding:10px 12px;border-radius:14px;
+    background:rgba(255,255,255,.03);border:1px solid var(--border);
+    color:var(--dim);text-align:left}
+  .al-tab-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+  .al-tab-label{font-size:16.5px;font-weight:900;line-height:1.3;
+    color:var(--text)}
+  .al-tab-sub{font-size:12px;font-weight:700;line-height:1.45;
+    color:var(--dim)}
+  .al-tab .al-badge{min-height:22px;padding:1px 8px;font-size:11.5px}
+  .al-tab[aria-selected="true"]{background:var(--accent);
+    border-color:var(--accent);color:var(--on-accent)}
+  .al-tab[aria-selected="true"] .al-tab-label{color:var(--on-accent)}
+  .al-tab[aria-selected="true"] .al-tab-sub{color:rgba(36,26,0,.78)}
+  .al-tab[aria-selected="true"] .al-badge.rec{background:var(--on-accent);
+    color:var(--accent2)}
+  .al-tab:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
   .al-big{margin:0;font-size:clamp(20px,6vw,25px);font-weight:900;line-height:1.45;overflow-wrap:anywhere}
   .al-sub{margin:4px 0 0;font-size:14px;font-weight:700;line-height:1.7;color:var(--dim);overflow-wrap:anywhere}
   .al-warn{margin:8px 0 0;font-size:13.5px;font-weight:800;line-height:1.7;color:var(--warn);overflow-wrap:anywhere}
@@ -1329,7 +1353,7 @@
         <li><b>住所の解決</b>：「○○町3-6-8」のような略式でも、国土地理院・CSIS・OpenStreetMapの住所検索を順に試して場所を特定し、正式表記を結果に表示します。丁目までしか特定できない場合は「付近」と表示します。</li>
         <li><b>飲み会モード</b>：開くとまず<b>場所の確定画面</b>になり、<b>出発地（デフォルトはGPSの現在地。プルダウンで登録済みの出発地を選ぶか、直接入力ではしご先などに差し替えできます）</b>と<b>帰る場所（プルダウンで登録済みの場所を選ぶか直接入力）</b>を確認・変更できます。開いただけ・場所を変えただけでは調べず、<b>「OK」ボタンを押してから終電を調べ始めます</b>（現在地はOKのときに取得します。確定画面の「現在地を更新」はGPS取得だけです）。OK後は入力欄（プルダウン）が消え、最上部の固定バーに<b>出発地と帰る場所を1行ずつ大きく</b>表示するだけになります（現在地は取得時刻つき）。場所を変えたいときは固定バーの<b>「場所を変える」</b>で確定画面へ戻れます（選択は保持）。現在地のときは<b>「場所を変えたら『現在地を更新』を押してください」</b>の一言と<b>「現在地を更新」ボタン</b>も固定バーに置き、OK後に押すとGPSを再取得して再検索します（右下のページ更新ボタンとは別物です。開きっぱなしで現在地を追跡はしません）。場所の登録・名前編集・削除は右上の歯車マークの登録・設定画面で行います（帰宅候補タブでも同じプルダウン方式です）。出発地が帰る場所まで<b>徒歩10分以内</b>（直線ではなく<b>道なり距離</b>で判定・表示し、取れない場合は推定と明示。道なり<b>200m以内</b>はGPS誤差を考慮して「徒歩約1分」）の場合は電車に乗る必要がないので、終電・始発カウントダウンは出さず<b>「もう帰る場所にいます（徒歩約◯分・道なり約◯m）」</b>と表示します（帰宅候補でも同じです）。主役は<b>正規終電</b>で、出発地から帰る場所までラストワンマイルなしで<b>帰る場所の最寄り駅まで電車で帰れる</b>ルートの中で一番遅い終電です（途中の駅で降りて長く歩く便は正規終電ではなく保険候補の扱いです。始発も同じく最寄り駅まで帰れる便だけを出します）（乗り換え経路が複数あれば徒歩乗り換えパターン（銀座→徒歩→銀座一丁目など）も含めて全部の中で一番遅いものを採用し、「Bar Next→徒歩→渋谷→半蔵門線→永田町→有楽町線→豊洲へ帰る場合の終電」のように、出発地（登録名・住所表記。現在地のときだけ「現在地」）から1行で経路を示します）。大きなカウントダウンは、終電発車から出発駅までの徒歩と乗車バッファ3分を引いた<b>店を出るケツ</b>基準で、残り1時間以上は◯時間◯分、1時間を切ると◯分◯秒で秒まで刻みます。時刻はTransit API照会で取得し、作りません（照会は1検索合計16回まで）。下部は<b>保険候補を最大3件</b>で、正規終電より遅く店を出られて、降車駅・バス停から帰る場所までの道路距離が出発地からより近づく候補だけを出します（正規終電より早く店を出なければならない候補は出しません）。保険候補は1行表現・ケツ・店を出るケツ・概算料金・到着時刻つきで、降車後は徒歩・シェアモビリティ・タクシーです。店を出るケツを過ぎた主役・保険候補は通常表示から外して画面一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）へ移します。全部時間切れになったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、駅までの徒歩を引いた出発目安も併記）と、待ちカード（休む／時間を潰す／進む）＋タクシー直帰・シェアモビリティ直帰へ切り替わります。登録ルートは主役ではなく、「他の登録ルートを見る」折りたたみの中に参考表示として残します。開き直すと再び場所の確定画面から始まります。同じ夜・同じ出発地と帰る場所でOKした場合は再検索せず前回の結果を使い、「現在地を更新」（OK後）では再検索します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は直接入力するか、登録・設定画面での登録を促します。帰る場所の初期選択は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所は保存から48時間以内ならそちらを優先します。</li>
         <li><b>候補の表示</b>：候補カードは<b>短縮表示がデフォルト</b>で、「Bar Next→徒歩→渋谷駅→山手線→東京駅→タクシーで帰る場合」のような<b>1行表現</b>（どこからどこまで行って次に何をするか）＋<b>ケツ時刻</b>（その夜の最終便に乗る場合に出発地を出られる最終時刻。深夜は24時表記）＋<b>合計到着・合計概算料金</b>だけを出します。タップするとアコーディオンが開いて、区間・手段・ポート・出発目安（ケツの3分前・乗車バッファ3分込み）などの詳細を表示します。候補はすべてその夜の最終便基準で、正規終電よりケツが遅い保険候補だけを表示します（早い候補は出しません）。ケツを過ぎた保険候補は通常表示から外し、候補一覧一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）に分けます。開閉した状態は、照会の途中表示などで再描画されてもリセットされません（新しい検索では初期状態に戻ります）。</li>
-        <li><b>待ちカード</b>：終電・終バスが行けるだけ行く候補も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（近くの繁華街など、ホテル・漫画喫茶・24時間飲食がありそうな主要駅までタクシー・シェアサイクルで移動して待つ。主要駅は距離の近さを強く重み付けし、繁華街らしさと駅周辺800mの施設登録件数（OpenStreetMap）で選んで、選定理由も表示します。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます（飲食店は24時間・深夜営業と分かる店だけを候補にします）。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は帰る場所の最寄り駅まで電車で帰れる便だけを、終電DB／経路照会で分かる場合に出し（分からないときは時刻を作りません。途中駅止まりの便は始発にしません）、施設一覧を取得できないときは検索リンク中心の表示に切り替え、理由はⓘの中にだけ出します（その場で再検索もできます）。施設検索はOpenStreetMapを使うため、経路照会の上限16回には数えません。</li>
+        <li><b>待ちカード</b>：終電・終バスが行けるだけ行く候補も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（近くの繁華街など、ホテル・漫画喫茶・24時間飲食がありそうな主要駅までタクシー・シェアサイクルで移動して待つ。主要駅は距離の近さを強く重み付けし、繁華街らしさと駅周辺800mの施設登録件数（OpenStreetMap）で選んで、選定理由も表示します。移動の概算料金・時間つき）と<b>そのまま帰る</b>（タクシー概算・シェアモビリティ）の4つを<b>タブで切り替え</b>て比べられます（縦一列には並べません）。始発まで60分以内は「時間を潰す」、長ければ「休む」、近くに施設が無ければ「進む」がおすすめで、そのタブを最初に開き、タブにも「おすすめ」を表示します。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます（飲食店は24時間・深夜営業と分かる店だけを候補にします）。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は帰る場所の最寄り駅まで電車で帰れる便だけを、終電DB／経路照会で分かる場合に出し（分からないときは時刻を作りません。途中駅止まりの便は始発にしません）、施設一覧を取得できないときは検索リンク中心の表示に切り替え、理由はⓘの中にだけ出します（その場で再検索もできます）。施設検索はOpenStreetMapを使うため、経路照会の上限16回には数えません。</li>
         <li><b>カレンダー連携</b>：.icsファイル／ICSテキストをこの端末内で解析し、今日18時以降に終わる予定がある日にバナーを出します。予定は端末内だけに保存され、Googleカレンダーとの自動同期はWeb版には入っていません。</li>
       </ul>
       <p>深夜の移動は無理のない範囲で。終電を逃したら、全区間タクシーや始発待ちも立派な選択肢です。</p>
@@ -13948,6 +13972,11 @@ var AFTERLAST_CATEGORIES=[
    searchWord:"24時間営業 ファミレス"}
 ];
 var afterLastCache={};
+/* 待ちカードのタブ選択。ユーザーが選んだタブは地点（キー）ごとに
+   保持し、施設検索などの非同期更新で再描画されてもリセットしない。
+   未選択のときはおすすめタブを初期表示にする */
+var afterLastTabChoice={};
+var afterLastTabSeq=0;
 function afterLastKey(ctx){
   function r(n){ return typeof n==="number"?n.toFixed(3):""; }
   var f=ctx.firstTrain||{};
@@ -14440,9 +14469,9 @@ function afterLastFetchMove(ctx){
     return {list:[],error:"駅データを読み込めなかったため、主要駅の候補を出せませんでした"};
   });
 }
-/* カードの推奨順。始発まで60分以内は「時間を潰す」、長ければ
-   「休む」を先頭に。近くに施設が本当に無ければ「進む」を先頭に。
-   どの場合も他カードは常に見える形で並べる。 */
+/* おすすめ判定（先頭がおすすめ）。始発まで60分以内は「時間を潰す」、
+   長ければ「休む」。近くに施設が本当に無ければ「進む」。
+   おすすめのタブを初期表示にし、タブに「おすすめ」を残す。 */
 function afterLastCardOrder(firstMin,restEmpty,killEmpty,placesLoaded){
   if(placesLoaded&&restEmpty&&killEmpty){
     return ["move","rest","kill"];
@@ -14863,16 +14892,17 @@ function afterLastBuildHtml(ctx,data){
       "検索リンクと「進む」候補を中心に表示しています。";
   }else if(order[0]==="move"){
     orderNote="近くに休める・時間を潰せる施設が見つからなかったため、"+
-      "「進む」を先に表示しています。";
+      "「進む」をおすすめとして最初に開いています。";
   }else if(order[0]==="kill"){
-    orderNote="始発まで約"+firstMin+"分のため「時間を潰す」を先に"+
-      "表示しています。疲れていれば「休む」も切れるカードです。";
+    orderNote="始発まで約"+firstMin+"分のため「時間を潰す」をおすすめ"+
+      "として最初に開いています。疲れていれば「休む」タブもどうぞ。";
   }else if(firstMin!==null){
-    orderNote="始発まで約"+firstMin+"分と長いため「休む」を先に"+
-      "表示しています。安く済ませたい場合は「時間を潰す」もどうぞ。";
+    orderNote="始発まで約"+firstMin+"分と長いため「休む」をおすすめ"+
+      "として最初に開いています。安く済ませたい場合は「時間を潰す」"+
+      "タブもどうぞ。";
   }else{
-    orderNote="始発の時刻が確認できないため「休む」を先に表示して"+
-      "います。";
+    orderNote="始発の時刻が確認できないため「休む」をおすすめとして"+
+      "最初に開いています。";
   }
   /* 説明文はⓘインフォで短縮（デフォルト非表示、タップで展開）。
      開閉状態はstate.accOpenに保持し、再描画でもリセットしない */
@@ -14886,21 +14916,79 @@ function afterLastBuildHtml(ctx,data){
     (infoOpen?"を閉じる":"を表示")+'">i</button></div>'+
     '<div class="acc-body'+(infoOpen?" open":"")+
     '" data-afterlast-info-body><div class="acc-inner">'+
-    '<p class="al-note">「休む」「時間を潰す」「進む」の3枚と、'+
-    "そのまま帰る場合を比べられます。料金・時刻はすべて概算で、"+
-    "確定価格ではありません。"+esc(orderNote)+"</p></div></div>";
+    '<p class="al-note">「休む」「時間を潰す」「進む」と'+
+    "「そのまま帰る」をタブで切り替えて比べられます。料金・時刻は"+
+    "すべて概算で、確定価格ではありません。"+esc(orderNote)+
+    "</p></div></div>";
   html+=afterLastFirstHtml(ctx,data);
-  var builders={rest:afterLastRestCardHtml,kill:afterLastKillCardHtml,
-    move:afterLastMoveCardHtml};
-  order.forEach(function(id,index){
-    html+=builders[id](ctx,data,index===0);
+  /* タブ切り替え（縦一列にしない）。タブの並びは固定し、
+     おすすめタブを初期表示にする。「そのまま帰る」もタブに含める。
+     ユーザーが選んだタブは再描画でも保持する */
+  var recommended=order[0];
+  var tabKey="";
+  try{ tabKey=ctx.origin?afterLastKey(ctx):""; }catch(e){ tabKey=""; }
+  var chosen=afterLastTabChoice[tabKey];
+  var tabDefs=[
+    {id:"rest",label:"休む",sub:"ホテル・満喫"},
+    {id:"kill",label:"時間を潰す",sub:"カラオケ・24時間飲食"},
+    {id:"move",label:"進む",sub:"主要駅まで移動"},
+    {id:"home",label:"そのまま帰る",sub:"タクシー・シェア"}];
+  var selected=tabDefs.some(function(t){ return t.id===chosen; })
+    ? chosen : recommended;
+  var seq=++afterLastTabSeq;
+  html+='<div class="al-tabs" role="tablist" aria-label="待ち方の切り替え">';
+  tabDefs.forEach(function(t){
+    var isSel=t.id===selected;
+    html+='<button type="button" class="al-tab" role="tab"'+
+      ' id="alTab-'+seq+"-"+t.id+'"'+
+      ' aria-selected="'+(isSel?"true":"false")+'"'+
+      ' aria-controls="alPanel-'+seq+"-"+t.id+'"'+
+      ' tabindex="'+(isSel?"0":"-1")+'"'+
+      ' data-afterlast-tab="'+t.id+'"'+
+      ' data-afterlast-tab-key="'+esc(tabKey)+'">'+
+      '<span class="al-tab-head"><span class="al-tab-label">'+
+      esc(t.label)+"</span>"+
+      (t.id===recommended
+        ? '<span class="al-badge rec">おすすめ</span>' : "")+
+      '</span><span class="al-tab-sub">'+esc(t.sub)+"</span></button>";
   });
-  html+=afterLastHomeCardHtml(ctx,data);
+  html+="</div>";
+  var builders={rest:afterLastRestCardHtml,kill:afterLastKillCardHtml,
+    move:afterLastMoveCardHtml,
+    home:function(c,d){ return afterLastHomeCardHtml(c,d); }};
+  tabDefs.forEach(function(t){
+    html+='<div role="tabpanel" id="alPanel-'+seq+"-"+t.id+'"'+
+      ' aria-labelledby="alTab-'+seq+"-"+t.id+'"'+
+      ' data-afterlast-panel="'+t.id+'"'+
+      ' data-afterlast-tab-key="'+esc(tabKey)+'"'+
+      (t.id===selected?"":" hidden")+">"+
+      builders[t.id](ctx,data,t.id===recommended)+"</div>";
+  });
   html+='<p class="al-foot">施設情報はOpenStreetMap（© OpenStreetMap '+
     "contributors）。営業時間・空室・料金は変わることがあるので、"+
     "公式サイトで確認してください。深夜の移動は無理のない範囲で。</p>"+
     "</section>";
   return html;
+}
+/* 待ちカードのタブ切り替え。同じ地点の待ちカードが複数出ていれば
+   すべて同じタブにそろえ、選択は再描画でも保持する */
+function afterLastSelectTab(tabId,key){
+  afterLastTabChoice[key||""]=tabId;
+  if(typeof document==="undefined") return;
+  document.querySelectorAll("[data-afterlast-tab]").forEach(function(tab){
+    if(tab.getAttribute("data-afterlast-tab-key")!==(key||"")) return;
+    var isSel=tab.getAttribute("data-afterlast-tab")===tabId;
+    tab.setAttribute("aria-selected",isSel?"true":"false");
+    tab.setAttribute("tabindex",isSel?"0":"-1");
+  });
+  document.querySelectorAll("[data-afterlast-panel]").forEach(function(panel){
+    if(panel.getAttribute("data-afterlast-tab-key")!==(key||"")) return;
+    if(panel.getAttribute("data-afterlast-panel")===tabId){
+      panel.removeAttribute("hidden");
+    }else{
+      panel.setAttribute("hidden","");
+    }
+  });
 }
 function afterLastUpdateSlots(key,html){
   if(typeof document==="undefined") return;
@@ -18150,6 +18238,40 @@ function extraInit(){
     var entry=afterLastCache[slot.getAttribute("data-afterlast-slot")];
     if(entry&&entry.loadPlaces) entry.loadPlaces();
   });
+  /* 待ちカードのタブ（休む／時間を潰す／進む／そのまま帰る）。
+     委譲なので後から描画されたパネルにも効き、選択は保持する */
+  document.addEventListener("click",function(e){
+    var btn=e.target&&e.target.closest
+      ? e.target.closest("[data-afterlast-tab]") : null;
+    if(!btn) return;
+    afterLastSelectTab(btn.getAttribute("data-afterlast-tab"),
+      btn.getAttribute("data-afterlast-tab-key")||"");
+  });
+  document.addEventListener("keydown",function(e){
+    var btn=e.target&&e.target.closest
+      ? e.target.closest("[data-afterlast-tab]") : null;
+    if(!btn) return;
+    var list=btn.closest('[role="tablist"]');
+    if(!list) return;
+    var tabs=Array.prototype.slice.call(
+      list.querySelectorAll("[data-afterlast-tab]"));
+    var idx=tabs.indexOf(btn);
+    var next=null;
+    if(e.key==="ArrowRight"||e.key==="ArrowDown"){
+      next=tabs[(idx+1)%tabs.length];
+    }else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){
+      next=tabs[(idx-1+tabs.length)%tabs.length];
+    }else if(e.key==="Home"){
+      next=tabs[0];
+    }else if(e.key==="End"){
+      next=tabs[tabs.length-1];
+    }
+    if(!next) return;
+    e.preventDefault();
+    afterLastSelectTab(next.getAttribute("data-afterlast-tab"),
+      next.getAttribute("data-afterlast-tab-key")||"");
+    next.focus();
+  });
   /* 飲み会モード: 「他の登録ルートを見る（◯件）」アコーディオン。
      委譲なので毎秒の再描画で差し替わったボタンにも効く。
      開閉状態はnomikaiStateに保持し、再描画されてもリセットされない。 */
@@ -18541,6 +18663,7 @@ window.CountdownTab={
   afterLastClassify:afterLastClassify,
   afterLastRemainText:afterLastRemainText,
   afterLastBuildHtml:afterLastBuildHtml,
+  afterLastSelectTab:afterLastSelectTab,afterLastKey:afterLastKey,
   afterLastFetchPlaces:afterLastFetchPlaces,
   afterLastOpeningStatus:afterLastOpeningStatus,
   afterLastCardOrder:afterLastCardOrder,
