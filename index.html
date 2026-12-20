@@ -53,6 +53,18 @@
   .hero-sub{display:block;margin-top:2px;font-size:13px;font-weight:800;color:var(--cyan);letter-spacing:.04em}
   .hero p{margin:0;color:var(--dim);font-size:15px;line-height:1.6}
   .hero p b{color:var(--accent2)}
+  /* タイトル行の右端のⓘ。押すと説明文がアコーディオンで開閉する */
+  .hero-title-row{display:flex;align-items:flex-start;gap:10px}
+  .hero-title-row h1{flex:1 1 auto;min-width:0}
+  .hero-info-btn{flex:0 0 auto;width:44px;height:44px;min-height:44px;
+    margin-top:-4px;border-radius:50%;border:1.5px solid var(--dim2);
+    color:var(--dim);font-family:Georgia,"Times New Roman",serif;
+    font-size:22px;font-weight:700;font-style:italic;line-height:1;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:color .25s,border-color .25s,background .25s}
+  .hero-info-btn[aria-expanded="true"]{color:var(--cyan);
+    border-color:var(--cyan);background:rgba(63,212,242,.12)}
+  .hero-desc{padding-top:8px}
 
   /* ---------- departure board ---------- */
   .board{background:linear-gradient(160deg,var(--surface2),var(--surface));
@@ -502,7 +514,9 @@
     font-size:24px;font-weight:900;letter-spacing:.03em;
     background:linear-gradient(180deg,#ff5f7a,#e83a55);color:#fff;
     box-shadow:0 12px 30px rgba(232,58,85,.35)}
-  .nomikai-btn small{display:block;font-size:14px;font-weight:800;opacity:.92;margin-top:2px}
+  .nomikai-btn small{display:block;font-size:14px;font-weight:800;opacity:.92;margin-top:2px;line-height:1.55}
+  /* 説明は改行位置を固定して綺麗な3行に（単語の途中で割らない） */
+  .nomikai-btn small .nb-line{display:block;word-break:keep-all;overflow-wrap:break-word}
   .cal-banner{display:block;width:100%;text-align:left;margin-bottom:14px;
     padding:14px 16px;border-radius:16px;background:rgba(63,212,242,.09);
     border:1px solid #1f4b5c;font-size:16px;font-weight:900;line-height:1.55;color:var(--text)}
@@ -876,8 +890,15 @@
 <main>
   <header class="hero">
     <div>
-      <h1>よふけ帰宅ナビ<span class="hero-sub">終電・終バス＋ラストワンマイル</span></h1>
-      <p><b>終電・終バス、まだ間に合う？</b>電車もバスも、家の方向へ行けるだけ行って、降りた駅・バス停から<b>歩く・借りる・タクる</b>。降りる場所と仕上げ方で変わる合計料金と到着時刻を比べて、<b>一番安く帰れる組み合わせ</b>を探します。</p>
+      <div class="hero-title-row">
+        <h1>よふけ帰宅ナビ<span class="hero-sub">終電・終バス＋ラストワンマイル</span></h1>
+        <button type="button" class="hero-info-btn" id="heroInfoBtn"
+          aria-expanded="false" aria-controls="heroDesc"
+          aria-label="このページの説明を表示">i</button>
+      </div>
+      <div class="acc-body" id="heroDesc"><div class="acc-inner">
+        <p class="hero-desc"><b>終電・終バス、まだ間に合う？</b>電車もバスも、家の方向へ行けるだけ行って、降りた駅・バス停から<b>歩く・借りる・タクる</b>。降りる場所と仕上げ方で変わる合計料金と到着時刻を比べて、<b>一番安く帰れる組み合わせ</b>を探します。</p>
+      </div></div>
     </div>
   </header>
 
@@ -896,7 +917,7 @@
 
   <div id="calBannerBox"></div>
   <button type="button" class="nomikai-btn" id="nomikaiBtn">飲み会モード
-    <small>登録ルートの実質終電が主役。下に終電以外の保険候補を上位3件表示</small>
+    <small><span class="nb-line">登録ルートの実質終電が主役</span><span class="nb-line">下に保険候補を上位3件表示</span></small>
   </button>
 
   <!-- 出発時刻（発車標） -->
@@ -13525,6 +13546,15 @@ function importCalText(text,sourceLabel){
       :"今日18時以降に終わる予定は無いので、バナーは出ていません。"));
 }
 function extraInit(){
+  /* ヘッダーのⓘ: 説明文のアコーディオン開閉 */
+  var heroInfoBtn=$("heroInfoBtn");
+  if(heroInfoBtn) heroInfoBtn.addEventListener("click",function(){
+    var nowOpen=heroInfoBtn.getAttribute("aria-expanded")!=="true";
+    heroInfoBtn.setAttribute("aria-expanded",nowOpen?"true":"false");
+    heroInfoBtn.setAttribute("aria-label",
+      nowOpen?"このページの説明を閉じる":"このページの説明を表示");
+    $("heroDesc").classList.toggle("open",nowOpen);
+  });
   $("nomikaiBtn").addEventListener("click",openNomikai);
   $("nomikaiCloseBtn").addEventListener("click",closeNomikai);
   $("nomikaiCloseTopBtn").addEventListener("click",closeNomikai);
