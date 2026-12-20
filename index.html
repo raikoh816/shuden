@@ -45,6 +45,7 @@
   input{font:inherit;color:var(--text)}
   a{color:var(--cyan)}
   .led{font-family:var(--led);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .remain{font-variant-numeric:tabular-nums}
 
   /* ---------- hero ---------- */
   .hero{padding:6px 2px 18px}
@@ -389,7 +390,7 @@
     overflow-wrap:anywhere}
   .cd-nearby-meta{margin:8px 0 0;font-size:13.5px;font-weight:800;
     line-height:1.65;color:var(--cyan);overflow-wrap:anywhere}
-  .cd-nearby-count{margin:2px 0 0;font-size:clamp(44px,14vw,68px);
+  .cd-nearby-count{margin:2px 0 0;font-size:clamp(38px,12vw,60px);
     font-weight:700;line-height:1.1;color:var(--accent);white-space:nowrap}
   .cd-nearby-card.done .cd-nearby-count{color:var(--green)}
   .cd-nearby-card.urgent .cd-nearby-count{color:var(--warn)}
@@ -422,6 +423,8 @@
   .cd-line{margin:0 0 2px;font-size:13.5px;font-weight:900;color:var(--cyan);overflow-wrap:anywhere}
   .cd-station-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
   .cd-station{margin:0;font-size:clamp(24px,7vw,30px);font-weight:900;line-height:1.3;overflow-wrap:anywhere;word-break:keep-all}
+  .cd-station.cd-oneline{font-size:clamp(19px,5.6vw,24px);line-height:1.4}
+  .cd-card .cd-line .cd-db-badge{margin-left:0}
   .cd-direction{margin:0;font-size:15px;font-weight:800;color:var(--dim);overflow-wrap:anywhere}
   .cd-last-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:12px;
     padding-top:12px;border-top:1px solid var(--border-soft)}
@@ -513,7 +516,7 @@
     background:var(--cyan);color:#04222b;letter-spacing:0}
   .cd-count-label .cd-tag.last{background:var(--warn);color:#2b0d08}
   .cd-count-label .cd-tag.first{background:var(--green);color:#03251a}
-  .cd-big-count{margin:4px 0 0;font-size:clamp(52px,16.5vw,84px);font-weight:700;line-height:1.08;
+  .cd-big-count{margin:4px 0 0;font-size:clamp(42px,13vw,68px);font-weight:700;line-height:1.08;
     color:var(--accent);letter-spacing:.01em;white-space:nowrap}
   .cd-detail.urgent .cd-big-count{color:var(--warn)}
   .cd-dep-line{margin:8px 0 0;font-size:clamp(17px,5vw,20px);font-weight:900;line-height:1.55;overflow-wrap:anywhere}
@@ -725,7 +728,7 @@
   .tr-card{border-color:#6b5518;background:linear-gradient(165deg,#241d10,var(--surface) 62%)}
   .tr-card.out{border-color:#7a2e26;background:linear-gradient(165deg,#2a1418,#17101c 65%);
     box-shadow:0 0 0 2px rgba(255,133,119,.28)}
-  .tr-route-name{margin:0;font-size:clamp(23px,6.8vw,29px);font-weight:900;line-height:1.35;
+  .tr-route-name{margin:0;font-size:clamp(20px,5.8vw,26px);font-weight:900;line-height:1.35;
     overflow-wrap:anywhere;word-break:keep-all}
   .tr-route-name .arrow{color:var(--accent2);margin:0 3px}
   .tr-legs-line{margin:6px 0 0;font-size:13.5px;font-weight:800;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
@@ -1071,7 +1074,7 @@
         <li><b>Google照会の上限</b>：Google接続後は、1回の検索で経路の照会を<b>合計16回まで</b>に抑えます（終電チェック最大4回＋代替乗車駅最大6駅＋降車駅最大6駅＋バス活用最大2回＋組合せ最大3件を、残り回数の中で配分）。照会しなかった駅は「未照会」と表示し、Googleマップ確認リンクを出します。<b>終バス救済</b>（終電チェックのアウト表示付近）はバス活用の照会結果をそのまま使うので、追加の照会はしません。バス停を一覧に並べず、バスが最初の公共交通区間になる経路のうちその夜の最終バスを1件だけ拾い、<b>終電より遅く出る場合だけ</b>、バス停名・終バス発車時刻・降りるバス停・そこからの徒歩／タクシー概算を出します。</li>
         <li><b>間に合う判定（代替乗車駅）</b>：タクシー等で駅に着く時刻が、その駅の終電発車の<b>3分前まで</b>に入る場合だけ「間に合う」とします。着くのが遅ければ「アウト（あと◯分早ければ）」と表示し、候補として勧めません。最寄駅がアウトでも代替乗車駅で間に合えば、終電チェックは黄色の救済表示になります。代替乗車駅でも無理でも終バスが残っていれば「電車はアウト、でもバスなら◯時◯分発で間に合う」という黄色の救済表示になり、全部アウトのときだけ赤いアラートになります。</li>
         <li><b>住所の解決</b>：「○○町3-6-8」のような略式でも、国土地理院・CSIS・OpenStreetMapの住所検索を順に試して場所を特定し、正式表記を結果に表示します。丁目までしか特定できない場合は「付近」と表示します。</li>
-        <li><b>飲み会モード</b>：上部が主役で、<b>登録ルートの実質終電カウントダウン</b>を大きく出します（駅カウントダウンタブの登録ルート一覧と同じ計算。終電DB・乗り継ぎ逆算・ボトルネック表示つき。登録ルートが複数あれば今夜の実質終電が一番近いルートを主役にし、他の登録は小さく併記します）。下部は保険で、<b>終電以外の候補を上位3件</b>出します。保険候補は、帰宅候補タブの検索結果にある「飲み会モード用に保存」で保存した候補（出発時刻・降りる駅・ラストワンマイル手段・概算料金・到着時刻をこの端末内に保存。保存日時と検索条件＝出発地→帰る場所も表示し、昨夜以前の保存は古い旨を明示します。保存の削除もできます）があればそれを、無ければ開いた時点で現在地→保存した帰る場所を検索した結果（既存の候補検索を再利用。Google照会は1検索合計16回まで。降りる駅を変える候補の電車はその夜の最後の便）を使います。大きなカウントダウンは登録終電を基準にし、過ぎたら次の保険候補の出発目安カウントダウンへ、全部終わったら始発カウントダウン（秒まで。最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、帰る方向が分からなければ両方向の早い方を方向名つきで表示。駅までの徒歩を引いた「あと◯分で出れば始発に間に合う」も併記）と「なんとかして帰る方法を調べる」ボタンへ切り替わります。過ぎた候補はグレーアウトします。登録ルートが無い場合は、現在地→保存した帰る場所の候補検索ベースの表示（通常の終電を含む上位3件。開き直しても同じ夜の間は再検索せず、再検索は「現在地を更新」）にフォールバックし、ルート登録を促します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。時刻・料金は作らず、概算は概算と明示します。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は登録を促します。帰る場所は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所（例: 出張先の今夜の宿）は保存から48時間以内ならそちらを優先します。</li>
+        <li><b>飲み会モード</b>：上部が主役で、<b>登録ルートの実質終電カウントダウン</b>を大きく出します（駅カウントダウンタブの登録ルート一覧と同じ計算。終電DB・乗り継ぎ逆算・ボトルネック表示つき。登録ルートが複数あれば今夜の実質終電が一番近いルートを主役にし、他の登録は小さく併記します）。下部は保険で、<b>終電以外の候補を上位3件</b>出します。保険候補は、帰宅候補タブの検索結果にある「飲み会モード用に保存」で保存した候補（出発時刻・降りる駅・ラストワンマイル手段・概算料金・到着時刻をこの端末内に保存。保存日時と検索条件＝出発地→帰る場所も表示し、昨夜以前の保存は古い旨を明示します。保存の削除もできます）があればそれを、無ければ開いた時点で現在地→保存した帰る場所を検索した結果（既存の候補検索を再利用。Google照会は1検索合計16回まで。降りる駅を変える候補の電車はその夜の最後の便）を使います。主役の下には「渋谷→永田町経由→豊洲へ帰る場合の実質終電」のように、どこからどこへ帰る場合の終電かを1行で出し、登録ルート一覧の各カードも同じ1行表現にします（単独駅登録は「永田町駅 半蔵門線 押上方面の終電」）。カウントダウンは残り1時間以上が「あと◯時間◯分」、1時間を切ると「あと◯分◯秒」で秒まで1秒ごとに刻みます（駅カウントダウン詳細・始発カウントダウンなど他のカウントダウンも同じ基準）。大きなカウントダウンは登録終電を基準にし、過ぎたら次の保険候補の出発目安カウントダウンへ、全部終わったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、帰る方向が分からなければ両方向の早い方を方向名つきで表示。駅までの徒歩を引いた「あと◯分◯秒で出れば始発に間に合う」も併記）と「なんとかして帰る方法を調べる」ボタンへ切り替わります。過ぎた候補はグレーアウトします。登録ルートが無い場合は、現在地→保存した帰る場所の候補検索ベースの表示（通常の終電を含む上位3件。開き直しても同じ夜の間は再検索せず、再検索は「現在地を更新」）にフォールバックし、ルート登録を促します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。時刻・料金は作らず、概算は概算と明示します。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は登録を促します。帰る場所は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所（例: 出張先の今夜の宿）は保存から48時間以内ならそちらを優先します。</li>
         <li><b>候補の表示</b>：候補カードは駅名（バス候補は降車バス停名と区間構成）・路線・判定（間に合う／アウト／電車なし／バスで間に合う）・合計時間と料金の目安だけを常時表示し、徒歩／シェアモビリティ／タクシーの内訳やポート名などの詳細は「詳細を見る」で開閉します。上位3件（最安／最速／バランス、代替乗車駅は成立候補の上位3件）は詳細を開いた状態で出し、それ以外の候補と「アウト／電車なし」候補は、件数と駅名を見出しに出した閉じたアコーディオンにまとめます。開閉した状態は、照会の途中表示などで再描画されてもリセットされません（新しい検索では初期状態に戻ります）。</li>
         <li><b>待ちカード</b>：終電・終バスが代替乗車駅も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードでは詳細を出さず、帰宅候補側で見ます）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（路線数の多い近隣の主要駅までタクシー・シェアサイクルで移動して待つ。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は終電DB／Google照会で分かる場合だけ出し（分からないときは時刻を作りません）、施設検索に失敗したときは理由と検索リンクを出します。施設検索はOpenStreetMapを使うため、Google照会の上限16回には数えません。</li>
         <li><b>カレンダー連携</b>：.icsファイル／ICSテキストをこの端末内で解析し、今日18時以降に終わる予定がある日にバナーを出します。予定は端末内だけに保存され、Googleカレンダーとの自動同期はWeb版には入っていません。</li>
@@ -5844,13 +5847,23 @@ function formatHMS(ms){
   return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+
     String(s).padStart(2,"0");
 }
+/* カウントダウン表示の統一基準: 残り1時間以上は「◯時間◯分」、
+   1時間を切ったら「◯分◯秒」で秒まで出す（各表示は1秒ごとに更新）。
+   37分59秒と37分1秒の差が見えるようにするため。 */
+function formatCountdownLabel(ms){
+  if(ms<=0) return "まもなく";
+  if(ms<3600000){
+    var totalSec=Math.min(3599,Math.ceil(ms/1000));
+    var m=Math.floor(totalSec/60), sec=totalSec%60;
+    return m>0?m+"分"+sec+"秒":sec+"秒";
+  }
+  var totalMin=Math.ceil(ms/60000);
+  var h=Math.floor(totalMin/60), mm=totalMin%60;
+  return h+"時間"+(mm?mm+"分":"");
+}
 function formatRemainJa(ms){
   if(ms<=0) return "まもなく";
-  var totalMin=Math.ceil(ms/60000);
-  if(totalMin<1) return "あと"+Math.ceil(ms/1000)+"秒";
-  if(totalMin<60) return "あと"+totalMin+"分";
-  var h=Math.floor(totalMin/60), m=totalMin%60;
-  return "あと"+h+"時間"+(m?m+"分":"");
+  return "あと"+formatCountdownLabel(ms);
 }
 /* 路線名の核（事業者名・号線表記・別名を吸収してGoogleの路線名と比べる） */
 var CD_LINE_ALIASES={
@@ -7233,6 +7246,33 @@ function transferRouteName(route){
   });
   return names.join(" → ");
 }
+/* ルートの1行表現: 主役・登録ルート一覧の各カードで
+   「どこからどこへ帰る場合の終電か」を1行で示す。
+   例: 渋谷→永田町経由→豊洲へ帰る場合の実質終電／
+       渋谷→豊洲へ帰る場合の終電（1区間） */
+function transferRouteOneLine(route){
+  var legs=(route&&route.legs)||[];
+  if(!legs.length) return "";
+  var names=[legs[0].stationName];
+  legs.forEach(function(leg,i){
+    if(i>0&&leg.stationName!==legs[i-1].toStationName){
+      names.push(leg.stationName);
+    }
+    names.push(leg.toStationName);
+  });
+  var last=names[names.length-1];
+  if(legs.length===1){
+    return names[0]+"→"+last+"へ帰る場合の終電";
+  }
+  var mids=names.slice(1,-1);
+  return names[0]+"→"+(mids.length?mids.join("・")+"経由→":"")+
+    last+"へ帰る場合の実質終電";
+}
+/* 単独駅登録の1行表現。例: 永田町駅 半蔵門線 押上方面の終電 */
+function cdRegOneLine(reg){
+  return reg.stationName+"駅 "+shortLineName(reg.line)+" "+
+    reg.refName+"方面の終電";
+}
 function transferLegLabel(leg){
   return leg.stationName+"→"+leg.toStationName;
 }
@@ -8165,12 +8205,9 @@ function cdCardHtml(reg, index, now){
     '" data-cd-card="'+esc(reg.id)+'" data-cd-special-key="'+
     esc(cdSpecialKeyForReg(reg,now))+'">'+
     '<button type="button" class="cd-card-main" data-cd-open="'+esc(reg.id)+
-    '" aria-label="'+esc(reg.stationName)+"駅 "+esc(shortLineName(reg.line))+
-    " "+esc(reg.refName)+'方面のカウントダウンを開く">'+
-    '<p class="cd-line">'+esc(shortLineName(reg.line))+dbBadge+"</p>"+
-    '<div class="cd-station-row"><h3 class="cd-station">'+
-    esc(reg.stationName)+"駅</h3>"+
-    '<p class="cd-direction">'+esc(reg.refName)+"方面</p></div>"+
+    '" aria-label="'+esc(cdRegOneLine(reg))+'のカウントダウンを開く">'+
+    (dbBadge?'<p class="cd-line">'+dbBadge+"</p>":"")+
+    '<h3 class="cd-station cd-oneline">'+esc(cdRegOneLine(reg))+"</h3>"+
     lastRow+
     '<p class="cd-status'+(status.kind==="done"||status.kind==="error"?" out":
       status.kind==="keyless"||status.kind==="loading"||status.kind==="noroute"
@@ -8486,17 +8523,11 @@ function transferRouteCardHtml(route,index,now){
        ?" out":"")+
     '" data-tr-card="'+esc(route.id)+'">'+
     '<button type="button" class="cd-card-main" data-tr-open="'+esc(route.id)+
-    '" aria-label="'+(single?"駅カウントダウン ":"乗り継ぎルート ")+
-    esc(transferRouteName(route))+
-    (single?'の終電を開く">':'の実質終電を開く">')+
+    '" aria-label="'+esc(transferRouteOneLine(route))+'を開く">'+
     '<p class="cd-line">'+(single?"駅カウントダウン":"乗り継ぎルート")+
     (model.dayLabel?'<span class="cd-db-badge">'+esc(model.dayLabel)+
       "</span>":"")+"</p>"+
-    '<h3 class="tr-route-name">'+
-    route.legs.reduce(function(acc,leg,i){
-      return acc+(i===0?esc(leg.stationName):"")+
-        '<span class="arrow">→</span>'+esc(leg.toStationName);
-    },"")+"</h3>"+
+    '<h3 class="tr-route-name">'+esc(transferRouteOneLine(route))+"</h3>"+
     '<p class="tr-legs-line">'+esc(legsLine)+"</p>"+
     lastRow+
     '<p class="cd-status'+(status.kind==="out"||status.kind==="done"||
@@ -8693,11 +8724,7 @@ function renderCdRouteDetail(scroll){
     '<p class="cd-line">'+(single?"駅カウントダウン":"乗り継ぎルート")+
     (model.dayLabel?'<span class="cd-db-badge">'+esc(model.dayLabel)+
       "</span>":"")+"</p>"+
-    '<h3 class="tr-route-name">'+
-    route.legs.reduce(function(acc,leg,i){
-      return acc+(i===0?esc(leg.stationName):"")+
-        '<span class="arrow">→</span>'+esc(leg.toStationName);
-    },"")+"</h3>";
+    '<h3 class="tr-route-name">'+esc(transferRouteOneLine(route))+"</h3>";
   var body="";
   if(model.status==="ok"){
     body='<p class="cd-count-label"><span class="cd-tag last">'+
@@ -8705,7 +8732,7 @@ function renderCdRouteDetail(scroll){
       esc(route.legs[0].stationName)+"駅発の"+
       (single?"終電":"実質終電")+"まで</p>"+
       '<p class="cd-big-count led" id="cdRouteBigCount">'+
-      esc(formatHMS(model.effectiveDate.getTime()-now.getTime()))+"</p>"+
+      esc(formatCountdownLabel(model.effectiveDate.getTime()-now.getTime()))+"</p>"+
       '<p class="cd-dep-line">'+(single?"終電 ":"実質終電 ")+
       '<span class="led">'+
       esc(fmtLateTime(model.effectiveDate))+"</span>発（"+
@@ -8718,7 +8745,7 @@ function renderCdRouteDetail(scroll){
       (single?"終電終了／始発の目安まで":"乗り継ぎ終電終了／始発の目安まで")+"</p>"+
       (firstRemain!==null&&firstRemain>0
         ? '<p class="cd-big-count led" id="cdRouteBigCount">'+
-          esc(formatHMS(firstRemain))+"</p>"
+          esc(formatCountdownLabel(firstRemain))+"</p>"
         : '<p class="cd-big-count tr-unavailable" id="cdRouteBigCount">判定不可</p>')+
       '<p class="cd-dep-line">'+(single?"終電 ":"実質終電 ")+
       '<span class="led">'+
@@ -9796,7 +9823,7 @@ function cdNearbyCountdownHtml(now){
       "</span>"+(target.label==="始発"
         ? "終電終了／始発まで" : esc(target.label)+"まで")+"</p>"+
       '<p class="cd-nearby-count led" data-nearby-count>'+
-      esc(formatHMS(target.date.getTime()-now.getTime()))+"</p>"+
+      esc(formatCountdownLabel(target.date.getTime()-now.getTime()))+"</p>"+
       '<p class="cd-dep-line">'+target.depHtml+"</p>";
   }
   html+='<p class="cd-status'+
@@ -10116,7 +10143,7 @@ function cdNearbyTick(now){
   var countEl=card.querySelector("[data-nearby-count]");
   if(countEl&&target.date){
     countEl.textContent=
-      formatHMS(target.date.getTime()-now.getTime());
+      formatCountdownLabel(target.date.getTime()-now.getTime());
   }
   var statusEl=card.querySelector("[data-nearby-status]");
   if(statusEl){
@@ -10196,7 +10223,7 @@ function renderCdDetail(scroll){
       ? '<span class="cd-tag first">始発</span>終電は終了しました／始発まで'
       : '<span class="cd-tag last">終電</span>終電まで';
     body='<p class="cd-count-label">'+dbTag+"</p>"+
-      '<p class="cd-big-count led" id="cdBigCount">'+esc(formatHMS(remainDbMs))+"</p>"+
+      '<p class="cd-big-count led" id="cdBigCount">'+esc(formatCountdownLabel(remainDbMs))+"</p>"+
       '<p class="cd-dep-line"><span class="led">'+esc(target.time)+
       "</span>発 "+esc(target.destination)+"行き"+
       (target.trainType?"（"+esc(target.trainType)+"）":"")+
@@ -10248,7 +10275,7 @@ function renderCdDetail(scroll){
     var remainMs=route.departureTime.getTime()-now.getTime();
     body='<p class="cd-count-label">'+tag+
       (sel.isFirst?"始発まで":sel.isLast?"終電まで":"次の電車まで")+"</p>"+
-      '<p class="cd-big-count led" id="cdBigCount">'+esc(formatHMS(remainMs))+"</p>"+
+      '<p class="cd-big-count led" id="cdBigCount">'+esc(formatCountdownLabel(remainMs))+"</p>"+
       '<p class="cd-dep-line"><span class="led">'+esc(fmtTime(route.departureTime))+
       "</span>発 "+esc(cdDestLabel(route,reg))+
       (route.lines&&route.lines.length?"（"+esc(routeLinesLabel(route.lines))+"）":"")+
@@ -10449,11 +10476,11 @@ function cdTick(){
     if(rBig){
       if(rModel.status==="ok"&&rModel.effectiveDate){
         rBig.textContent=
-          formatHMS(rModel.effectiveDate.getTime()-now.getTime());
+          formatCountdownLabel(rModel.effectiveDate.getTime()-now.getTime());
       }else if((rModel.status==="out"||rModel.status==="ended")&&
                rModel.firstGuide&&rModel.firstGuide[0]&&
                rModel.firstGuide[0].firstDate){
-        rBig.textContent=formatHMS(
+        rBig.textContent=formatCountdownLabel(
           rModel.firstGuide[0].firstDate.getTime()-now.getTime());
       }
     }
@@ -10476,7 +10503,7 @@ function cdTick(){
       var dm=dbEntryModel(dbEntry,now,cdState.db.manifest);
       var bigDb=$("cdBigCount");
       if(bigDb) bigDb.textContent=
-        formatHMS(dm.target.date.getTime()-now.getTime());
+        formatCountdownLabel(dm.target.date.getTime()-now.getTime());
       cdUpdateDetailUrgent(reg,now);
       var cardDb=$("cdDetailCard");
       var doneDb=dm.phase==="afterLast";
@@ -10491,7 +10518,7 @@ function cdTick(){
     var big=$("cdBigCount");
     if(big&&m.selected){
       var remainMs=m.selected.route.departureTime.getTime()-now.getTime();
-      big.textContent=formatHMS(remainMs);
+      big.textContent=formatCountdownLabel(remainMs);
       cdUpdateDetailUrgent(reg,now);
       /* 表示中の電車が行った／5分経ったときだけ取り直す */
       if(GOOGLE_MAPS_API_KEY&&!cdState.loading[reg.id]){
@@ -11236,9 +11263,7 @@ function afterLastFirstHtml(ctx){
 }
 function afterLastRemainText(ms){
   if(ms<=0) return "始発の時刻を過ぎました";
-  var totalMin=Math.ceil(ms/60000);
-  var h=Math.floor(totalMin/60), m=totalMin%60;
-  return "あと"+(h>0?h+"時間":"")+m+"分";
+  return formatRemainJa(ms);
 }
 function afterLastStatusBadge(place){
   if(place.status==="24h"){
@@ -11829,14 +11854,15 @@ function nomikaiValidFirst(firstTrain,now){
   if(t-now.getTime()>14*3600*1000) return null;
   return firstTrain;
 }
-/* 駅までの徒歩を引いた出発目安。「あと◯分で出れば始発に間に合う」 */
+/* 駅までの徒歩を引いた出発目安。「あと◯分◯秒で出れば始発に間に合う」
+   （残り1時間未満は秒まで。1時間以上は◯時間◯分） */
 function nomikaiFirstLeaveText(first,now,walkMinutes){
   if(!first||walkMinutes===null||walkMinutes===undefined) return "";
   var walk=Math.max(0,Math.round(walkMinutes));
   var leaveInMs=first.date.getTime()-walk*60000-now.getTime();
   if(leaveInMs>=60000){
-    return "あと"+Math.floor(leaveInMs/60000)+
-      "分で出れば始発に間に合う（駅まで徒歩約"+walk+"分）";
+    return formatRemainJa(leaveInMs)+
+      "で出れば始発に間に合う（駅まで徒歩約"+walk+"分）";
   }
   if(leaveInMs>0){
     return "今すぐ出れば始発に間に合う（駅まで徒歩約"+walk+"分）";
@@ -11844,7 +11870,7 @@ function nomikaiFirstLeaveText(first,now,walkMinutes){
   return "徒歩約"+walk+"分ではこの始発に間に合いません";
 }
 /* 終電アウト時の大きな表示: 見出し＋始発時刻＋方向＋
-   始発までのカウントダウン（HH:MM:SS・秒まで）＋出発目安 */
+   始発までのカウントダウン（1時間未満は◯分◯秒）＋出発目安 */
 function nomikaiOutBigHtml(heading,firstTrain,now,walkMinutes){
   var first=nomikaiValidFirst(firstTrain,now);
   if(!first){
@@ -11864,7 +11890,7 @@ function nomikaiOutBigHtml(heading,firstTrain,now,walkMinutes){
     esc(fmtTime(first.date))+"発</span>"+
     (dir?'<span class="fs-first-dir">'+esc(dir)+"</span>":"")+
     '<span class="fs-first-count led">'+
-    esc(formatHMS(first.date.getTime()-now.getTime()))+"</span>"+
+    esc(formatCountdownLabel(first.date.getTime()-now.getTime()))+"</span>"+
     (leave?'<span class="fs-first-leave">'+esc(leave)+"</span>":"");
 }
 function nomikaiSyncGoButton(m,show){
@@ -12121,12 +12147,11 @@ function nomikaiBuildCandidates(result,opts){
   });
   return nomikaiPickLadder(list,normal,opts);
 }
-function nomikaiRemainLabel(minutes){
-  if(minutes>=120){
-    var h=Math.floor(minutes/60), m=minutes%60;
-    return h+"時間"+(m?m+"分":"");
-  }
-  return minutes+"分";
+/* 飲み会モードの残り時間ラベル（「あと」の後ろ）。
+   1時間以上は◯時間◯分、1時間を切ったら◯分◯秒。 */
+function nomikaiRemainLabel(ms){
+  if(ms<=0) return "0秒";
+  return formatCountdownLabel(ms);
 }
 function nomikaiSetCandidatesHtml(html){
   var box=$("nomikaiCandidates");
@@ -12199,12 +12224,13 @@ function nomikaiRenderCandidates(m,now){
   cands.forEach(function(c,i){
     var passed=c.hardDeadline.getTime()<=now.getTime();
     var isNext=c===next;
-    var slackMin=Math.floor((c.leaveBy.getTime()-now.getTime())/60000);
+    var slackMs=c.leaveBy.getTime()-now.getTime();
+    var slackMin=Math.floor(slackMs/60000);
     var chip=passed?"過ぎました"
       :(isNext
         ? (slackMin<=5?"次はこれ・今すぐ出て"
-          :"次はこれ・あと"+nomikaiRemainLabel(slackMin))
-        : "あと"+nomikaiRemainLabel(Math.max(0,slackMin))+"で出発目安");
+          :"次はこれ・あと"+nomikaiRemainLabel(slackMs))
+        : "あと"+nomikaiRemainLabel(slackMs)+"で出発目安");
     html+='<div class="nomikai-cand'+(passed?" passed":"")+
       (isNext?" next":"")+'">'+
       '<div class="nomikai-cand-top">'+
@@ -12381,7 +12407,7 @@ function nomikaiRegisteredEntries(now){
     var status=transferStatusHtml(route,model,now);
     var first=model.firstGuide&&model.firstGuide[0];
     entries.push({type:"route",route:route,model:model,
-      name:transferRouteName(route),
+      name:transferRouteOneLine(route),
       single:route.legs.length===1,
       label:route.legs.length===1?"終電":"実質終電",
       effective:model.effectiveDate||null,
@@ -12419,8 +12445,7 @@ function nomikaiRegisteredEntries(now){
         }
       }
     }
-    entries.push({type:"reg",reg:reg,name:reg.stationName+"駅（"+
-        shortLineName(reg.line)+" "+reg.refName+"方面）",
+    entries.push({type:"reg",reg:reg,name:cdRegOneLine(reg),
       single:true,label:"終電",effective:effective,
       statusKind:status.kind,
       statusHtml:status.html||esc(status.text||""),
@@ -12498,9 +12523,7 @@ function nomikaiMainSubHtml(entry){
     });
     return sub;
   }
-  return "<b>"+esc(entry.reg.stationName)+"駅</b> "+
-    esc(shortLineName(entry.reg.line))+" "+
-    esc(entry.reg.refName)+"方面／終電 "+
+  return "<b>"+esc(entry.name)+"</b>／"+
     esc(fmtLateTime(entry.effective))+"発"+
     (entry.destination?" "+esc(entry.destination)+"行き":"")+
     (entry.dayLabel?"（"+esc(entry.dayLabel)+"）":"");
@@ -12520,11 +12543,10 @@ function nomikaiShowRegistered(m,now){
   var next=nomikaiRenderCandidates(m,now);
   var ins=m.insurance||{};
   if(main&&main.effective&&main.effective.getTime()>now.getTime()){
-    var remainMin=Math.ceil(
-      (main.effective.getTime()-now.getTime())/60000);
-    var urgent=remainMin<=30;
+    var remainMs=main.effective.getTime()-now.getTime();
+    var urgent=remainMs<=30*60000;
     nomikaiRender("あと<span class=\"led\">"+
-      esc(nomikaiRemainLabel(remainMin))+"</span>で<br>"+
+      esc(nomikaiRemainLabel(remainMs))+"</span>で<br>"+
       esc(main.label)+" "+esc(fmtLateTime(main.effective))+"発",
       urgent?"urgent":"ok",
       nomikaiMainSubHtml(main)+
@@ -12533,10 +12555,11 @@ function nomikaiShowRegistered(m,now){
     return;
   }
   if(next){
-    var slackMin=Math.floor((next.leaveBy.getTime()-now.getTime())/60000);
+    var slackMs=next.leaveBy.getTime()-now.getTime();
+    var slackMin=Math.floor(slackMs/60000);
     var sub=(main&&main.effective
-        ? "登録ルートの"+esc(main.label)+" "+
-          esc(fmtLateTime(main.effective))+"発は過ぎました。"
+        ? esc(main.name)+"（"+
+          esc(fmtLateTime(main.effective))+"発）は過ぎました。"
         : "登録ルートの"+esc(main?main.label:"終電")+
           "は判定できませんでした。")+
       "<br>次の保険候補：<b>"+esc(next.title)+"</b>／出発目安 <b>"+
@@ -12544,7 +12567,7 @@ function nomikaiShowRegistered(m,now){
       "発）";
     if(slackMin>5){
       nomikaiRender("あと<span class=\"led\">"+
-        esc(nomikaiRemainLabel(slackMin))+"</span>で出れば<br>"+
+        esc(nomikaiRemainLabel(slackMs))+"</span>で出れば<br>"+
         esc(next.shortLabel)+"に間に合う","ok",sub);
     }else{
       nomikaiRender("今すぐ出て","urgent",
@@ -12556,8 +12579,8 @@ function nomikaiShowRegistered(m,now){
   if(ins.loading){
     nomikaiRender("保険候補を調べています…","",
       main&&main.effective
-        ? "登録ルートの"+esc(main.label)+" "+
-          esc(fmtLateTime(main.effective))+"発は過ぎました。"
+        ? esc(main.name)+"（"+
+          esc(fmtLateTime(main.effective))+"発）は過ぎました。"
         : "登録ルートの終電を判定しています。");
     nomikaiAfterLastSync(m,false);
     return;
@@ -12570,8 +12593,8 @@ function nomikaiShowRegistered(m,now){
     first.stationName===m.stationName)?m.walkMinutes:null;
   nomikaiRender(nomikaiOutBigHtml("終電は終了",first,now,walk),"",
     (main&&main.effective
-      ? "登録ルートの"+esc(main.label)+" "+
-        esc(fmtLateTime(main.effective))+"発も、保険候補も"+
+      ? esc(main.name)+"（"+
+        esc(fmtLateTime(main.effective))+"発）も、保険候補も"+
         "すべて過ぎました。"
       : "表示していた候補はすべて過ぎました。")+
     (first
@@ -12662,14 +12685,15 @@ function nomikaiShowModel(){
        始発カウントダウン＋「なんとかして帰る方法を調べる」に切り替える。 */
     var next=nomikaiRenderCandidates(m,now);
     if(next){
-      var slackMin=Math.floor((next.leaveBy.getTime()-now.getTime())/60000);
+      var slackMs=next.leaveBy.getTime()-now.getTime();
+      var slackMin=Math.floor(slackMs/60000);
       var sub="次の候補：<b>"+esc(next.title)+"</b>／出発目安 <b>"+
         fmtTime(next.leaveBy)+"</b>（"+fmtTime(next.departure)+"発）"+
         "<br>"+fmtTime(m.searchedAt)+"検索時点の候補です。"+
         "現在地を更新すると再検索します。";
       if(slackMin>5){
         nomikaiRender("あと<span class=\"led\">"+
-          esc(nomikaiRemainLabel(slackMin))+"</span>で出れば<br>"+
+          esc(nomikaiRemainLabel(slackMs))+"</span>で出れば<br>"+
           esc(next.shortLabel)+"に間に合う","ok",sub);
       }else{
         nomikaiRender("今すぐ出て","urgent",
@@ -12719,8 +12743,9 @@ function nomikaiShowModel(){
     "<br>出発目安 "+fmtTime(ans.leaveBy)+"（徒歩＋3分バッファ込み）"+
     (m.sourceLabel?"<br>"+esc(m.sourceLabel):"");
   if(ans.state==="ok"){
-    nomikaiRender("あと<span class=\"led\">"+ans.minutes+
-      "分</span>で出れば<br>"+esc(trainLabel)+"に間に合う","ok",detail);
+    nomikaiRender("あと<span class=\"led\">"+
+      esc(nomikaiRemainLabel(ans.leaveBy.getTime()-now.getTime()))+
+      "</span>で出れば<br>"+esc(trainLabel)+"に間に合う","ok",detail);
     nomikaiAfterLastSync(m,false);
   }else if(ans.state==="urgent"){
     nomikaiRender("今すぐ出て","urgent",
@@ -13476,21 +13501,20 @@ function showAlarm(bigHtml,subHtml,notifyTitle,notifyBody){
 }
 function fireAlarm(reg,lastDate,minutesBefore){
   showAlarm("終電まであと<span class=\"led\">"+minutesBefore+"分</span>",
-    "<b>"+esc(reg.stationName)+"駅</b> "+
-    esc(shortLineName(reg.line))+" "+esc(reg.refName)+"方面<br>終電 <b>"+
+    "<b>"+esc(cdRegOneLine(reg))+"</b><br>終電 <b>"+
     fmtTime(lastDate)+"発</b>。そろそろ出発を。",
     "終電まであと"+minutesBefore+"分",
-    reg.stationName+"駅 "+reg.refName+"方面 終電"+fmtTime(lastDate)+"発");
+    cdRegOneLine(reg)+" "+fmtTime(lastDate)+"発");
 }
 /* 乗り継ぎルート用: 実質終電に対して鳴らす */
 function fireTransferAlarm(route,model,minutesBefore){
   var eff=model.effectiveDate;
   showAlarm("実質終電まであと<span class=\"led\">"+minutesBefore+"分</span>",
-    "<b>"+esc(transferRouteName(route))+"</b><br>"+
+    "<b>"+esc(transferRouteOneLine(route))+"</b><br>"+
     esc(route.legs[0].stationName)+"駅発の実質終電 <b>"+
     esc(fmtLateTime(eff))+"発</b>。これより遅く乗ると乗り継げません。",
     "実質終電まであと"+minutesBefore+"分",
-    transferRouteName(route)+" 実質終電"+fmtLateTime(eff)+"発");
+    transferRouteOneLine(route)+" "+fmtLateTime(eff)+"発");
 }
 function cdLastDateForReg(reg,now){
   var dbEntry=cdDbEntryForReg(reg);
@@ -13763,6 +13787,9 @@ window.CountdownTab={
   computeTransferRoute:computeTransferRoute,
   destinationReachStatus:destinationReachStatus,
   transferRouteName:transferRouteName,fmtLateTime:fmtLateTime,
+  formatCountdownLabel:formatCountdownLabel,
+  transferRouteOneLine:transferRouteOneLine,cdRegOneLine:cdRegOneLine,
+  nomikaiRemainLabel:nomikaiRemainLabel,
   dbLegInfoForTransfer:dbLegInfoForTransfer,
   parseTransitRoute:parseTransitRoute,
   isBusFirstRoute:isBusFirstRoute,classifyBusRoute:classifyBusRoute,
