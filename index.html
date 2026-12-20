@@ -1133,6 +1133,10 @@
   .al-big{margin:0;font-size:clamp(20px,6vw,25px);font-weight:900;line-height:1.45;overflow-wrap:anywhere}
   .al-sub{margin:4px 0 0;font-size:14px;font-weight:700;line-height:1.7;color:var(--dim);overflow-wrap:anywhere}
   .al-warn{margin:8px 0 0;font-size:13.5px;font-weight:800;line-height:1.7;color:var(--warn);overflow-wrap:anywhere}
+  /* 施設一覧が取れなかったときの控えめな一言（エラー詳細はⓘ内） */
+  .al-quiet{font-size:13.5px;font-weight:600}
+  .al-quiet .info-btn{width:34px;height:34px;min-height:34px;
+    margin-left:8px;vertical-align:middle;font-size:18px}
   .al-cat{margin-top:12px}
   .al-cat h5{margin:0 0 6px;font-size:14.5px;font-weight:900;color:var(--text)}
   .al-cat h5 .al-price{color:var(--accent2);font-weight:800}
@@ -1325,7 +1329,7 @@
         <li><b>住所の解決</b>：「○○町3-6-8」のような略式でも、国土地理院・CSIS・OpenStreetMapの住所検索を順に試して場所を特定し、正式表記を結果に表示します。丁目までしか特定できない場合は「付近」と表示します。</li>
         <li><b>飲み会モード</b>：開くとまず<b>場所の確定画面</b>になり、<b>出発地（デフォルトはGPSの現在地。プルダウンで登録済みの出発地を選ぶか、直接入力ではしご先などに差し替えできます）</b>と<b>帰る場所（プルダウンで登録済みの場所を選ぶか直接入力）</b>を確認・変更できます。開いただけ・場所を変えただけでは調べず、<b>「OK」ボタンを押してから終電を調べ始めます</b>（現在地はOKのときに取得します。確定画面の「現在地を更新」はGPS取得だけです）。OK後は入力欄（プルダウン）が消え、最上部の固定バーに<b>出発地と帰る場所を1行ずつ大きく</b>表示するだけになります（現在地は取得時刻つき）。場所を変えたいときは固定バーの<b>「場所を変える」</b>で確定画面へ戻れます（選択は保持）。現在地のときは<b>「場所を変えたら『現在地を更新』を押してください」</b>の一言と<b>「現在地を更新」ボタン</b>も固定バーに置き、OK後に押すとGPSを再取得して再検索します（右下のページ更新ボタンとは別物です。開きっぱなしで現在地を追跡はしません）。場所の登録・名前編集・削除は右上の歯車マークの登録・設定画面で行います（帰宅候補タブでも同じプルダウン方式です）。出発地が帰る場所まで<b>徒歩10分以内</b>（直線ではなく<b>道なり距離</b>で判定・表示し、取れない場合は推定と明示。道なり<b>200m以内</b>はGPS誤差を考慮して「徒歩約1分」）の場合は電車に乗る必要がないので、終電・始発カウントダウンは出さず<b>「もう帰る場所にいます（徒歩約◯分・道なり約◯m）」</b>と表示します（帰宅候補でも同じです）。主役は<b>正規終電</b>で、出発地から帰る場所までラストワンマイルなしで<b>帰る場所の最寄り駅まで電車で帰れる</b>ルートの中で一番遅い終電です（途中の駅で降りて長く歩く便は正規終電ではなく保険候補の扱いです。始発も同じく最寄り駅まで帰れる便だけを出します）（乗り換え経路が複数あれば徒歩乗り換えパターン（銀座→徒歩→銀座一丁目など）も含めて全部の中で一番遅いものを採用し、「Bar Next→徒歩→渋谷→半蔵門線→永田町→有楽町線→豊洲へ帰る場合の終電」のように、出発地（登録名・住所表記。現在地のときだけ「現在地」）から1行で経路を示します）。大きなカウントダウンは、終電発車から出発駅までの徒歩と乗車バッファ3分を引いた<b>店を出るケツ</b>基準で、残り1時間以上は◯時間◯分、1時間を切ると◯分◯秒で秒まで刻みます。時刻はTransit API照会で取得し、作りません（照会は1検索合計16回まで）。下部は<b>保険候補を最大3件</b>で、正規終電より遅く店を出られて、降車駅・バス停から帰る場所までの道路距離が出発地からより近づく候補だけを出します（正規終電より早く店を出なければならない候補は出しません）。保険候補は1行表現・ケツ・店を出るケツ・概算料金・到着時刻つきで、降車後は徒歩・シェアモビリティ・タクシーです。店を出るケツを過ぎた主役・保険候補は通常表示から外して画面一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）へ移します。全部時間切れになったら始発カウントダウン（最寄り駅が終電DB一致ならDBの平日／土休日・方向別始発を使い、駅までの徒歩を引いた出発目安も併記）と、待ちカード（休む／時間を潰す／進む）＋タクシー直帰・シェアモビリティ直帰へ切り替わります。登録ルートは主役ではなく、「他の登録ルートを見る」折りたたみの中に参考表示として残します。開き直すと再び場所の確定画面から始まります。同じ夜・同じ出発地と帰る場所でOKした場合は再検索せず前回の結果を使い、「現在地を更新」（OK後）では再検索します。深夜2:30〜朝6時は終電終了・始発待ちとして扱います。閉じるボタンは右上に常時固定です。帰る場所が未登録の場合は直接入力するか、登録・設定画面での登録を促します。帰る場所の初期選択は「自宅」らしい保存を優先しますが、「現在地を帰る場所として保存」で保存した場所は保存から48時間以内ならそちらを優先します。</li>
         <li><b>候補の表示</b>：候補カードは<b>短縮表示がデフォルト</b>で、「Bar Next→徒歩→渋谷駅→山手線→東京駅→タクシーで帰る場合」のような<b>1行表現</b>（どこからどこまで行って次に何をするか）＋<b>ケツ時刻</b>（その夜の最終便に乗る場合に出発地を出られる最終時刻。深夜は24時表記）＋<b>合計到着・合計概算料金</b>だけを出します。タップするとアコーディオンが開いて、区間・手段・ポート・出発目安（ケツの3分前・乗車バッファ3分込み）などの詳細を表示します。候補はすべてその夜の最終便基準で、正規終電よりケツが遅い保険候補だけを表示します（早い候補は出しません）。ケツを過ぎた保険候補は通常表示から外し、候補一覧一番下の「時間切れの候補（◯件）」アコーディオン（デフォルト閉じ）に分けます。開閉した状態は、照会の途中表示などで再描画されてもリセットされません（新しい検索では初期状態に戻ります）。</li>
-        <li><b>待ちカード</b>：終電・終バスが行けるだけ行く候補も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（近くの繁華街など、ホテル・漫画喫茶・24時間飲食がありそうな主要駅までタクシー・シェアサイクルで移動して待つ。主要駅は距離の近さを強く重み付けし、繁華街らしさと駅周辺800mの施設登録件数（OpenStreetMap）で選んで、選定理由も表示します。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は帰る場所の最寄り駅まで電車で帰れる便だけを、終電DB／経路照会で分かる場合に出し（分からないときは時刻を作りません。途中駅止まりの便は始発にしません）、施設検索に失敗したときは理由と検索リンクを出します。施設検索はOpenStreetMapを使うため、経路照会の上限16回には数えません。</li>
+        <li><b>待ちカード</b>：終電・終バスが行けるだけ行く候補も含めて全部アウトのときと、深夜2:30〜朝6時の始発待ち時間帯に、候補検索結果の上部へ出します（駅カウントダウン詳細でも同じ構成です。飲み会モードで全部時間切れになったときも、同じ待ちカードとタクシー・シェアモビリティ直帰を飲み会モード内に表示します）。カードは<b>休む</b>（ホテル・漫画喫茶）／<b>時間を潰す</b>（カラオケ・24時間営業のファミレス等。始発まであと何分とセットで表示）／<b>進む</b>（近くの繁華街など、ホテル・漫画喫茶・24時間飲食がありそうな主要駅までタクシー・シェアサイクルで移動して待つ。主要駅は距離の近さを強く重み付けし、繁華街らしさと駅周辺800mの施設登録件数（OpenStreetMap）で選んで、選定理由も表示します。移動の概算料金・時間つき）の3枚＋そのまま帰る場合（タクシー概算・シェアモビリティ）です。始発まで60分以内は「時間を潰す」、長ければ「休む」を先頭にしますが、他カードも常に見えます。施設は現在地（手動入力の出発地でも可）から約1.5km以内をOpenStreetMap（Overpass）で探し、見つからなければ約3km・約5kmまで段階的に広げます（飲食店は24時間・深夜営業と分かる店だけを候補にします）。各最大3件、徒歩の目安と料金の<b>概算レンジ</b>（確定価格ではありません。空室・営業時間・料金は公式サイトで確認してください）と公式サイトへのリンク（無ければ施設名の検索リンク）、ホテルはじゃらん・楽天トラベルのエリア検索も付けます。24時間営業はOpenStreetMapの営業時間登録（24/7等）で判定し、不明な店は「営業時間要確認」と明示して断定しません。始発は帰る場所の最寄り駅まで電車で帰れる便だけを、終電DB／経路照会で分かる場合に出し（分からないときは時刻を作りません。途中駅止まりの便は始発にしません）、施設一覧を取得できないときは検索リンク中心の表示に切り替え、理由はⓘの中にだけ出します（その場で再検索もできます）。施設検索はOpenStreetMapを使うため、経路照会の上限16回には数えません。</li>
         <li><b>カレンダー連携</b>：.icsファイル／ICSテキストをこの端末内で解析し、今日18時以降に終わる予定がある日にバナーを出します。予定は端末内だけに保存され、Googleカレンダーとの自動同期はWeb版には入っていません。</li>
       </ul>
       <p>深夜の移動は無理のない範囲で。終電を逃したら、全区間タクシーや始発待ちも立派な選択肢です。</p>
@@ -1426,7 +1430,7 @@
           <li><b>終電アラーム</b>：登録ごとに終電の30分前／15分前／5分前を設定できます。ページを開いている間に全画面表示＋音＋バイブ（対応端末）で知らせ、通知を許可していればブラウザ通知も出します。ページを閉じている間の通知はWeb版では保証できません。</li>
           <li><b>終電を過ぎたら</b>：詳細画面に、その駅から保存した帰る場所までのタクシー概算と、駅近くのシェアモビリティ（HELLO CYCLING／ドコモ／シクロシティの空き台数、LUUP等の近くのポート）を出します。</li>
           <li><b>ルート登録</b>：登録ボタンは「＋ ルートを登録」1つです。出発駅と到着駅を選ぶと、Google経路検索（作成時に1回だけ照会）で区間・路線・方向・乗り換え駅・乗車時間・乗り換え徒歩を自動で拾い、候補が複数あればチェックしてまとめて登録できます。<b>1区間の候補は駅カウントダウン</b>として、複数区間は乗り継ぎ実質終電として同じ一覧に並びます。区間の内容は「詳細を手動で編集」から直すこともできます。複数区間では、最終区間の終電から逆向きに「乗り換え徒歩＋前区間の乗車時間」を引いて、起点駅の<b>実質終電</b>を出します。どの区間の終電がボトルネックかも表示します。自動作成は経路の構造を取るため昼間（12時）の時刻で照会するので、深夜でも作成できます。ただし深夜だけ運行パターンが違う場合は区間構成がずれることがあります。乗車時間・乗り換え徒歩は目安で、実際の所要時間や遅延でずれることがあるため、余裕を持ってください。終電データ未登録の区間はGoogle照会で補い、どちらも無ければ時刻を作らず未登録と表示します。初期ルート（渋谷→永田町→豊洲）は初回だけ入り、削除後に勝手に戻ることはありません。</li>
-          <li><b>行先注意</b>：区間の終電の行先が乗り換え駅／到着駅まで届かない場合（例: 土休日の渋谷発半蔵門線終電は青山一丁目行きで永田町に届きません）は、その終電ではルートが成立しないと警告し、実質終電は出しません。終電DBには終電（ケツ）しか入っていないため、「乗り換え駅まで行く最終列車」の時刻は作りません。行先が届くか判定できない区間は「要確認」と表示します。</li>
+          <li><b>行先注意</b>：区間の終電の行先が乗り換え駅／到着駅まで届かない場合（例: 土休日の渋谷発半蔵門線終電は青山一丁目行きで永田町に届きません）は、路線の最終便ではなく「乗り換え駅まで届く最終電車」をTransit APIで照会し、それを基準に実質終電を計算します（その旨を警告として表示します）。届く最終電車も確認できない場合だけ判定不可にします。時刻は照会結果だけを使い、作りません。行先が届くか判定できない区間は「要確認」と表示します。</li>
         </ul>
       </div>
     </details>
@@ -2242,7 +2246,20 @@ function osmPortsQuery(bbox){
       'シクロシティ|cyclocity",i]'+bb+";"+
     ");out center tags 600;";
 }
-function mobilityOverpassRequest(endpoint,query,timeoutMs){
+/* Overpass共通照会。
+   公共インスタンスは同時照会数に上限があり、待ちカード表示時に
+   施設・主要駅・シェアポートで最大5本を並行照会すると互いに
+   詰まって全部タイムアウトしていた。そのため照会は全体で
+   1本ずつ直列にし、失敗（タイムアウト・接続不可・HTTPエラー・
+   HTMLエラー応答のいずれでも）したら次のミラーへ切り替える。
+   成功したミラーは次回から先に使う（sticky）。 */
+var OVERPASS_ENDPOINTS=[
+  "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter"];
+var overpassPreferred=0;
+var overpassQueue=Promise.resolve();
+function overpassAttempt(endpoint,query,timeoutMs){
   var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ ctrl.abort(); },timeoutMs):null;
   var opts={method:"POST",
@@ -2250,17 +2267,67 @@ function mobilityOverpassRequest(endpoint,query,timeoutMs){
     body:"data="+encodeURIComponent(query)};
   if(ctrl) opts.signal=ctrl.signal;
   return fetch(endpoint,opts).then(function(res){
-    if(timer) clearTimeout(timer);
     if(!res.ok){
-      var err=new Error("HTTP "+res.status);
-      err.httpStatus=res.status;
+      if(timer) clearTimeout(timer);
+      var err=new Error("施設検索サービスがエラーを返しました（HTTP "+
+        res.status+"）");
+      err.httpStatus=res.status; err.kind="http";
       throw err;
     }
-    return res.json();
+    /* 本文の受信完了までタイムアウトを効かせる
+       （途中で止まると直列キューが詰まるため） */
+    return res.json().then(function(data){
+      if(timer) clearTimeout(timer);
+      return data;
+    },function(parseErr){
+      if(timer) clearTimeout(timer);
+      if(parseErr&&parseErr.name==="AbortError"){
+        var err3=new Error("施設検索が時間内に終わりませんでした");
+        err3.kind="timeout";
+        throw err3;
+      }
+      /* ミラー障害時はHTTP 200でHTMLエラーが返ることがある */
+      var err2=new Error("施設検索サービスが不正な応答を返しました");
+      err2.httpStatus=res.status; err2.kind="parse";
+      throw err2;
+    });
   },function(err){
     if(timer) clearTimeout(timer);
-    throw err;
+    if(err&&err.name==="AbortError"){
+      var err3=new Error("施設検索が時間内に終わりませんでした");
+      err3.kind="timeout";
+      throw err3;
+    }
+    var err4=new Error("施設検索に接続できませんでした");
+    err4.kind="network";
+    throw err4;
   });
+}
+function overpassRequest(query,opts){
+  opts=opts||{};
+  var timeoutMs=opts.timeoutMs||12000;
+  var maxEndpoints=Math.min(opts.maxEndpoints||OVERPASS_ENDPOINTS.length,
+    OVERPASS_ENDPOINTS.length);
+  function job(){
+    var order=[];
+    for(var i=0;i<maxEndpoints;i++){
+      order.push((overpassPreferred+i)%OVERPASS_ENDPOINTS.length);
+    }
+    function tryAt(idx,lastErr){
+      if(idx>=order.length){
+        throw lastErr||new Error("施設検索に失敗しました");
+      }
+      return overpassAttempt(OVERPASS_ENDPOINTS[order[idx]],query,timeoutMs)
+      .then(function(data){
+        overpassPreferred=order[idx];
+        return data;
+      },function(err){ return tryAt(idx+1,err); });
+    }
+    return tryAt(0,null);
+  }
+  var result=overpassQueue.then(job,job);
+  overpassQueue=result.then(function(){},function(){});
+  return result;
 }
 var osmPortsCache={};
 /* pointsの集まり（クラスタ）ごとにbboxで1回だけ照会する。
@@ -2280,15 +2347,8 @@ function loadOsmPorts(clusters){
       return Promise.resolve(cached.value);
     }
     var query=osmPortsQuery(bbox);
-    return mobilityOverpassRequest(
-        "https://overpass-api.de/api/interpreter",query,12000)
-    .catch(function(err){
-      if(err&&err.httpStatus){
-        return mobilityOverpassRequest(
-          "https://overpass.kumi.systems/api/interpreter",query,10000);
-      }
-      throw err;
-    }).then(function(data){
+    return overpassRequest(query,{timeoutMs:12000,maxEndpoints:2})
+    .then(function(data){
       var value={ok:true,ports:parseOsmPorts(data.elements)};
       osmPortsCache[key]={at:Date.now(),value:value};
       return value;
@@ -2980,6 +3040,10 @@ function findLastTrain(queryFn, origin, destination, base, walkMinutes, filterOp
         if(filterOpts&&filterOpts.destStation&&
            !routeArrivesHomeStation(r,filterOpts.destStation,
              filterOpts.destWalkMinutes)) return false;
+        /* 登録ルートの「乗り換え駅まで届く最終電車」用に、
+           区間（路線・乗車駅・降車駅）が一致する便だけに絞る */
+        if(filterOpts&&filterOpts.routeFilter&&
+           !filterOpts.routeFilter(r)) return false;
         return true;
       }); },
       function(){ sawError=true; return null; });
@@ -9850,21 +9914,33 @@ function dbLegInfoForTransfer(entry, now, manifestOrList){
 /* route + 区間情報（legInfos）+ 現在時刻 -> 実質終電モデル。
    legInfos[i] は dbLegInfoForTransfer 形式、または
    {pending:true} / {missing:true} / Google形式（source:"google"）。
-   行先が届かない区間がある場合は effectiveDate を出さない
-   （終電DBにはケツしか無く、届く最終列車の時刻は作れないため）。 */
+   終電（ケツ）の行先が乗り換え駅まで届かない区間は、Transit API
+   照会で確認できた「乗り換え駅まで届く最終電車」
+   （info.reachLastDate）を基準に逆算する。確認中は pending、
+   確認できなかった場合だけ判定不可（short）にする。
+   届く最終列車の時刻は作らない。 */
 function computeTransferRoute(route, legInfos, now){
   var legs=(route&&route.legs)||[];
   var out={route:route,legs:[],status:"missing",effectiveDate:null,
-    bottleneckIndex:-1,warnings:[],dayLabel:"",firstGuide:null};
+    bottleneckIndex:-1,warnings:[],dayLabel:"",firstGuide:null,
+    pendingReason:null};
   if(!legs.length) return out;
   var infos=legs.map(function(leg,i){
     var info=(legInfos&&legInfos[i])||{missing:true};
     var reach=(info&&info.lastDate)
       ? destinationReachStatus(leg,info.destination)
       : {status:"unknown"};
+    /* 終電（ケツ）の行先が乗り換え駅／到着駅まで届かない区間は、
+       「届く最終電車」（Transit API照会で確認できた場合だけ入る）を
+       その区間の実質的な終電として逆算に使う。路線の最終便ではなく
+       乗り換え駅まで届く最終便が基準。 */
+    var reachLastDate=(reach.status==="short"&&info.reachLastDate)
+      ? info.reachLastDate : null;
     return {leg:leg,index:i,info:info,reach:reach,
-      ownLastDate:info.lastDate||null,latestBoardDate:null,
-      constraintDate:null};
+      ownLastDate:info.lastDate||null,
+      reachLastDate:reachLastDate,
+      effectiveOwnLastDate:reachLastDate||info.lastDate||null,
+      latestBoardDate:null,constraintDate:null};
   });
   out.legs=infos;
   out.dayLabel=(infos[0].info&&
@@ -9881,7 +9957,16 @@ function computeTransferRoute(route, legInfos, now){
   if(infos.some(function(x){ return !x.ownLastDate; })){
     out.status="missing"; return out;
   }
-  var shortLegs=infos.filter(function(x){ return x.reach.status==="short"; });
+  /* 行先が届かない区間は、届く最終電車を確認中なら判定を待つ
+     （判定不可にしない）。確認できなければ、そのときだけ
+     本当にデータがないものとして判定不可にする。 */
+  var shortLegs=infos.filter(function(x){
+    return x.reach.status==="short"&&!x.reachLastDate; });
+  if(shortLegs.some(function(x){ return x.info.reachPending; })){
+    out.status="pending";
+    out.pendingReason="reach";
+    return out;
+  }
   infos.forEach(function(x){
     if(x.reach.status==="unknown"){
       out.warnings.push({type:"reach-unknown",index:x.index,
@@ -9889,6 +9974,19 @@ function computeTransferRoute(route, legInfos, now){
           (x.info.lastTimeLabel||fmtLateTime(x.ownLastDate))+"発"+
           (x.info.destination?" "+x.info.destination+"行き":"")+
           "）の行先が"+x.leg.toStationName+"まで届くか要確認です。"});
+    }
+    if(x.reach.status==="short"&&x.reachLastDate){
+      out.warnings.push({type:"reach-short-resolved",index:x.index,
+        text:(x.info.lastDayLabel||x.info.dayLabel||"")+"の"+
+          x.leg.stationName+"発終電 "+
+          (x.info.lastTimeLabel||fmtLateTime(x.ownLastDate))+"は"+
+          (x.info.destination||"")+"行きで、"+x.leg.toStationName+
+          "まで届きません。そのため"+x.leg.toStationName+
+          "まで届く最終電車 "+
+          (x.info.reachLastTimeLabel||fmtLateTime(x.reachLastDate))+"発"+
+          (x.info.reachDestination
+            ?"（"+x.info.reachDestination+"行き）":"")+
+          "を基準に計算しています（Transit API照会）。"});
     }
   });
   if(shortLegs.length){
@@ -9900,17 +9998,19 @@ function computeTransferRoute(route, legInfos, now){
           x.leg.stationName+"発終電 "+
           (x.info.lastTimeLabel||fmtLateTime(x.ownLastDate))+"は"+
           (x.info.destination||"")+"行きで、"+x.leg.toStationName+
-          "まで届きません。この終電ではルートが成立しないため、"+
+          "まで届きません。"+x.leg.toStationName+
+          "まで届く最終電車も照会で確認できなかったため、"+
           "実質終電は判定できません。"});
     });
     return out;
   }
-  /* 最終区間から逆算 */
+  /* 最終区間から逆算。各区間の上限は「乗り換え駅／到着駅まで
+     届く最終電車」（届かない終電の区間はその手前の最終便） */
   var bottleneck=legs.length-1;
   for(var i=legs.length-1;i>=0;i--){
     var x=infos[i];
     if(i===legs.length-1){
-      x.latestBoardDate=x.ownLastDate;
+      x.latestBoardDate=x.effectiveOwnLastDate;
       bottleneck=i;
     }else{
       var next=infos[i+1];
@@ -9918,11 +10018,11 @@ function computeTransferRoute(route, legInfos, now){
       var ride=Number(legs[i].rideMinutes||0);
       x.constraintDate=new Date(next.latestBoardDate.getTime()-
         (walk+ride)*60000);
-      if(x.constraintDate.getTime()<x.ownLastDate.getTime()){
+      if(x.constraintDate.getTime()<x.effectiveOwnLastDate.getTime()){
         x.latestBoardDate=x.constraintDate;
         /* ボトルネックは下流のまま */
       }else{
-        x.latestBoardDate=x.ownLastDate;
+        x.latestBoardDate=x.effectiveOwnLastDate;
         bottleneck=i;
       }
     }
@@ -9932,8 +10032,9 @@ function computeTransferRoute(route, legInfos, now){
   out.bottleneckIndex=bottleneck;
   if(now.getTime()<=out.effectiveDate.getTime()){
     out.status="ok";
-  }else if(now.getTime()<=infos[0].ownLastDate.getTime()){
-    /* 起点駅自体の終電には間に合うのに、乗り継げない一番怖い状態 */
+  }else if(now.getTime()<=infos[0].effectiveOwnLastDate.getTime()){
+    /* 起点駅から乗り換え駅まで届く最終には間に合うのに、
+       乗り継げない一番怖い状態 */
     out.status="out";
   }else{
     out.status="ended";
@@ -10301,7 +10402,10 @@ var cdState={
   /* 乗り継ぎルート */
   routes:[], routeDetailId:null, routeForm:null,
   confirmDeleteRouteId:null, confirmRouteTimer:null,
-  routeGoogleData:{}, routeGoogleLoading:{}, routeAttemptAt:{}
+  routeGoogleData:{}, routeGoogleLoading:{}, routeAttemptAt:{},
+  /* 終電の行先が乗り換え駅まで届かない区間の「届く最終電車」
+     （Transit API照会・その夜の分だけキャッシュ） */
+  routeReachData:{}, routeReachLoading:{}
 };
 /* 乗り継ぎルートの保存（この端末内localStorageだけ）。
    初期ルートは初回だけシードし、削除したら再追加しない。
@@ -10891,37 +10995,108 @@ function cdMoveReg(id,delta){
 function transferLegInfo(route,leg,index,now){
   var reg=cdRouteLegReg(route,leg,index);
   var dbEntry=cdState.db.manifest?cdDbEntryForReg(reg):null;
+  var info=null;
   if(dbEntry&&!dbEntry.pending){
-    return dbLegInfoForTransfer(dbEntry,now,cdState.db.manifest);
-  }
-  if(dbEntry&&dbEntry.pending) return {pending:true,source:"db"};
-  if(!cdState.db.manifest&&!cdState.db.failed){
+    info=dbLegInfoForTransfer(dbEntry,now,cdState.db.manifest);
+  }else if(dbEntry&&dbEntry.pending){
     return {pending:true,source:"db"};
-  }
-  /* 終電DBに無い区間: Google照会フォールバック（あれば） */
-  var key=reg.id;
-  var e=cdState.routeGoogleData[key];
-  if(e&&e.serviceKey===serviceKeyFor(now)&&e.lastTrain){
-    return {source:"google",
-      lastDate:e.lastTrain.departureTime,
-      lastTimeLabel:fmtLateTime(e.lastTrain.departureTime),
-      destination:normalizeDestinationName(e.lastTrain.headsign||""),
-      trainType:"",dayLabel:"Google照会（推定）",
-      lastDayLabel:"Google照会（推定）",
-      firstDate:e.firstTrain?e.firstTrain.departureTime:null,
-      firstTimeLabel:e.firstTrain?fmtTime(e.firstTrain.departureTime):"",
-      firstDestination:e.firstTrain
-        ?normalizeDestinationName(e.firstTrain.headsign||""):"",
-      matchRefs:[],officialUrl:null};
-  }
-  if(GOOGLE_MAPS_API_KEY){
-    if(cdState.routeGoogleLoading[key]) return {pending:true,source:"google"};
-    if(!e||e.serviceKey!==serviceKeyFor(now)||!e.lastFetchedAt){
-      return {pending:true,source:"google"};
+  }else if(!cdState.db.manifest&&!cdState.db.failed){
+    return {pending:true,source:"db"};
+  }else{
+    /* 終電DBに無い区間: Google照会フォールバック（あれば） */
+    var key=reg.id;
+    var e=cdState.routeGoogleData[key];
+    if(e&&e.serviceKey===serviceKeyFor(now)&&e.lastTrain){
+      info={source:"google",
+        lastDate:e.lastTrain.departureTime,
+        lastTimeLabel:fmtLateTime(e.lastTrain.departureTime),
+        destination:normalizeDestinationName(e.lastTrain.headsign||""),
+        trainType:"",dayLabel:"Google照会（推定）",
+        lastDayLabel:"Google照会（推定）",
+        firstDate:e.firstTrain?e.firstTrain.departureTime:null,
+        firstTimeLabel:e.firstTrain?fmtTime(e.firstTrain.departureTime):"",
+        firstDestination:e.firstTrain
+          ?normalizeDestinationName(e.firstTrain.headsign||""):"",
+        matchRefs:[],officialUrl:null};
+    }else if(GOOGLE_MAPS_API_KEY){
+      if(cdState.routeGoogleLoading[key]){
+        return {pending:true,source:"google"};
+      }
+      if(!e||e.serviceKey!==serviceKeyFor(now)||!e.lastFetchedAt){
+        return {pending:true,source:"google"};
+      }
+      return {missing:true,source:"google",googleNoRoute:true};
+    }else{
+      return {missing:true,source:"none"};
     }
-    return {missing:true,source:"google",googleNoRoute:true};
   }
-  return {missing:true,source:"none"};
+  /* 終電（ケツ）の行先が乗り換え駅／到着駅まで届かない区間は、
+     「届く最終電車」をTransit APIで確認して基準を差し替える。
+     照会はその夜・その区間につき1回だけ（失敗時は10分後に再試行）。
+     時刻は照会結果だけを使い、作らない。 */
+  if(info&&info.lastDate&&
+     destinationReachStatus(leg,info.destination).status==="short"){
+    var reachKey=reg.id+"->"+leg.toStationName;
+    var cached=cdState.routeReachData[reachKey];
+    if(cached&&cached.serviceKey===serviceKeyFor(now)&&
+       cached.reachLastDate){
+      info.reachLastDate=cached.reachLastDate;
+      info.reachLastTimeLabel=fmtLateTime(cached.reachLastDate);
+      info.reachDestination=cached.destination||"";
+    }else if(cdState.routeReachLoading[reachKey]){
+      info.reachPending=true;
+    }else if(!cached||cached.serviceKey!==serviceKeyFor(now)||
+       now.getTime()-(cached.fetchedAt||0)>=10*60000){
+      info.reachPending=true;
+      cdFetchReachLeg(route,leg,index,reachKey);
+    }
+    /* 直近に照会して確認できなかった場合は reachPending を立てず、
+       判定不可（本当にデータがない場合）として表示する */
+  }
+  return info;
+}
+/* 「乗り換え駅まで届く最終電車」をTransit APIで探す。
+   区間そのもの（同じ路線・乗車駅→降車駅の1区間だけの便）に
+   絞って、その夜の最後の便を取る。別路線の迂回や徒歩乗り換え
+   経路は採用しない。 */
+function cdFetchReachLeg(route,leg,index,reachKey){
+  if(cdState.routeReachLoading[reachKey]){
+    return cdState.routeReachLoading[reachKey];
+  }
+  var now=new Date();
+  function routeFilter(r){
+    var segs=r.transitSegments||[];
+    if(segs.length!==1) return false;
+    var seg=segs[0];
+    return lineMatches(leg.line,[seg.lineName])&&
+      normalizeStopName(seg.departureStop)===
+        normalizeStopName(leg.stationName)&&
+      normalizeStopName(seg.arrivalStop)===
+        normalizeStopName(leg.toStationName);
+  }
+  var promise=findLastTrain(queryTransitApiRoutes,
+    {lat:leg.lat,lon:leg.lon},{lat:leg.toLat,lon:leg.toLon},
+    now,0,{routeFilter:routeFilter})
+  .then(function(found){
+    var train=found&&found.train;
+    cdState.routeReachData[reachKey]={
+      serviceKey:serviceKeyFor(now),fetchedAt:Date.now(),
+      reachLastDate:train?train.departureTime:null,
+      destination:train
+        ?normalizeDestinationName(train.headsign||""):""};
+  }).catch(function(){
+    cdState.routeReachData[reachKey]={
+      serviceKey:serviceKeyFor(now),fetchedAt:Date.now(),
+      reachLastDate:null,destination:""};
+  }).then(function(){
+    delete cdState.routeReachLoading[reachKey];
+    if(cdState.view==="list") renderTransferRoutes();
+    if(cdState.view==="routeDetail"&&cdState.routeDetailId===route.id){
+      renderCdRouteDetail(false);
+    }
+  });
+  cdState.routeReachLoading[reachKey]=promise;
+  return promise;
 }
 function transferRouteModel(route,now){
   var infos=route.legs.map(function(leg,i){
@@ -10962,6 +11137,9 @@ function cdFetchRouteLeg(route,leg,index,force){
   return promise;
 }
 function cdFetchRouteGoogle(force){
+  /* 更新時は「乗り換え駅まで届く最終電車」のキャッシュも捨て、
+     再描画時にTransit APIで取り直す */
+  if(force) cdState.routeReachData={};
   if(!GOOGLE_MAPS_API_KEY) return;
   var now=new Date();
   cdState.routes.forEach(function(route){
@@ -10981,18 +11159,25 @@ function transferBottleneckText(route,model){
   var b=model.legs[model.bottleneckIndex];
   var bLeg=b.leg;
   var bLabel=transferLegLabel(bLeg)+"（"+shortLineName(bLeg.line)+"）";
-  var bLast=b.info.lastTimeLabel||fmtLateTime(b.ownLastDate);
+  var bLast=b.reachLastDate
+    ? (b.info.reachLastTimeLabel||fmtLateTime(b.reachLastDate))
+    : (b.info.lastTimeLabel||fmtLateTime(b.ownLastDate));
   if(model.bottleneckIndex===0){
-    return "ボトルネックは<b>起点駅自体の終電</b>（"+esc(bLabel)+" 終電 "+
-      esc(bLast)+"発）です。乗り継ぎ先より先に起点の終電が来ます。";
+    return "ボトルネックは<b>起点駅から乗り換え駅まで届く最終電車</b>（"+
+      esc(bLabel)+" "+esc(bLast)+"発）です。"+
+      "乗り継ぎ先より先に起点側の最終が来ます。";
   }
   var own=model.legs[0];
-  var ownLast=own.info.lastTimeLabel||fmtLateTime(own.ownLastDate);
-  var diffMin=Math.round((own.ownLastDate.getTime()-
+  var ownLast=own.reachLastDate
+    ? (own.info.reachLastTimeLabel||fmtLateTime(own.reachLastDate))
+    : (own.info.lastTimeLabel||fmtLateTime(own.ownLastDate));
+  var diffMin=Math.round((own.effectiveOwnLastDate.getTime()-
     model.effectiveDate.getTime())/60000);
   return "ボトルネックは<b>乗り継ぎ先の終電</b>（"+esc(bLabel)+" 終電 "+
     esc(bLast)+"発）です。"+esc(route.legs[0].stationName)+"発"+
-    esc(shortLineName(route.legs[0].line))+"自体の終電 "+esc(ownLast)+
+    esc(shortLineName(route.legs[0].line))+
+    (own.reachLastDate?"で乗り換え駅まで届く最終 ":"自体の終電 ")+
+    esc(ownLast)+
     "発より、実質終電 "+esc(fmtLateTime(model.effectiveDate))+"発は"+
     (diffMin>0?"<b>"+diffMin+"分早い</b>です。":"同じです。");
 }
@@ -11008,7 +11193,7 @@ function transferFirstGuideText(model,now){
 }
 function transferWarningsHtml(model){
   return (model.warnings||[]).map(function(w){
-    return '<p class="tr-warning'+(w.type==="reach-unknown"?" soft":"")+
+    return '<p class="tr-warning'+(w.type==="reach-short"?"":" soft")+
       '" data-tr-warning="'+esc(w.type)+'">⚠ '+esc(w.text)+"</p>";
   }).join("");
 }
@@ -11016,7 +11201,10 @@ function transferStatusHtml(route,model,now){
   var firstLeg=route.legs[0];
   var single=route.legs.length===1;
   if(model.status==="pending"){
-    return {kind:"loading",html:esc(cdDbLoadingText())};
+    return {kind:"loading",html:model.pendingReason==="reach"
+      ? "終電の行先が乗り換え駅まで届かないため、"+
+        "乗り換え駅まで届く最終電車をTransit APIで確認しています…"
+      : esc(cdDbLoadingText())};
   }
   if(model.status==="missing"){
     var missing=model.legs.filter(function(x){ return !x.ownLastDate; })
@@ -11033,8 +11221,10 @@ function transferStatusHtml(route,model,now){
   }
   if(model.status==="short"){
     return {kind:"short",html:single
-      ? "この終電では<b>到着駅まで届きません</b>。下の行先注意を確認してください。"
-      : "この終電では<b>ルートが成立しません</b>。下の行先注意を確認してください。"};
+      ? "終電の行先が<b>到着駅まで届かず</b>、届く最終電車も"+
+        "確認できませんでした。下の行先注意を確認してください。"
+      : "終電の行先が<b>乗り換え駅まで届かず</b>、届く最終電車も"+
+        "確認できませんでした。下の行先注意を確認してください。"};
   }
   var eff=fmtLateTime(model.effectiveDate);
   var remainMs=model.effectiveDate.getTime()-now.getTime();
@@ -11047,10 +11237,14 @@ function transferStatusHtml(route,model,now){
   }
   if(model.status==="out"){
     var own=model.legs[0];
-    var ownLast=own.info.lastTimeLabel||fmtLateTime(own.ownLastDate);
+    var ownLast=own.reachLastDate
+      ? (own.info.reachLastTimeLabel||fmtLateTime(own.reachLastDate))
+      : (own.info.lastTimeLabel||fmtLateTime(own.ownLastDate));
     var transferAt=route.legs.length>1?route.legs[0].toStationName:"";
     return {kind:"out",html:"<b>アウト</b>: 実質終電 "+esc(eff)+
-      "発を過ぎています。"+esc(firstLeg.stationName)+"発終電 "+esc(ownLast)+
+      "発を過ぎています。"+esc(firstLeg.stationName)+"発"+
+      (own.reachLastDate?"で乗り換え駅まで届く最終 ":"終電 ")+
+      esc(ownLast)+
       "発には間に合っても、"+esc(transferAt)+
       "で乗り継げません。<b>乗り継ぎ終電終了</b>です。"};
   }
@@ -11079,13 +11273,22 @@ function transferRouteCardHtml(route,index,now){
       (single?" → "+esc(route.legs[0].toStationName)+"駅"
         :"（これより遅く乗ると乗り継げません）")+
       "</span></div>";
+  }else if(model.status==="pending"){
+    lastRow='<div class="cd-last-row"><span class="cd-last-label">'+
+      (single?"終電":"実質終電")+'</span>'+
+      '<span class="cd-last-time led">確認中…</span>'+
+      '<span class="cd-last-dest">'+
+      (model.pendingReason==="reach"
+        ?"乗り換え駅まで届く最終電車を確認しています"
+        :"終電データを確認しています")+"</span></div>";
   }else if(model.status==="short"||model.status==="missing"){
     lastRow='<div class="cd-last-row"><span class="cd-last-label">'+
       (single?"終電":"実質終電")+'</span>'+
       '<span class="cd-last-time led">判定不可</span>'+
       '<span class="cd-last-dest">'+
       (model.status==="short"
-        ?(single?"行先が到着駅まで届きません":"行先が乗り換え駅まで届きません")
+        ?(single?"届く最終電車を確認できませんでした"
+          :"届く最終電車を確認できませんでした")
         :"終電データ未登録の区間があります")+"</span></div>";
   }
   var bottleneck=(model.effectiveDate&&!single)
@@ -11206,11 +11409,19 @@ function transferStepsHtml(route,model){
   var steps=[];
   for(var i=route.legs.length-1;i>=0;i--){
     var x=model.legs[i], leg=route.legs[i];
-    var lastLabel=x.info.lastTimeLabel||fmtLateTime(x.ownLastDate);
+    var lastLabel=x.reachLastDate
+      ? (x.info.reachLastTimeLabel||fmtLateTime(x.reachLastDate))
+      : (x.info.lastTimeLabel||fmtLateTime(x.ownLastDate));
     if(i===route.legs.length-1){
       steps.push(esc(transferLegLabel(leg))+"（"+esc(shortLineName(leg.line))+
-        "）の終電は <span class=\"led\">"+esc(lastLabel)+"</span>発"+
-        (x.info.destination?" "+esc(x.info.destination)+"行き":"")+
+        (x.reachLastDate
+          ? "）で"+esc(leg.toStationName)+"まで届く最終電車は "
+          : "）の終電は ")+
+        "<span class=\"led\">"+esc(lastLabel)+"</span>発"+
+        (x.reachLastDate
+          ? (x.info.reachDestination
+              ?" "+esc(x.info.reachDestination)+"行き":"")
+          : (x.info.destination?" "+esc(x.info.destination)+"行き":""))+
         "。"+esc(leg.stationName)+"では遅くともこの時刻に乗ります。");
     }else{
       var next=model.legs[i+1];
@@ -11223,7 +11434,10 @@ function transferStepsHtml(route,model){
         "</span>までに到着。"+esc(transferLegLabel(leg))+"の乗車 "+
         esc(leg.rideMinutes)+"分をさらに引くと、"+esc(leg.stationName)+
         "発は <span class=\"led\">"+esc(fmtLateTime(x.constraintDate))+
-        "</span>まで。"+esc(leg.stationName)+"発自体の終電 "+
+        "</span>まで。"+esc(leg.stationName)+"発"+
+        (x.reachLastDate
+          ? "で"+esc(leg.toStationName)+"まで届く最終電車 "
+          : "自体の終電 ")+
         "<span class=\"led\">"+esc(lastLabel)+"</span>発と比べて早い方、"+
         "<span class=\"led\">"+esc(fmtLateTime(x.latestBoardDate))+
         "</span>発がこの区間の最新乗車です。");
@@ -11257,11 +11471,21 @@ function transferLegDetailHtml(route,model){
       ? "この区間の最新乗車は <span class=\"led\">"+
         esc(fmtLateTime(x.latestBoardDate))+"</span>発です。"
       : "";
-    var reach=x.reach.status==="short"
-      ? "<b>行先が"+esc(leg.toStationName)+"まで届きません。</b>"
-      : x.reach.status==="unknown"&&x.ownLastDate
-        ? "行先が"+esc(leg.toStationName)+"まで届くか<b>要確認</b>です。"
-        : "";
+    var reach=x.reach.status==="short"&&x.reachLastDate
+      ? "終電の行先は"+esc(leg.toStationName)+"まで届かないため、"+
+        esc(leg.toStationName)+"まで届く最終電車 <span class=\"led\">"+
+        esc(x.info.reachLastTimeLabel||fmtLateTime(x.reachLastDate))+
+        "</span>発"+
+        (x.info.reachDestination
+          ?" "+esc(x.info.reachDestination)+"行き":"")+
+        "（Transit API照会）を基準にしています。"
+      : x.reach.status==="short"
+        ? "<b>行先が"+esc(leg.toStationName)+"まで届きません。</b>"+
+          esc(leg.toStationName)+"まで届く最終電車も"+
+          "確認できませんでした。"
+        : x.reach.status==="unknown"&&x.ownLastDate
+          ? "行先が"+esc(leg.toStationName)+"まで届くか<b>要確認</b>です。"
+          : "";
     return '<div class="tr-leg-detail"><h4>区間'+(i+1)+": "+
       esc(transferLegLabel(leg))+"（"+esc(shortLineName(leg.line))+" "+
       esc(leg.refName)+"方面）</h4>"+
@@ -11328,6 +11552,11 @@ function renderCdRouteDetail(scroll){
       '<p class="cd-dep-line">'+(single?"終電 ":"実質終電 ")+
       '<span class="led">'+
       esc(fmtLateTime(model.effectiveDate))+"</span>発は終了しました</p>";
+  }else if(model.status==="pending"){
+    body='<p class="cd-count-label"><span class="cd-tag last">'+
+      (single?"終電":"実質終電")+'</span>'+
+      "確認中</p>"+
+      '<p class="cd-big-count tr-unavailable" id="cdRouteBigCount">確認中…</p>';
   }else{
     body='<p class="cd-count-label"><span class="cd-tag last">'+
       (single?"終電":"実質終電")+'</span>'+
@@ -13789,63 +14018,51 @@ function afterLastOpeningStatus(openingHours,at){
 function afterLastStatusRank(status){
   return status==="24h"?0:(status==="open"?1:(status==="unknown"?2:3));
 }
-/* Overpassで周辺の施設を探す。本家がHTTPエラーを即返したときだけ
-   ミラーへ1回だけ切り替える。失敗時は例外（呼び出し側で理由＋
-   検索リンク表示に落とす）。 */
-function afterLastOverpassRequest(endpoint,query,timeoutMs){
-  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){ ctrl.abort(); },timeoutMs):null;
-  var opts={method:"POST",
-    headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-    body:"data="+encodeURIComponent(query)};
-  if(ctrl) opts.signal=ctrl.signal;
-  return fetch(endpoint,opts).then(function(res){
-    if(timer) clearTimeout(timer);
-    if(!res.ok){
-      var err=new Error("施設検索サービスがエラーを返しました（HTTP "+
-        res.status+"）");
-      err.httpStatus=res.status;
-      throw err;
-    }
-    return res.json().catch(function(){
-      var err2=new Error("施設検索サービスが不正な応答を返しました");
-      err2.httpStatus=res.status;
-      throw err2;
-    });
-  },function(err){
-    if(timer) clearTimeout(timer);
-    if(err&&err.name==="AbortError"){
-      throw new Error("施設検索が時間内に終わりませんでした");
-    }
-    throw new Error("施設検索に接続できませんでした");
-  });
+/* Overpassで周辺の施設を探す。
+   以前は「休む」「時間を潰す」を別々に並行照会し、名前の正規表現
+   （漫画喫茶・カラオケ・チェーン名）や飲食店全件を含む重いクエリ
+   だったため、公共インスタンスで30秒超かかる／詰まって両方とも
+   タイムアウトしていた。対策:
+   - 休む＋時間を潰すを1回の照会に統合（半径を広げるときは
+     足りない側だけ）
+   - 名前正規表現をやめ、完全一致タグだけにする
+     （漫画喫茶=internet_cafe、カラオケ=karaoke_box が標準タグ）
+   - 飲食店は24時間・深夜営業と営業時間登録で分かる店だけ
+     （深夜に開いているか判定できない店を並べても使えず、
+     件数も爆発するため。チェーン店も登録があれば拾う）
+   - around ではなく bbox、カテゴリ別に件数上限を付けて
+     飲食店にホテルが押し出されないようにする
+   照会自体は共通キュー（overpassRequest）で直列化し、
+   タイムアウト含む全失敗でミラーへ切り替える。 */
+function afterLastBbox(lat,lon,radiusM){
+  var dLat=radiusM/111320;
+  var dLon=radiusM/(111320*Math.max(0.2,Math.cos(lat*Math.PI/180)));
+  return "("+(lat-dLat).toFixed(5)+","+(lon-dLon).toFixed(5)+","+
+    (lat+dLat).toFixed(5)+","+(lon+dLon).toFixed(5)+")";
 }
-function afterLastOverpassQuery(group,origin,radiusM){
-  var around="(around:"+radiusM+","+origin.lat+","+origin.lon+")";
-  var body;
-  if(group==="rest"){
-    body='nwr["tourism"~"^(hotel|hostel|guest_house|motel)$"]'+around+";"+
-      'nwr["amenity"="internet_cafe"]'+around+";"+
-      'nwr["name"~"漫画喫茶|マンガ喫茶|ネットカフェ|快活CLUB|自遊空間|DiCE|マンボー",i]'+
-        around+";";
-    return "[out:json][timeout:18];("+body+");out center tags 120;";
+function afterLastOverpassQuery(groups,origin,radiusM){
+  var bb=afterLastBbox(origin.lat,origin.lon,radiusM);
+  var parts=[], outs=[];
+  if(groups.indexOf("rest")>=0){
+    parts.push('(nwr["tourism"="hotel"]'+bb+";"+
+      'nwr["tourism"="hostel"]'+bb+";"+
+      'nwr["tourism"="guest_house"]'+bb+";"+
+      'nwr["tourism"="motel"]'+bb+";"+
+      'nwr["amenity"="internet_cafe"]'+bb+";)->.alRest;");
+    outs.push(".alRest out center tags 60;");
   }
-  body='nwr["amenity"="karaoke_box"]'+around+";"+
-    'nwr["leisure"="karaoke_box"]'+around+";"+
-    'nwr["name"~"カラオケ"]["amenity"]'+around+";";
-  if(radiusM<=1500){
-    /* 近くは飲食店を全部拾い、営業時間が不明な店は要確認として出す */
-    body+='nwr["amenity"~"^(restaurant|fast_food|cafe)$"]'+around+";";
-  }else{
-    /* 広げた範囲では件数が爆発するため、24時間営業の登録がある店と
-       深夜営業の多いチェーン名だけに絞って探す */
-    body+='nwr["amenity"~"^(restaurant|fast_food|cafe)$"]'+
-        '["opening_hours"~"24/7|00:00-24:00"]'+around+";"+
-      'nwr["amenity"~"^(restaurant|fast_food|cafe)$"]'+
-        '["name"~"デニーズ|ジョイフル|ガスト|サイゼリヤ|ロイヤルホスト|ココス|バーミヤン|すき家|吉野家|松屋|マクドナルド|モスバーガー"]'+
-        around+";";
+  if(groups.indexOf("kill")>=0){
+    parts.push('(nwr["amenity"="karaoke_box"]'+bb+";"+
+      'nwr["leisure"="karaoke_box"]'+bb+";)->.alKara;");
+    outs.push(".alKara out center tags 30;");
+    /* 閉店が23時以降〜翌6時、または24/7の店だけに絞る */
+    var late='["opening_hours"~"24/7|-(0[0-6]|23|2[4-9]|3[0-9]):[0-9][0-9]"]';
+    parts.push('(nwr["amenity"="restaurant"]'+late+bb+";"+
+      'nwr["amenity"="fast_food"]'+late+bb+";"+
+      'nwr["amenity"="cafe"]'+late+bb+";)->.alFood;");
+    outs.push(".alFood out center tags 80;");
   }
-  return "[out:json][timeout:18];("+body+");out center tags 150;";
+  return "[out:json][timeout:15];"+parts.join("")+outs.join("");
 }
 function afterLastParsePlaces(data,origin,radiusM,at){
   var byCat={hotel:[],manga:[],karaoke:[],food:[]};
@@ -13916,64 +14133,55 @@ function afterLastSortPlaces(byCat){
   });
   return byCat;
 }
-/* 1グループ分を半径1.5km→3km→5kmと段階的に広げて探す。
-   休む=ホテル/満喫が1件も無いとき、時間を潰す=24時間・深夜営業と
-   確認できる店が無いときに広げる。広げた先で失敗しても、
-   小さい半径で取れた結果は捨てない。 */
-function afterLastFetchGroup(group,origin,at){
+/* 半径1.5km→3km→5kmと段階的に広げて探す。1回の照会で
+   休む＋時間を潰すをまとめて取り、広げるときは足りない側だけ
+   照会する。休む=ホテル/満喫が1件も無いとき、時間を潰す=
+   24時間・深夜営業と確認できる店が無いときに広げる。
+   途中で失敗しても、小さい半径で取れた結果は捨てない。
+   失敗した側は errors に理由を入れ、表示側で検索リンク中心の
+   静かなフォールバックにする（エラー詳細はⓘ内）。 */
+function afterLastFetchPlaces(origin,at){
   var places={hotel:[],manga:[],karaoke:[],food:[]};
-  var radiusUsed=AFTERLAST_RADII_M[0];
+  var radiusUsed={rest:AFTERLAST_RADII_M[0],kill:AFTERLAST_RADII_M[0]};
   var lastError=null;
-  function satisfied(){
-    if(group==="rest"){
-      return places.hotel.length+places.manga.length>0;
-    }
+  function restSatisfied(){
+    return places.hotel.length+places.manga.length>0;
+  }
+  function killSatisfied(){
     return places.karaoke.concat(places.food).some(function(p){
       return p.status==="24h"||p.status==="open";
     });
   }
   function step(index){
-    if(index>=AFTERLAST_RADII_M.length||satisfied()){
+    var groups=[];
+    if(!restSatisfied()) groups.push("rest");
+    if(!killSatisfied()) groups.push("kill");
+    if(index>=AFTERLAST_RADII_M.length||!groups.length){
       return Promise.resolve();
     }
     var radiusM=AFTERLAST_RADII_M[index];
-    var query=afterLastOverpassQuery(group,origin,radiusM);
-    return afterLastOverpassRequest(
-        "https://overpass-api.de/api/interpreter",query,20000)
-    .catch(function(err){
-      if(err&&err.httpStatus){
-        return afterLastOverpassRequest(
-          "https://overpass.kumi.systems/api/interpreter",query,15000);
-      }
-      throw err;
-    }).then(function(data){
-      radiusUsed=radiusM;
+    var query=afterLastOverpassQuery(groups,origin,radiusM);
+    return overpassRequest(query,{timeoutMs:16000,maxEndpoints:3})
+    .then(function(data){
+      groups.forEach(function(g){ radiusUsed[g]=radiusM; });
       places=afterLastMergePlaces(places,
         afterLastParsePlaces(data,origin,radiusM,at));
       return step(index+1);
     }).catch(function(err){
+      /* 全ミラー失敗。半径を広げて何度も叩かず、取れた分と
+         検索リンクで静かにフォールバックする */
       lastError=err;
-      /* サービス障害のときに半径を広げて何度も叩かない。
-         小さい半径で取れた結果があればそれを使い、無ければ
-         理由と検索リンク表示に落とす。 */
       return null;
     });
   }
   return step(0).then(function(){
-    var any=AFTERLAST_CATEGORIES.some(function(cat){
-      return places[cat.id].length>0; });
-    return {places:afterLastSortPlaces(places),radiusM:radiusUsed,
-      error:(!any&&lastError)
-        ? ((lastError&&lastError.message)||"施設検索に失敗しました")
-        : null};
-  });
-}
-function afterLastFetchPlaces(origin,at){
-  return Promise.all([
-    afterLastFetchGroup("rest",origin,at),
-    afterLastFetchGroup("kill",origin,at)
-  ]).then(function(pair){
-    var places=afterLastMergePlaces(pair[0].places,pair[1].places);
+    places=afterLastSortPlaces(places);
+    var errors={rest:null,kill:null};
+    if(lastError){
+      var msg=(lastError&&lastError.message)||"施設検索に失敗しました";
+      if(!places.hotel.length&&!places.manga.length) errors.rest=msg;
+      if(!places.karaoke.length&&!places.food.length) errors.kill=msg;
+    }
     /* 施設までの道なり距離（徒歩ルート）。取れない場合は
        表示側で推定と明示する */
     var flat=[];
@@ -13998,11 +14206,7 @@ function afterLastFetchPlaces(origin,at){
         }).catch(function(){})
       : Promise.resolve();
     return distPromise.then(function(){
-      return {
-        places:places,
-        radiusM:{rest:pair[0].radiusM,kill:pair[1].radiusM},
-        errors:{rest:pair[0].error,kill:pair[1].error}
-      };
+      return {places:places,radiusM:radiusUsed,errors:errors};
     });
   });
 }
@@ -14079,7 +14283,7 @@ function afterLastStationArea(name){
   }
   return {bonus:0,label:""};
 }
-/* 候補プール（最大8駅）。同名で近い駅は1つにまとめ路線を合算。
+/* 候補プール（最大6駅）。同名で近い駅は1つにまとめ路線を合算。
    スコア = 繁華街ボーナス + 路線数（4路線で頭打ち）×0.9
    − 距離km×2.4（距離を強く効かせる）+ 帰る方向なら0.4 */
 function afterLastMajorStationPool(stations,origin,home){
@@ -14119,11 +14323,12 @@ function afterLastMajorStationPool(stations,origin,home){
       areaLabel:area.label,towardHome:towardHome,baseScore:score,
       score:score};
   }).sort(function(a,b){ return b.score-a.score; });
-  /* 施設数を数える対象は上位8駅。同じ街の駅ばかりにならない
-     よう、プール内では約500m以内の重なりを避ける */
+  /* 施設数を数える対象は上位6駅（照会を重くしないため）。
+     同じ街の駅ばかりにならないよう、プール内では約500m以内の
+     重なりを避ける */
   var pool=[];
   scored.forEach(function(s){
-    if(pool.length>=8) return;
+    if(pool.length>=6) return;
     var tooClose=pool.some(function(p){
       return haversineKm(p.lat,p.lon,s.lat,s.lon)<0.5; });
     if(!tooClose) pool.push(s);
@@ -14131,32 +14336,26 @@ function afterLastMajorStationPool(stations,origin,home){
   return pool;
 }
 /* 駅周辺800mの深夜施設の登録件数（OpenStreetMap）。
+   完全一致タグ＋bboxの軽いクエリを共通キューで1回だけ照会する。
    失敗したら null（距離・繁華街スコアだけで選ぶ） */
 function afterLastFetchStationFacilities(pool){
   if(!pool.length) return Promise.resolve(null);
   var clauses="";
   pool.forEach(function(st){
-    var around="(around:800,"+st.lat+","+st.lon+")";
-    clauses+='nwr["tourism"~"^(hotel|hostel|guest_house|motel)$"]'+
-        around+";"+
-      'nwr["amenity"="internet_cafe"]'+around+";"+
-      'nwr["name"~"漫画喫茶|マンガ喫茶|ネットカフェ|快活CLUB|自遊空間|DiCE|マンボー",i]'+
-        around+";"+
-      'nwr["amenity"="karaoke_box"]'+around+";"+
-      'nwr["leisure"="karaoke_box"]'+around+";"+
-      'nwr["amenity"~"^(restaurant|fast_food|cafe)$"]'+
-        '["opening_hours"~"24/7|00:00-24:00"]'+around+";";
+    var bb=afterLastBbox(st.lat,st.lon,800);
+    clauses+='nwr["tourism"="hotel"]'+bb+";"+
+      'nwr["tourism"="hostel"]'+bb+";"+
+      'nwr["tourism"="guest_house"]'+bb+";"+
+      'nwr["amenity"="internet_cafe"]'+bb+";"+
+      'nwr["amenity"="karaoke_box"]'+bb+";"+
+      'nwr["amenity"="restaurant"]'+
+        '["opening_hours"~"24/7|00:00-24:00"]'+bb+";"+
+      'nwr["amenity"="fast_food"]'+
+        '["opening_hours"~"24/7|00:00-24:00"]'+bb+";";
   });
-  var query="[out:json][timeout:12];("+clauses+");out center tags 500;";
-  return afterLastOverpassRequest(
-      "https://overpass-api.de/api/interpreter",query,12000)
-  .catch(function(err){
-    if(err&&err.httpStatus){
-      return afterLastOverpassRequest(
-        "https://overpass.kumi.systems/api/interpreter",query,10000);
-    }
-    throw err;
-  }).then(function(data){
+  var query="[out:json][timeout:10];("+clauses+");out center tags 400;";
+  return overpassRequest(query,{timeoutMs:10000,maxEndpoints:2})
+  .then(function(data){
     var counts=pool.map(function(){
       return {hotel:0,manga:0,karaoke:0,food:0}; });
     var seen={};
@@ -14428,6 +14627,28 @@ function afterLastCategoryHtml(cat,ctx,data){
   html+="</div>";
   return html;
 }
+/* 施設一覧が取れなかったときは、エラー文を前面に出さず
+   検索リンク中心の表示にする。理由はⓘの中だけに控えめに出し、
+   その場で再検索もできるようにする。 */
+function afterLastPlacesErrorHtml(group,error){
+  var infoOpen=typeof state!=="undefined"&&state.accOpen
+    ? !!state.accOpen["info:afterlast-"+group+"-error"] : false;
+  return '<p class="al-sub al-quiet">近くの施設一覧は取得できません'+
+    "でした。下の検索リンクから探せます。"+
+    '<button type="button" class="info-btn" '+
+    'data-afterlast-error-info="'+group+'" '+
+    'data-info-label="施設検索の詳細" aria-expanded="'+
+    (infoOpen?"true":"false")+'" aria-label="施設検索の詳細'+
+    (infoOpen?"を閉じる":"を表示")+'">i</button></p>'+
+    '<div class="acc-body'+(infoOpen?" open":"")+
+    '" data-afterlast-error-body="'+group+'"><div class="acc-inner">'+
+    '<p class="al-sub">施設検索の詳細：'+esc(error)+
+    "。施設一覧はOpenStreetMapの公共サーバーで探しているため、"+
+    "混雑時は取得できないことがあります。</p>"+
+    '<div class="al-links"><button type="button" class="al-link" '+
+    'data-afterlast-retry>もう一度探す</button></div>'+
+    "</div></div>";
+}
 function afterLastRestCardHtml(ctx,data,recommended){
   var html='<div class="al-card"><div class="al-card-head"><h4>休む</h4>'+
     (recommended?'<span class="al-badge rec">おすすめ</span>':"")+
@@ -14435,8 +14656,7 @@ function afterLastRestCardHtml(ctx,data,recommended){
   if(data.placesLoading){
     html+='<p class="al-sub">近くのホテル・漫画喫茶を調べています…</p>';
   }else if(data.errors&&data.errors.rest){
-    html+='<p class="al-sub">施設検索に失敗しました：'+
-      esc(data.errors.rest)+"。下の検索リンクから探してください。</p>";
+    html+=afterLastPlacesErrorHtml("rest",data.errors.rest);
   }else{
     html+=afterLastRadiusNote(data.radiusM&&data.radiusM.rest);
   }
@@ -14465,8 +14685,7 @@ function afterLastKillCardHtml(ctx,data,recommended){
   if(data.placesLoading){
     html+='<p class="al-sub">近くのカラオケ・24時間営業の飲食店を調べています…</p>';
   }else if(data.errors&&data.errors.kill){
-    html+='<p class="al-sub">施設検索に失敗しました：'+
-      esc(data.errors.kill)+"。下の検索リンクから探してください。</p>";
+    html+=afterLastPlacesErrorHtml("kill",data.errors.kill);
   }else{
     html+=afterLastRadiusNote(data.radiusM&&data.radiusM.kill);
     var confirmed=data.places&&(data.places.karaoke.concat(data.places.food)
@@ -14633,12 +14852,16 @@ function afterLastBuildHtml(ctx,data){
   var restEmpty=!!places&&!places.hotel.length&&!places.manga.length;
   var killEmpty=!!places&&!places.karaoke.length&&!places.food.length;
   var firstMin=afterLastFirstMinutes(ctx);
+  var placesFailed=!!(data.errors&&(data.errors.rest||data.errors.kill));
   var order=afterLastCardOrder(firstMin,restEmpty,killEmpty,
-    !!places&&!data.placesLoading);
+    !!places&&!data.placesLoading&&!placesFailed);
   var title=ctx.reason==="firstWait"
     ? "始発待ちの待ちカード" : "終電アウト後の待ちカード";
   var orderNote;
-  if(order[0]==="move"){
+  if(placesFailed&&restEmpty&&killEmpty){
+    orderNote="近くの施設一覧を取得できなかったため、各カードの"+
+      "検索リンクと「進む」候補を中心に表示しています。";
+  }else if(order[0]==="move"){
     orderNote="近くに休める・時間を潰せる施設が見つからなかったため、"+
       "「進む」を先に表示しています。";
   }else if(order[0]==="kill"){
@@ -14699,19 +14922,27 @@ function afterLastLoad(ctx){
     afterLastUpdateSlots(key,afterLastBuildHtml(entry.ctx,entry.data));
   }
   var at=ctx.departure||new Date();
-  afterLastFetchPlaces(ctx.origin,at).then(function(result){
-    entry.data.places=result.places;
-    entry.data.radiusM=result.radiusM;
-    entry.data.errors=result.errors;
-    entry.data.placesLoading=false;
+  entry.loadPlaces=function(){
+    if(entry.data.placesLoading&&entry.placesStarted) return;
+    entry.placesStarted=true;
+    entry.data.placesLoading=true;
     update();
-  }).catch(function(err){
-    entry.data.places={hotel:[],manga:[],karaoke:[],food:[]};
-    entry.data.errors={rest:(err&&err.message)||"施設検索に失敗しました",
-      kill:(err&&err.message)||"施設検索に失敗しました"};
-    entry.data.placesLoading=false;
-    update();
-  });
+    afterLastFetchPlaces(entry.ctx.origin,
+      entry.ctx.departure||new Date()).then(function(result){
+      entry.data.places=result.places;
+      entry.data.radiusM=result.radiusM;
+      entry.data.errors=result.errors;
+      entry.data.placesLoading=false;
+      update();
+    }).catch(function(err){
+      entry.data.places={hotel:[],manga:[],karaoke:[],food:[]};
+      entry.data.errors={rest:(err&&err.message)||"施設検索に失敗しました",
+        kill:(err&&err.message)||"施設検索に失敗しました"};
+      entry.data.placesLoading=false;
+      update();
+    });
+  };
+  entry.loadPlaces();
   afterLastFetchFirstDist(ctx).then(function(fd){
     entry.data.firstDist=fd;
     entry.data.firstDistLoading=false;
@@ -17873,15 +18104,18 @@ function extraInit(){
     btn.setAttribute("aria-label",label+(nowOpen?"を閉じる":"を表示"));
     target.classList.toggle("open",nowOpen);
   });
-  /* 待ちカードのⓘ（説明文・進む候補の説明）。委譲なので
-     後から描画されたパネルにも効き、開閉状態は保持する */
+  /* 待ちカードのⓘ（説明文・進む候補の説明・施設検索の詳細）。
+     委譲なので後から描画されたパネルにも効き、開閉状態は保持する */
   document.addEventListener("click",function(e){
     var btn=e.target&&e.target.closest
-      ? e.target.closest(
-          "[data-afterlast-info],[data-afterlast-move-info]") : null;
+      ? e.target.closest("[data-afterlast-info],"+
+          "[data-afterlast-move-info],[data-afterlast-error-info]")
+      : null;
     if(!btn) return;
+    var errGroup=btn.getAttribute("data-afterlast-error-info");
     var isMove=btn.hasAttribute("data-afterlast-move-info");
-    var key=isMove?"info:afterlast-move":"info:afterlast";
+    var key=errGroup?("info:afterlast-"+errGroup+"-error")
+      :(isMove?"info:afterlast-move":"info:afterlast");
     var nowOpen=btn.getAttribute("aria-expanded")!=="true";
     if(typeof state!=="undefined"&&state.accOpen){
       state.accOpen[key]=nowOpen;
@@ -17889,18 +18123,32 @@ function extraInit(){
     btn.setAttribute("aria-expanded",nowOpen?"true":"false");
     var label=btn.getAttribute("data-info-label")||"説明";
     btn.setAttribute("aria-label",label+(nowOpen?"を閉じる":"を表示"));
-    document.querySelectorAll(isMove
-      ? "[data-afterlast-move-info-body]"
-      : "[data-afterlast-info-body]").forEach(function(body){
+    var bodySel=errGroup
+      ? '[data-afterlast-error-body="'+errGroup+'"]'
+      :(isMove?"[data-afterlast-move-info-body]"
+              :"[data-afterlast-info-body]");
+    document.querySelectorAll(bodySel).forEach(function(body){
       body.classList.toggle("open",nowOpen);
     });
-    document.querySelectorAll(isMove
-      ? "[data-afterlast-move-info]"
-      : "[data-afterlast-info]").forEach(function(other){
+    var btnSel=errGroup
+      ? '[data-afterlast-error-info="'+errGroup+'"]'
+      :(isMove?"[data-afterlast-move-info]":"[data-afterlast-info]");
+    document.querySelectorAll(btnSel).forEach(function(other){
       other.setAttribute("aria-expanded",nowOpen?"true":"false");
       other.setAttribute("aria-label",
         label+(nowOpen?"を閉じる":"を表示"));
     });
+  });
+  /* 待ちカード: 施設一覧の再検索（ⓘ内ボタン）。同じ地点の
+     キャッシュに対して1回だけ照会し直す */
+  document.addEventListener("click",function(e){
+    var btn=e.target&&e.target.closest
+      ? e.target.closest("[data-afterlast-retry]") : null;
+    if(!btn) return;
+    var slot=btn.closest("[data-afterlast-slot]");
+    if(!slot) return;
+    var entry=afterLastCache[slot.getAttribute("data-afterlast-slot")];
+    if(entry&&entry.loadPlaces) entry.loadPlaces();
   });
   /* 飲み会モード: 「他の登録ルートを見る（◯件）」アコーディオン。
      委譲なので毎秒の再描画で差し替わったボタンにも効く。
